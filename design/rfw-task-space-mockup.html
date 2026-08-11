@@ -364,6 +364,39 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .lp-track { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .lp-fill { height: 100%; border-radius: 999px; }
 
+/* Workload balance — one more row inside the lane block, not a new section.
+   The lane list is a multi-column grid, so the divider and heading have to
+   span it or they end up sitting in a single column mid-list. */
+.lp-sep { grid-column: 1 / -1; border-top: 1px solid var(--line); margin: 6px 0 2px; }
+.wl-head { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+.wl-head span { font-weight: 600; color: var(--ink-soft); margin-left: 5px; }
+.wl-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.wl-who { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.wl-n { font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+
+/* weekly business pulse — one collapsed line above the tiles */
+.pulse { margin-bottom: 12px; }
+.pulse-line {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 14px; padding: 9px 13px; font-size: 12.5px;
+  color: var(--ink-muted); text-align: left; transition: border-color .15s;
+}
+.pulse-line:hover { border-color: var(--line-strong); }
+.pulse-line b { color: var(--ink); }
+.pulse-ico { color: var(--lane-practice); display: flex; }
+.pulse-caret { color: var(--ink-soft); display: flex; }
+.pulse-body {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; background: var(--surface); border: 1.5px solid var(--line);
+  border-top: 0; border-radius: 0 0 14px 14px; padding: 14px 15px; margin-top: -8px;
+}
+.pulse-stat { }
+.pulse-label { font-size: 10.5px; font-weight: 700; color: var(--ink-soft); }
+.pulse-val { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.pulse-prev { font-size: 10.5px; color: var(--ink-soft); }
+.pulse-note { grid-column: 1 / -1; font-size: 10.5px; color: var(--ink-soft); margin: 0; }
+
 /* gantt / task distribution */
 .gantt-wrap { position: relative; overflow-x: auto; padding-bottom: 4px; }
 .gantt { min-width: 720px; }
@@ -469,6 +502,30 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 }
 .unassigned-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
 .unassigned-head h3 { font-size: 12.5px; }
+
+/* Bulk triage bar — only present while Select is on */
+.bulkbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  background: var(--surface); border: 1.5px dashed var(--line-strong);
+  border-radius: 14px; padding: 8px 11px; margin-bottom: 10px;
+}
+.bulk-n { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); }
+.bulk-av { border-radius: 999px; padding: 1px; transition: transform .12s; }
+.bulk-av:hover:not([disabled]) { transform: translateY(-1px); }
+.bulk-av[disabled], .bulkbar .btn[disabled] { opacity: .4; cursor: not-allowed; }
+
+/* Selection wrapper around an unassigned card */
+.pickable { position: relative; display: block; cursor: pointer; }
+.pickable input {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  width: 16px; height: 16px; accent-color: var(--lane-admin); cursor: pointer;
+}
+.pickable .tcard { padding-left: 32px; }
+.pickable.picked .tcard { outline: 2px solid var(--lane-admin); outline-offset: -1px; }
+
+/* Group-by control sits with the view switch, quieter than the lane chips */
+.seg-group { align-items: center; padding-left: 9px; }
+.seg-group .fb-label { margin-right: 2px; }
 .unassigned-pin { font-size: 11px; color: var(--ink-muted); }
 .unassigned-row { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; }
 .unassigned-row > * { min-width: 215px; }
@@ -508,6 +565,18 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .lrow:hover .rankbtns { opacity: 1; }
 .rankbtns button { font-size: 8px; line-height: 1; padding: 1px 2px; color: var(--ink-soft); }
 .rankbtns button:hover { color: var(--lane-admin); }
+
+/* Drag to reorder. The handle only appears on hover so the rank column
+   stays quiet until you reach for it. */
+.lrow.draggable { cursor: grab; }
+.lrow.draggable:active { cursor: grabbing; }
+.draghandle { opacity: 0; transition: opacity .12s; color: var(--ink-soft); display: flex; margin-right: 1px; }
+.lrow:hover .draghandle { opacity: .7; }
+.lrow.dragging { opacity: .4; background: var(--lane-admin-bg); }
+.lrow.dragover { box-shadow: inset 0 2px 0 var(--lane-admin); background: var(--lane-admin-bg); }
+
+/* NP-license marker — a small badge on the card, never a whole chip */
+.lic { color: var(--pri-p3); display: flex; flex-shrink: 0; }
 .lrow-title { display: flex; align-items: center; gap: 7px; min-width: 0; text-align: left; }
 .lrow-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .chain-tick {
@@ -1264,6 +1333,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 
       <!-- OVERVIEW -->
       <div id="teamtab-overview">
+        <div class="pulse" id="pulse"></div>
         <div class="stats">
           <div class="stat" style="background: var(--st-done-bg); color: var(--st-done)">
             <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12.2 10.9 14.7 15.7 9.6"/></svg></div>
@@ -1342,7 +1412,14 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
           <button class="btn btn-ghost" data-flag="blocked" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M7.9 12h8.2"/></svg> Blocked</button>
           <button class="btn btn-ghost" data-flag="lowbrain" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M10.3 21h3.4"/></svg> Low effort</button>
           <button class="btn btn-ghost" data-flag="hidedone" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9"/><path d="M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2"/><path d="M4.6 4.6 19.4 19.4"/></svg> Hide done</button>
+          <button class="btn btn-ghost" data-flag="license" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 14.3 8.3 19.5 9 15.8 12.7 16.7 17.9 12 15.4 7.3 17.9 8.2 12.7 4.5 9 9.7 8.3 12 3.6Z"/></svg> Needs NP license</button>
           <div class="topbar-spacer"></div>
+          <div class="seg seg-group">
+            <span class="fb-label">Group by</span>
+            <button data-group="priority" aria-pressed="true">Priority</button>
+            <button data-group="lane" aria-pressed="false">Category</button>
+            <button data-group="assignee" aria-pressed="false">Assignee</button>
+          </div>
           <div class="viewswitch">
             <button data-view="list" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h10.4M9 12h10.4M9 17h10.4"/><circle cx="5" cy="7" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="5" cy="17" r="1.1"/></svg> List</button>
             <button data-view="board" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="4.2" width="6.6" height="6.6" rx="2.1"/><rect x="13.2" y="4.2" width="6.6" height="6.6" rx="2.1"/><rect x="4.2" y="13.2" width="6.6" height="6.6" rx="2.1"/><rect x="13.2" y="13.2" width="6.6" height="6.6" rx="2.1"/></svg> Board</button>
@@ -1354,7 +1431,10 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
           <div class="unassigned-head">
             <h3><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z"/><path d="M12 12.8V20.2"/></svg> Unassigned</h3>
             <span class="unassigned-pin">Pinned for triage at the weekly meeting</span>
+            <div class="topbar-spacer"></div>
+            <button class="btn btn-ghost" data-selectmode aria-pressed="false">Select</button>
           </div>
+          <div class="bulkbar" id="bulkBar" hidden></div>
           <div class="unassigned-row" id="unassignedRow"></div>
         </div>
 
@@ -1511,7 +1591,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 /* ============================================================
    ICONS
    ============================================================ */
-const ICONS = {"home": "<path d=\"M3.6 11.2 12 4l8.4 7.2\"/><path d=\"M6 10.2V19h12v-8.8\"/><path d=\"M10 19v-4.6h4V19\"/>","people": "<circle cx=\"9.2\" cy=\"8.6\" r=\"3.1\"/><path d=\"M3.6 19c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9\"/><path d=\"M16.2 6.6a3 3 0 0 1 0 5.7\"/><path d=\"M17.6 14.4c1.9.7 2.9 2.3 2.9 4.3\"/>","flower": "<circle cx=\"12\" cy=\"12\" r=\"2.1\"/><circle cx=\"12\" cy=\"7.4\" r=\"2.5\"/><circle cx=\"16.4\" cy=\"10.6\" r=\"2.5\"/><circle cx=\"14.7\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"9.3\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"7.6\" cy=\"10.6\" r=\"2.5\"/>","flame": "<path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/>","check": "<path d=\"M5.5 12.5 10 17l8.5-9\"/>","checkCir": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/>","clock": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 7.4V12l3 1.9\"/>","bulb": "<path d=\"M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z\"/><path d=\"M10.3 21h3.4\"/>","rocket": "<path d=\"M14.4 4.4c2.5.6 4.5 2.6 5.1 5.1l-6.6 6.6-4.1-4.1L14.4 4.4Z\"/><circle cx=\"14.3\" cy=\"9.8\" r=\"1.3\"/><path d=\"M8.8 15.1 7.2 16.7M6.3 12.6 4.7 14.2M11.3 17.6 9.7 19.2\"/>","block": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M7.9 12h8.2\"/>","pin": "<path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/>","chat": "<path d=\"M20 12.3c0 3.5-3.6 6.4-8 6.4-.9 0-1.7-.1-2.5-.3L5.2 20l1.1-3A6.9 6.9 0 0 1 4 12.3C4 8.8 7.6 6 12 6s8 2.8 8 6.3Z\"/>","inbox": "<path d=\"M4 13.4 6.3 6.3a1.6 1.6 0 0 1 1.5-1.1h8.4a1.6 1.6 0 0 1 1.5 1.1L20 13.4\"/><path d=\"M4 13.4V18a1.6 1.6 0 0 0 1.6 1.6h12.8A1.6 1.6 0 0 0 20 18v-4.6h-4.3l-1 2H9.3l-1-2H4Z\"/>","calendar": "<rect x=\"3.8\" y=\"5.6\" width=\"16.4\" height=\"13.8\" rx=\"3.2\"/><path d=\"M8.2 3.6v3.8M15.8 3.6v3.8M3.8 10.4h16.4\"/>","link": "<path d=\"M10.4 13.6a3.6 3.6 0 0 0 5.1 0l2.4-2.4a3.6 3.6 0 1 0-5.1-5.1l-1 1\"/><path d=\"M13.6 10.4a3.6 3.6 0 0 0-5.1 0l-2.4 2.4a3.6 3.6 0 1 0 5.1 5.1l1-1\"/>","eyeOff": "<path d=\"M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9\"/><path d=\"M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2\"/><path d=\"M4.6 4.6 19.4 19.4\"/>","list": "<path d=\"M9 7h10.4M9 12h10.4M9 17h10.4\"/><circle cx=\"5\" cy=\"7\" r=\"1.1\"/><circle cx=\"5\" cy=\"12\" r=\"1.1\"/><circle cx=\"5\" cy=\"17\" r=\"1.1\"/>","grid": "<rect x=\"4.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"4.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/>","pencil": "<path d=\"M4.6 19.4h3l9.5-9.5a2.1 2.1 0 0 0-3-3L4.6 16.4v3Z\"/><path d=\"M13.7 6.3l3 3\"/>","note": "<rect x=\"5\" y=\"4.6\" width=\"14\" height=\"15\" rx=\"3.2\"/><path d=\"M9 4.6V4a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 4v.6\"/><path d=\"M9 11h6M9 15h4\"/>","close": "<path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/>","send": "<path d=\"M20 4 3.6 10.6l6.3 2.5 2.5 6.3L20 4Z\"/><path d=\"m9.9 13.1 3.5-3.5\"/>","gear": "<circle cx=\"12\" cy=\"12\" r=\"2.9\"/><path d=\"M12 3.6v2.1M12 18.3v2.1M20.4 12h-2.1M5.7 12H3.6M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5M17.9 17.9l-1.5-1.5M7.6 7.6 6.1 6.1\"/>","sparkle": "<path d=\"M11 3.8 12.5 8 16.7 9.5 12.5 11 11 15.2 9.5 11 5.3 9.5 9.5 8 11 3.8Z\"/><path d=\"M17.6 14.6l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3Z\"/>","leaf": "<path d=\"M19.2 4.8c0 8-4.6 12.1-9.1 12.1a5.5 5.5 0 0 1-1.6-.2c-1.4-1.2-1.9-3.2-1-5.2 1.8-4.1 6.6-6.3 11.7-6.7Z\"/><path d=\"M5 20c1.6-3.6 3.6-6.1 6.6-8.1\"/>","sun": "<circle cx=\"12\" cy=\"12\" r=\"3.9\"/><path d=\"M12 3.2v2.1M12 18.7v2.1M20.8 12h-2.1M5.3 12H3.2M18.2 5.8 16.7 7.3M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3 5.8 5.8\"/>","chevUp": "<path d=\"M6.4 14.6 12 9l5.6 5.6\"/>","chevDown": "<path d=\"M6.4 9.4 12 15l5.6-5.6\"/>","plus": "<path d=\"M12 5.6v12.8M5.6 12h12.8\"/>","cloudSun": "<circle cx=\"9.4\" cy=\"8.4\" r=\"3.2\"/><path d=\"M9.4 2.6v1.6M4.6 8.4H3M13.3 4.5l-1.1 1.1M5.4 4.5l1.1 1.1\"/><path d=\"M11.4 19.4h6.2a2.9 2.9 0 0 0 .3-5.8 4.1 4.1 0 0 0-7.9-.7 3.2 3.2 0 0 0 .5 6.4Z\"/>"};
+const ICONS = {"home": "<path d=\"M3.6 11.2 12 4l8.4 7.2\"/><path d=\"M6 10.2V19h12v-8.8\"/><path d=\"M10 19v-4.6h4V19\"/>","people": "<circle cx=\"9.2\" cy=\"8.6\" r=\"3.1\"/><path d=\"M3.6 19c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9\"/><path d=\"M16.2 6.6a3 3 0 0 1 0 5.7\"/><path d=\"M17.6 14.4c1.9.7 2.9 2.3 2.9 4.3\"/>","flower": "<circle cx=\"12\" cy=\"12\" r=\"2.1\"/><circle cx=\"12\" cy=\"7.4\" r=\"2.5\"/><circle cx=\"16.4\" cy=\"10.6\" r=\"2.5\"/><circle cx=\"14.7\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"9.3\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"7.6\" cy=\"10.6\" r=\"2.5\"/>","flame": "<path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/>","check": "<path d=\"M5.5 12.5 10 17l8.5-9\"/>","checkCir": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/>","clock": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 7.4V12l3 1.9\"/>","bulb": "<path d=\"M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z\"/><path d=\"M10.3 21h3.4\"/>","rocket": "<path d=\"M14.4 4.4c2.5.6 4.5 2.6 5.1 5.1l-6.6 6.6-4.1-4.1L14.4 4.4Z\"/><circle cx=\"14.3\" cy=\"9.8\" r=\"1.3\"/><path d=\"M8.8 15.1 7.2 16.7M6.3 12.6 4.7 14.2M11.3 17.6 9.7 19.2\"/>","block": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M7.9 12h8.2\"/>","pin": "<path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/>","chat": "<path d=\"M20 12.3c0 3.5-3.6 6.4-8 6.4-.9 0-1.7-.1-2.5-.3L5.2 20l1.1-3A6.9 6.9 0 0 1 4 12.3C4 8.8 7.6 6 12 6s8 2.8 8 6.3Z\"/>","inbox": "<path d=\"M4 13.4 6.3 6.3a1.6 1.6 0 0 1 1.5-1.1h8.4a1.6 1.6 0 0 1 1.5 1.1L20 13.4\"/><path d=\"M4 13.4V18a1.6 1.6 0 0 0 1.6 1.6h12.8A1.6 1.6 0 0 0 20 18v-4.6h-4.3l-1 2H9.3l-1-2H4Z\"/>","calendar": "<rect x=\"3.8\" y=\"5.6\" width=\"16.4\" height=\"13.8\" rx=\"3.2\"/><path d=\"M8.2 3.6v3.8M15.8 3.6v3.8M3.8 10.4h16.4\"/>","link": "<path d=\"M10.4 13.6a3.6 3.6 0 0 0 5.1 0l2.4-2.4a3.6 3.6 0 1 0-5.1-5.1l-1 1\"/><path d=\"M13.6 10.4a3.6 3.6 0 0 0-5.1 0l-2.4 2.4a3.6 3.6 0 1 0 5.1 5.1l1-1\"/>","eyeOff": "<path d=\"M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9\"/><path d=\"M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2\"/><path d=\"M4.6 4.6 19.4 19.4\"/>","list": "<path d=\"M9 7h10.4M9 12h10.4M9 17h10.4\"/><circle cx=\"5\" cy=\"7\" r=\"1.1\"/><circle cx=\"5\" cy=\"12\" r=\"1.1\"/><circle cx=\"5\" cy=\"17\" r=\"1.1\"/>","grid": "<rect x=\"4.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"4.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/>","pencil": "<path d=\"M4.6 19.4h3l9.5-9.5a2.1 2.1 0 0 0-3-3L4.6 16.4v3Z\"/><path d=\"M13.7 6.3l3 3\"/>","note": "<rect x=\"5\" y=\"4.6\" width=\"14\" height=\"15\" rx=\"3.2\"/><path d=\"M9 4.6V4a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 4v.6\"/><path d=\"M9 11h6M9 15h4\"/>","close": "<path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/>","send": "<path d=\"M20 4 3.6 10.6l6.3 2.5 2.5 6.3L20 4Z\"/><path d=\"m9.9 13.1 3.5-3.5\"/>","gear": "<circle cx=\"12\" cy=\"12\" r=\"2.9\"/><path d=\"M12 3.6v2.1M12 18.3v2.1M20.4 12h-2.1M5.7 12H3.6M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5M17.9 17.9l-1.5-1.5M7.6 7.6 6.1 6.1\"/>","sparkle": "<path d=\"M11 3.8 12.5 8 16.7 9.5 12.5 11 11 15.2 9.5 11 5.3 9.5 9.5 8 11 3.8Z\"/><path d=\"M17.6 14.6l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3Z\"/>","leaf": "<path d=\"M19.2 4.8c0 8-4.6 12.1-9.1 12.1a5.5 5.5 0 0 1-1.6-.2c-1.4-1.2-1.9-3.2-1-5.2 1.8-4.1 6.6-6.3 11.7-6.7Z\"/><path d=\"M5 20c1.6-3.6 3.6-6.1 6.6-8.1\"/>","sun": "<circle cx=\"12\" cy=\"12\" r=\"3.9\"/><path d=\"M12 3.2v2.1M12 18.7v2.1M20.8 12h-2.1M5.3 12H3.2M18.2 5.8 16.7 7.3M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3 5.8 5.8\"/>","chevUp": "<path d=\"M6.4 14.6 12 9l5.6 5.6\"/>","chevDown": "<path d=\"M6.4 9.4 12 15l5.6-5.6\"/>","plus": "<path d=\"M12 5.6v12.8M5.6 12h12.8\"/>","grip": "<circle cx=\"9\" cy=\"6\" r=\"1.3\"/><circle cx=\"15\" cy=\"6\" r=\"1.3\"/><circle cx=\"9\" cy=\"12\" r=\"1.3\"/><circle cx=\"15\" cy=\"12\" r=\"1.3\"/><circle cx=\"9\" cy=\"18\" r=\"1.3\"/><circle cx=\"15\" cy=\"18\" r=\"1.3\"/>","badge": "<path d=\"M12 3.6 14.3 8.3 19.5 9 15.8 12.7 16.7 17.9 12 15.4 7.3 17.9 8.2 12.7 4.5 9 9.7 8.3 12 3.6Z\"/>","cloudSun": "<circle cx=\"9.4\" cy=\"8.4\" r=\"3.2\"/><path d=\"M9.4 2.6v1.6M4.6 8.4H3M13.3 4.5l-1.1 1.1M5.4 4.5l1.1 1.1\"/><path d=\"M11.4 19.4h6.2a2.9 2.9 0 0 0 .3-5.8 4.1 4.1 0 0 0-7.9-.7 3.2 3.2 0 0 0 .5 6.4Z\"/>"};
 
 /** Inline rounded icon. Inherits currentColor, so it takes the tone of whatever it sits in. */
 function icon(name, size = 16) {
@@ -1618,7 +1698,7 @@ const TASKS = [
     chain: "paper", blockedBy: "Pick a replacement supplier",
     desc: "60-day notice required — can't send until the replacement is locked in." },
 
-  { id: 6, title: "Renew the business license", lane: "compliance", pri: "p1", rank: 3,
+  { id: 6, title: "Renew the business license", license: true, lane: "compliance", pri: "p1", rank: 3,
     who: "nataly", due: "Aug 12", bp: 4, est: "40m", status: "todo", s: 11, e: 12,
     desc: "State portal renewal. Needs the updated LLC address." },
 
@@ -1629,7 +1709,7 @@ const TASKS = [
   { id: 8, title: "Q4 planning meeting — book the room + send agenda", lane: "admin", pri: "p2", rank: 4,
     who: "eulanne", due: "Aug 14", bp: 2, est: "30m", status: "progress", s: 12, e: 14 },
 
-  { id: 9, title: "Supplement label compliance review", lane: "compliance", pri: "p2", rank: 5,
+  { id: 9, title: "Supplement label compliance review", license: true, lane: "compliance", pri: "p2", rank: 5,
     who: "nataly", due: "Aug 14", bp: 5, est: "2h", status: "todo", s: 11, e: 14,
     desc: "Claims language on the new labels needs a second read before the print run.",
     subs: "pull the current claims list\ncheck each against the FDA wording\nflag anything that needs the disclaimer\nsend back to the printer" },
@@ -1927,7 +2007,10 @@ let taskView = "list";
 let laneFilter = "all";
 const whoFilter = new Set();
 const priFilter = new Set();
-const flags = { blocked: false, lowbrain: false, hidedone: true };
+const flags = { blocked: false, lowbrain: false, hidedone: true, license: false };
+let groupBy = "priority";         // priority | lane | assignee
+let selectMode = false;           // bulk actions inside the Unassigned lane
+const selected = new Set();
 let streak = 7;
 
 const teamTasks = () => TASKS.filter((t) => !t.space && LANES[t.lane].team);
@@ -2164,6 +2247,67 @@ function renderAlerts() {
 /* ============================================================
    TEAM — OVERVIEW
    ============================================================ */
+
+/* Open work per person, as one more row inside the lane block rather than a
+   section of its own. Bars are scaled against the busiest person, so this
+   answers "who is carrying the most" — not "is anyone over capacity",
+   which is what the per-day capacity meter in My Space is for. */
+function workloadRow(tt) {
+  const load = Object.keys(PEOPLE).map((k) => {
+    const open = tt.filter((t) => owners(t).includes(k) && t.status !== "done");
+    return { k, n: open.length, mins: open.reduce((s, t) => s + estMinutes(t), 0) };
+  });
+  const peak = Math.max(1, ...load.map((l) => l.mins));
+
+  return `
+    <div class="lp-sep"></div>
+    <div class="wl-head">Who's carrying what <span>open tasks this week</span></div>
+    ${load.map((l) => `
+      <div class="wl-row">
+        <span class="wl-who">${avatar(l.k, "xs")}<span>${esc(PEOPLE[l.k].name)}</span></span>
+        <span class="wl-n tnum">${l.n} · ${l.mins ? fmtMins(l.mins) : "—"}</span>
+        <div class="lp-track">
+          <div class="lp-fill" style="width:${Math.round((l.mins / peak) * 100)}%;
+                                      background: var(--p-${PEOPLE[l.k].color})"></div>
+        </div>
+      </div>`).join("")}`;
+}
+
+/* The Friday CEO-dashboard numbers, as one collapsed line. Aggregate counts
+   only — no patient-level detail ever enters this tool. */
+const PULSE = {
+  patients: 23, revenue: "$6.4k", noshow: "8.7%",
+  prev: { patients: 19, revenue: "$5.8k", noshow: "11.2%" },
+};
+let pulseOpen = false;
+
+function renderPulse() {
+  const el = $("#pulse");
+  if (!el) return;
+  el.innerHTML = `
+    <button class="pulse-line" data-pulse aria-expanded="${pulseOpen}">
+      <span class="pulse-ico">${icon("sparkle",13)}</span>
+      <b>This week:</b>
+      <span>${PULSE.patients} patients · ${PULSE.revenue} · ${PULSE.noshow} no-show</span>
+      <span class="topbar-spacer"></span>
+      <span class="pulse-caret">${icon(pulseOpen ? "chevUp" : "chevDown",12)}</span>
+    </button>
+    ${pulseOpen ? `
+      <div class="pulse-body">
+        ${[["Patients seen", PULSE.patients, PULSE.prev.patients],
+           ["Revenue collected", PULSE.revenue, PULSE.prev.revenue],
+           ["No-show rate", PULSE.noshow, PULSE.prev.noshow]].map(([label, now, was]) => `
+          <div class="pulse-stat">
+            <div class="pulse-label">${label}</div>
+            <div class="pulse-val tnum">${now}</div>
+            <div class="pulse-prev">was ${was} last week</div>
+          </div>`).join("")}
+        <p class="pulse-note">
+          Aggregate figures only — this tool holds no patient or clinical detail.
+        </p>
+      </div>` : ""}`;
+}
+
 function renderOverview() {
   const tt = teamTasks();
 
@@ -2186,7 +2330,9 @@ function renderOverview() {
           <div class="lp-fill" style="width:${pct}%; background: var(${LANES[k].v})"></div>
         </div>
       </div>`;
-  }).join("");
+  }).join("") + workloadRow(tt);
+
+  renderPulse();
 
   /* distribution chart */
   $("#ganttAxis").innerHTML = `<div></div>` + WEEK.map((d) =>
@@ -2307,6 +2453,7 @@ function filteredTasks() {
     if (priFilter.size && !priFilter.has(t.pri)) return false;
     if (flags.blocked && !t.blockedBy) return false;
     if (flags.lowbrain && !(t.bp && t.bp <= 2)) return false;
+    if (flags.license && !t.license) return false;
     if (flags.hidedone && t.status === "done") return false;
     return true;
   });
@@ -2317,6 +2464,7 @@ function taskCard(t) {
     <button class="tcard" data-open="${t.id}">
       <div class="tcard-top">
         <span class="tcard-title">${esc(t.title)}</span>
+        ${t.license ? `<span class="lic" title="Requires an NP license">${icon("badge",13)}</span>` : ""}
         ${avatarStack(owners(t))}
       </div>
       <div class="tcard-meta">
@@ -2348,23 +2496,139 @@ function renderTasks() {
 
   const un = teamTasks().filter((t) => !owners(t).length &&
     (laneFilter === "all" || t.lane === laneFilter));
+
+  /* Only the visible unassigned tasks can stay selected — filtering the lane
+     shouldn't leave an invisible task in the selection. */
+  [...selected].forEach((id) => { if (!un.some((t) => t.id === id)) selected.delete(id); });
+
   $("#unassignedRow").innerHTML = un.length
-    ? un.map(taskCard).join("")
+    ? un.map((t) => selectMode
+        ? `<label class="pickable${selected.has(t.id) ? " picked" : ""}">
+             <input type="checkbox" data-pick="${t.id}" ${selected.has(t.id) ? "checked" : ""}
+                    aria-label="Select ${esc(t.title)}">
+             ${taskCard(t)}
+           </label>`
+        : taskCard(t)).join("")
     : `<p style="font-size:11.5px; color:var(--ink-muted); padding:4px 2px">
          ${icon("pin",12)} Nothing waiting for an owner${laneFilter !== "all" ? " in this lane" : ""}. ${icon("sparkle",13)}</p>`;
+
+  renderBulkBar(un);
 
   const items = filteredTasks().filter((t) => owners(t).length);
   $("#tasksBody").innerHTML = taskView === "list" ? listView(items) : boardView(items);
 }
 
+/* ---- drag to reorder within a priority lane ----
+   Ranks are swapped rather than renumbered, so a drag only touches the two
+   tasks involved. Dragging across lanes is refused: rank has no meaning
+   between levels, and silently changing a task's priority on a drop would be
+   a surprise. The up/down buttons remain for keyboard and touch. */
+let dragId = null;
+
+document.addEventListener("dragstart", (e) => {
+  const row = e.target.closest?.(".lrow.draggable");
+  if (!row) return;
+  dragId = Number(row.dataset.id);
+  row.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", String(dragId));
+});
+
+document.addEventListener("dragend", () => {
+  dragId = null;
+  document.querySelectorAll(".lrow.dragging, .lrow.dragover")
+    .forEach((el) => el.classList.remove("dragging", "dragover"));
+});
+
+document.addEventListener("dragover", (e) => {
+  const row = e.target.closest?.(".lrow.draggable");
+  if (!row || dragId === null) return;
+  const src = TASKS.find((t) => t.id === dragId);
+  const dst = TASKS.find((t) => t.id === Number(row.dataset.id));
+  if (!src || !dst || src.pri !== dst.pri) return;   // same lane only
+  e.preventDefault();
+  row.classList.add("dragover");
+});
+
+document.addEventListener("dragleave", (e) => {
+  e.target.closest?.(".lrow")?.classList.remove("dragover");
+});
+
+document.addEventListener("drop", (e) => {
+  const row = e.target.closest?.(".lrow.draggable");
+  if (!row || dragId === null) return;
+  e.preventDefault();
+  const src = TASKS.find((t) => t.id === dragId);
+  const dst = TASKS.find((t) => t.id === Number(row.dataset.id));
+  if (src && dst && src !== dst && src.pri === dst.pri) {
+    const tmp = src.rank; src.rank = dst.rank; dst.rank = tmp;
+    logChange(src.id, `${PEOPLE[current].name} reordered this within ${PRI[src.pri].label}.`);
+    renderTasks();
+  }
+  dragId = null;
+});
+
+/* Bulk triage for the Monday meeting: pick several unassigned tasks, then
+   give them an owner or a priority in one pass. */
+function renderBulkBar(un) {
+  const bar = $("#bulkBar");
+  bar.hidden = !selectMode;
+  if (!selectMode) return;
+
+  const n = selected.size;
+  bar.innerHTML = `
+    <span class="bulk-n">${n ? `${n} selected` : "Nothing selected"}</span>
+    <button class="btn btn-ghost" data-bulkall>${n === un.length && n ? "Clear all" : "Select all"}</button>
+    <div class="fb-div"></div>
+    <span class="fb-label">Assign to</span>
+    ${Object.keys(PEOPLE).map((k) =>
+      `<button class="bulk-av" data-bulkassign="${k}" ${n ? "" : "disabled"}
+               title="Assign to ${esc(PEOPLE[k].name)}">${avatar(k, "sm")}</button>`).join("")}
+    <div class="fb-div"></div>
+    <span class="fb-label">Priority</span>
+    ${Object.keys(PRI).map((p) =>
+      `<button class="btn btn-ghost" data-bulkpri="${p}" ${n ? "" : "disabled"}>${PRI[p].label}</button>`).join("")}`;
+}
+
+/* The three ways the list can be grouped. Priority is the default because it
+   is the one that fixes the buried-P1 problem; the other two are for when a
+   lane or a person is the question instead. Manual rank only means something
+   inside a priority level, so reordering is offered there and nowhere else. */
+const GROUPINGS = {
+  priority: {
+    label: "Priority",
+    keys: () => Object.keys(PRI),
+    of: (t) => t.pri,
+    head: (k) => ({ label: `${PRI[k].label} · ${PRI[k].word}`, v: PRI[k].v }),
+    sortable: true,
+  },
+  lane: {
+    label: "Category",
+    keys: () => TEAM_LANES,
+    of: (t) => t.lane,
+    head: (k) => ({ label: LANES[k].label, v: LANES[k].v }),
+    sortable: false,
+  },
+  assignee: {
+    label: "Assignee",
+    keys: () => Object.keys(PEOPLE),
+    of: (t) => t.who,
+    head: (k) => ({ label: PEOPLE[k].name, v: `--p-${PEOPLE[k].color}` }),
+    sortable: false,
+  },
+};
+
 function listView(items) {
   if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
 
-  /* group by priority so manual rank within a level is visible */
-  return Object.keys(PRI).map((p) => {
-    const group = items.filter((t) => t.pri === p).sort((a, b) => a.rank - b.rank);
+  const g = GROUPINGS[groupBy];
+  return g.keys().map((p) => {
+    const group = items.filter((t) => g.of(t) === p).sort((a, b) =>
+      g.sortable ? a.rank - b.rank
+                 : Object.keys(PRI).indexOf(a.pri) - Object.keys(PRI).indexOf(b.pri) || a.rank - b.rank);
     if (!group.length) return "";
 
+    const h = g.head(p);
     let out = "";
     let lastChain = null;
 
@@ -2381,17 +2645,20 @@ function listView(items) {
 
       const late = t.due && dueDay(t) && dueDay(t) < TODAY && t.status !== "done";
       out += `
-        <div class="lrow">
+        <div class="lrow${g.sortable ? " draggable" : ""}" data-id="${t.id}"
+             ${g.sortable ? `draggable="true" data-drag="${p}"` : ""}>
           <div class="lrow-rank tnum">
+            ${g.sortable ? `<span class="draghandle" title="Drag to reorder">${icon("grip",11)}</span>` : ""}
             ${i + 1}
-            <span class="rankbtns">
+            ${g.sortable ? `<span class="rankbtns">
               <button data-rank="up" data-id="${t.id}" aria-label="Move up">${icon("chevUp",10)}</button>
               <button data-rank="down" data-id="${t.id}" aria-label="Move down">${icon("chevDown",10)}</button>
-            </span>
+            </span>` : ""}
           </div>
           <button class="lrow-title" data-open="${t.id}">
             ${t.chain ? `<span class="chain-tick">${CHAINS[t.chain].steps.indexOf(t.id) + 1}</span>` : ""}
             <span>${esc(t.title)}</span>
+            ${t.license ? `<span class="lic" title="Requires an NP license">${icon("badge",12)}</span>` : ""}
           </button>
           <div>${laneChip(t.lane)}</div>
           <div>${statusChip(t.status)}</div>
@@ -2405,8 +2672,8 @@ function listView(items) {
     return `
       <div class="lgroup" data-collapsed="false">
         <button class="lgroup-head" data-collapse>
-          <span class="lgroup-bar" style="background: var(${PRI[p].v})"></span>
-          <h3>${PRI[p].label} · ${PRI[p].word}</h3>
+          <span class="lgroup-bar" style="background: var(${h.v})"></span>
+          <h3>${esc(h.label)}</h3>
           <span class="lgroup-n tnum">${group.length}</span>
           <span class="lgroup-caret">${icon("chevDown",11)}</span>
         </button>
@@ -3246,6 +3513,67 @@ document.addEventListener("click", (e) => {
     flags[k] = !flags[k];
     flag.setAttribute("aria-pressed", String(flags[k]));
     renderTasks();
+    return;
+  }
+
+  if (e.target.closest("[data-pulse]")) { pulseOpen = !pulseOpen; renderPulse(); return; }
+
+  /* how the list is grouped */
+  const grp = e.target.closest("[data-group]");
+  if (grp) {
+    groupBy = grp.dataset.group;
+    document.querySelectorAll("[data-group]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b === grp)));
+    renderTasks();
+    return;
+  }
+
+  /* ---- bulk triage on the Unassigned lane ---- */
+  if (e.target.closest("[data-selectmode]")) {
+    selectMode = !selectMode;
+    if (!selectMode) selected.clear();
+    e.target.closest("[data-selectmode]").setAttribute("aria-pressed", String(selectMode));
+    renderTasks();
+    return;
+  }
+
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    const id = Number(pick.dataset.pick);
+    if (selected.has(id)) selected.delete(id); else selected.add(id);
+    renderTasks();
+    return;   // the checkbox lives inside a card; don't also open the task
+  }
+
+  if (e.target.closest("[data-bulkall]")) {
+    const un = teamTasks().filter((t) => !owners(t).length &&
+      (laneFilter === "all" || t.lane === laneFilter));
+    if (selected.size === un.length) selected.clear();
+    else un.forEach((t) => selected.add(t.id));
+    renderTasks();
+    return;
+  }
+
+  const bulkAssign = e.target.closest("[data-bulkassign]");
+  if (bulkAssign) {
+    const who = bulkAssign.dataset.bulkassign;
+    selected.forEach((id) => {
+      const t = TASKS.find((x) => x.id === id);
+      if (t) { t.who = who; logChange(id, `${PEOPLE[current].name} assigned this to ${PEOPLE[who].name}.`); }
+    });
+    selected.clear();
+    renderAll();
+    return;
+  }
+
+  const bulkPri = e.target.closest("[data-bulkpri]");
+  if (bulkPri) {
+    const p = bulkPri.dataset.bulkpri;
+    selected.forEach((id) => {
+      const t = TASKS.find((x) => x.id === id);
+      if (t) { t.pri = p; logChange(id, `${PEOPLE[current].name} changed priority to “${PRI[p].label} · ${PRI[p].word}”.`); }
+    });
+    renderAll();
     return;
   }
 
