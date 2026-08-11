@@ -554,6 +554,20 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
   color: var(--warn); background: var(--warn-bg);
   border-radius: 9px; padding: 4px 7px; line-height: 1.35;
 }
+/* Escalation sits directly under the blocker, quieter than it —
+   it's the next step, not the problem itself. */
+.tcard-esc {
+  margin-top: 4px; font-size: 10.5px; font-weight: 600;
+  color: var(--ink-muted); background: var(--surface-2);
+  border-radius: 9px; padding: 4px 7px; line-height: 1.35;
+  display: flex; align-items: center; gap: 4px;
+}
+.tcard-esc b { color: var(--ink); }
+.esc-inline {
+  font-size: 10.5px; color: var(--ink-muted); margin-top: 3px;
+  display: flex; align-items: center; gap: 4px;
+}
+.esc-inline b { color: var(--ink); }
 .tcard-chain {
   margin-top: 7px; font-size: 10px; font-weight: 700; color: var(--ink-soft);
   display: flex; align-items: center; gap: 5px;
@@ -684,6 +698,16 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 }
 .sticky:hover .sticky-pull { opacity: .85; }
 .sticky-pull:hover { opacity: 1; background: #fff; }
+/* Promote sits beside the pull-off tick — same affordance, different outcome:
+   one means "handled", the other means "this deserves to be a real task". */
+.sticky-promote {
+  position: absolute; top: 8px; right: 33px;
+  width: 21px; height: 21px; border-radius: 999px;
+  background: rgba(255,255,255,.6); color: inherit;
+  display: grid; place-items: center; opacity: 0; transition: opacity .15s;
+}
+.sticky:hover .sticky-promote { opacity: .85; }
+.sticky-promote:hover { opacity: 1; background: #fff; }
 .sticky-blue   { background: #dbe8fb; color: #33507c; }
 .sticky-purple { background: #e8ddfb; color: #4d3b78; }
 .sticky-yellow { background: #fbf0cd; color: #7a6320; }
@@ -949,6 +973,20 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .modal-desc-edit:hover { border-color: var(--line-strong); }
 .modal-desc-edit:focus { outline: none; border-color: var(--lane-admin); }
 .modal-desc-edit::placeholder { color: var(--ink-soft); }
+
+/* Steps: a plain multi-line field, deliberately not a checklist. Each line is
+   a breadcrumb for the owner, not a tracked item with its own status. */
+.modal-subs-edit {
+  width: 100%; font: inherit; font-size: 13px; line-height: 1.7;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 10px 13px; resize: vertical; min-height: 62px;
+}
+.modal-subs-edit:hover { border-color: var(--line-strong); }
+.modal-subs-edit:focus { outline: none; border-color: var(--lane-admin); }
+.modal-subs-edit::placeholder { color: var(--ink-soft); }
+.h4-note { font-size: 10px; font-weight: 600; color: var(--ink-soft);
+           text-transform: none; letter-spacing: 0; margin-left: 6px; }
 
 .chain { display: flex; flex-direction: column; gap: 5px; }
 .chain-item { display: flex; align-items: center; gap: 8px; background: var(--surface);
@@ -1355,6 +1393,12 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
                     placeholder="Add a bit more context…"></textarea>
         </div>
 
+        <div class="modal-sec">
+          <h4>Steps <span class="h4-note">one per line — no separate tracking</span></h4>
+          <textarea class="modal-subs-edit" id="modalSubs"
+                    placeholder="create content&#10;draft the copy&#10;schedule it"></textarea>
+        </div>
+
         <div class="modal-sec" id="modalChainSec">
           <h4 id="modalChainTitle">Connected tasks</h4>
           <div class="chain" id="modalChain"></div>
@@ -1587,7 +1631,8 @@ const TASKS = [
 
   { id: 9, title: "Supplement label compliance review", lane: "compliance", pri: "p2", rank: 5,
     who: "nataly", due: "Aug 14", bp: 5, est: "2h", status: "todo", s: 11, e: 14,
-    desc: "Claims language on the new labels needs a second read before the print run." },
+    desc: "Claims language on the new labels needs a second read before the print run.",
+    subs: "pull the current claims list\ncheck each against the FDA wording\nflag anything that needs the disclaimer\nsend back to the printer" },
 
   { id: 10, title: "Reorder supplement inventory", lane: "supplements", pri: "p2", rank: 6,
     who: "heather", due: "Aug 12", bp: 2, est: "40m", status: "todo", s: 11, e: 12 },
@@ -1982,6 +2027,7 @@ function renderDashboard() {
           <div style="font-size:11px; color:var(--ink-soft); margin-top:2px">
             waiting on &ldquo;${esc(t.blockedBy)}&rdquo;
           </div>
+          ${ESCALATION[t.id] ? `<div class="esc-inline">${icon("people",11)} Escalate to <b>${esc(ESCALATION[t.id].name)}</b> · ${esc(ESCALATION[t.id].what)}</div>` : ""}
         </div>
         ${avatarStack(owners(t))}
       </div>`).join("")
@@ -2277,10 +2323,24 @@ function taskCard(t) {
         ${laneChip(t.lane)}${priChipShort(t.pri)}
         ${t.due ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${t.due}</span>` : ""}
         ${t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb",12)} ${t.bp}</span>` : ""}
+        ${stepCount(t) ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${icon("list",12)} ${stepCount(t)} steps</span>` : ""}
       </div>
       ${t.chain ? `<div class="tcard-chain">${icon("link",12)} ${esc(CHAINS[t.chain].label)} · step ${CHAINS[t.chain].steps.indexOf(t.id) + 1} of ${CHAINS[t.chain].steps.length}</div>` : ""}
       ${t.blockedBy ? `<div class="tcard-block">${icon("block",12)} Waiting on &ldquo;${esc(t.blockedBy)}&rdquo;</div>` : ""}
+      ${escalationLine(t)}
     </button>`;
+}
+
+/* Steps are free text, so the count is just non-empty lines. */
+const stepCount = (t) =>
+  (t.subs || "").split("\n").filter((l) => l.trim()).length;
+
+/* Who to chase when something has stalled. Only shown on blocked or stuck
+   items — an escalation contact on a healthy task is just noise. */
+function escalationLine(t) {
+  const e = ESCALATION[t.id];
+  if (!e || (t.status !== "blocked" && t.status !== "stuck")) return "";
+  return `<div class="tcard-esc">${icon("people",12)} Escalate to <b>${esc(e.name)}</b> · ${esc(e.what)}</div>`;
 }
 
 function renderTasks() {
@@ -2466,6 +2526,8 @@ function stickyBoard(who) {
         ? notes.map((n) => `
           <div class="sticky sticky-${n.tone}">
             <button class="sticky-pull" data-pull="${who}:${n.id}" title="Pull it off the board">${icon("check", 12)}</button>
+            <button class="sticky-promote" data-promote="${who}:${n.id}"
+                    title="Turn this into a real task">${icon("rocket", 12)}</button>
             <div class="sticky-text">${esc(n.text)}</div>
             <span class="sticky-when">${esc(n.when)}</span>
           </div>`).join("")
@@ -2897,6 +2959,7 @@ function renderModal() {
 
   $("#modalFields").innerHTML = renderModalFields(t);
   $("#modalDesc").value = t.desc || "";
+  $("#modalSubs").value = t.subs || "";
 
   const sec = $("#modalChainSec");
   if (t.chain || t.blockedBy) {
@@ -2940,9 +3003,14 @@ const closeModal = () => { $("#backdrop").hidden = true; openTaskId = null; };
    ============================================================ */
 const ntDraft = { owners: [], bp: null, scope: "team", space: null };
 
+/* Set when New Task was opened from a sticky note, so the note can be pulled
+   off the board once the task actually exists. */
+let pendingPromotion = null;
+
 /* Opened from My Space -> it's yours by default: no assigning, no board picking.
    Opened from Team or the Dashboard -> it's a team task. */
 function openNewTask(presetSpace, presetLane) {
+  pendingPromotion = null;   // a plain New Task is never a promotion
   ntDraft.scope = presetSpace ? "me" : "team";
   ntDraft.space = presetSpace || current;
   ntDraft.owners = ntDraft.scope === "me" ? [ntDraft.space] : [];
@@ -3046,6 +3114,15 @@ function createTask() {
 
   TASKS.push(task);
   logChange(id, `${PEOPLE[current].name} created this task.`);
+
+  /* If this came from a sticky, the note comes off the board now — not when
+     the button was clicked, so cancelling the modal leaves the note alone. */
+  if (pendingPromotion) {
+    const { who, nid } = pendingPromotion;
+    STICKIES[who] = (STICKIES[who] || []).filter((n) => n.id !== nid);
+    logChange(id, `${PEOPLE[current].name} promoted this from a sticky note.`);
+    pendingPromotion = null;
+  }
 
   $("#ntBackdrop").hidden = true;
   renderAll();
@@ -3267,6 +3344,20 @@ document.addEventListener("click", (e) => {
     }, 300);
     return;
   }
+  /* A sticky that turned out to be real work. Opens New Task pre-filled with
+     the note's text, and only pulls the note once the task is actually created. */
+  const promote = e.target.closest("[data-promote]");
+  if (promote) {
+    const [who, nid] = promote.dataset.promote.split(":");
+    const note = (STICKIES[who] || []).find((n) => n.id === nid);
+    if (note) {
+      openNewTask(who, "personal");        // clears any previous promotion
+      pendingPromotion = { who, nid };
+      $("#ntTitle").value = note.text;
+    }
+    return;
+  }
+
   const addSticky = e.target.closest("[data-addsticky]");
   if (addSticky) {
     const who = addSticky.dataset.addsticky;
@@ -3459,6 +3550,15 @@ document.addEventListener("blur", (e) => {
       t.desc = v;
       logChange(t.id, `${PEOPLE[current].name} updated the description.`);
       renderActivity(t);
+    }
+  }
+  if (e.target.id === "modalSubs") {
+    const v = e.target.value.trim();
+    if (v !== (t.subs || "")) {
+      t.subs = v;
+      logChange(t.id, `${PEOPLE[current].name} updated the steps.`);
+      renderActivity(t);
+      renderAll();
     }
   }
 }, true);
