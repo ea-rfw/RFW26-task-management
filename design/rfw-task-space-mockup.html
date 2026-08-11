@@ -315,6 +315,45 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .alerts-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
                font-size: 11.5px; color: var(--ink-soft); text-align: center; }
 
+/* "you are the holdup" badge — pink so it reads as consequence, not category */
+.chip.holdup { background: var(--pri-p1-bg); color: var(--pri-p1); display: inline-flex;
+               align-items: center; gap: 4px; }
+
+/* ---- lighter-weight sections stacked under Today ---- */
+.lite-stack { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.lite { border-top: 1px solid var(--line); padding-top: 13px; }
+.lite-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+.lite-head h3 { font-size: 12.5px; font-weight: 800; color: var(--ink-muted);
+                letter-spacing: .02em; }
+.lite-count { font-size: 10.5px; font-weight: 800; color: var(--ink-soft);
+              background: var(--surface-2); border-radius: 999px; padding: 1px 8px; }
+.lite-hint { font-size: 10.5px; color: var(--ink-soft); font-style: italic; }
+
+.lite-row { display: flex; align-items: center; gap: 9px; padding: 6px 2px; border-radius: 11px; }
+.lite-row:hover { background: var(--surface-2); }
+.lite-text { flex: 1; min-width: 0; font-size: 12.5px; }
+.lite-row.is-done .lite-text { text-decoration: line-through; color: var(--ink-soft); }
+.lite-empty { font-size: 12px; color: var(--ink-soft); padding: 4px 2px; }
+
+.row-check.sm { width: 17px; height: 17px; border-width: 1.8px; }
+.cadence { font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+           letter-spacing: .06em; color: var(--ink-soft);
+           background: var(--surface-2); border-radius: 999px; padding: 2px 7px; }
+.late-tag { font-size: 9.5px; font-weight: 800; color: var(--warn);
+            background: var(--warn-bg); border-radius: 999px; padding: 2px 7px; }
+.win-dot { color: var(--p-blue); display: flex; flex-shrink: 0; }
+.done-tick { color: var(--st-done); display: flex; flex-shrink: 0; }
+
+.needs-sorting {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--pri-p3-bg); border-radius: 13px; padding: 9px 12px;
+  font-size: 12px; color: var(--ink-muted);
+}
+.ns-ico { color: var(--pri-p3); display: flex; }
+.ns-link { font-size: 12px; font-weight: 800; color: var(--lane-admin);
+           text-decoration: underline; text-underline-offset: 2px; }
+.ns-link:hover { color: var(--ink); }
+
 /* ============================================================
    TEAM — OVERVIEW TAB
    ============================================================ */
@@ -564,7 +603,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
    calendar and stickies at a sane size. */
 .ms-rail-split {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(258px, 310px);
-  gap: 14px; align-items: start; margin-top: 18px;
+  gap: 14px; align-items: stretch; margin-top: 18px;
 }
 @media (max-width: 940px) { .ms-rail-split { grid-template-columns: 1fr; } }
 .ms-rail { display: flex; flex-direction: column; gap: 14px; }
@@ -573,7 +612,19 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .ms-rail .section-head { margin-bottom: 9px; }
 .rail-block { background: var(--surface); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); }
 .rail-block .section-head h2 { font-size: 13.5px; }
-.tab.overall[aria-selected="true"] { color: var(--p-green); border-bottom-color: var(--p-green); }
+
+/* Today + notepad share the main column so it keeps pace with the rail
+   instead of leaving a void beside it. The notepad takes up whatever slack
+   is left, which is exactly what you want from a scratch area. */
+.ms-main-col { display: flex; flex-direction: column; gap: 14px; }
+.ms-main-col > * { margin: 0; }
+.ms-main-col .np-block { flex: 1; display: flex; flex-direction: column; min-height: 190px; }
+.ms-main-col .np-block .notepad { flex: 1; }
+
+/* The tabs sit well down the page, so they get a heading to anchor them. */
+.ms-boards-head { display: flex; align-items: baseline; gap: 9px; margin: 24px 0 2px; }
+.ms-boards-head h2 { font-size: 15px; }
+.ms-boards-hint { font-size: 11.5px; color: var(--ink-soft); }
 
 /* segmented control */
 .seg { display: flex; gap: 3px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
@@ -1096,6 +1147,37 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
             <button class="btn btn-primary" data-newtask=""><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg> New Task</button>
           </div>
           <div id="todayList"></div>
+
+          <!-- lighter-weight sections, stacked under the day's real work -->
+          <div class="lite-stack">
+            <section class="lite">
+              <div class="lite-head">
+                <h3>Recurring today</h3>
+                <span class="lite-count" id="recurCount"></span>
+              </div>
+              <div id="recurList"></div>
+            </section>
+
+            <section class="lite">
+              <div class="lite-head">
+                <h3>Quick wins</h3>
+                <span class="lite-count tnum" id="winsCount"></span>
+                <div class="topbar-spacer"></div>
+                <span class="lite-hint">if you have the capacity</span>
+              </div>
+              <div id="winsList"></div>
+            </section>
+
+            <div class="needs-sorting" id="needsSorting" hidden></div>
+
+            <section class="lite">
+              <div class="lite-head">
+                <h3>Completed today</h3>
+                <span class="lite-count tnum" id="doneCount"></span>
+              </div>
+              <div id="doneList"></div>
+            </section>
+          </div>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:14px">
@@ -1399,10 +1481,9 @@ function icon(name, size = 16) {
    ============================================================ */
 const PEOPLE = {
   nataly:  { name: "Nataly",  color: "green",  role: "Super Admin", brainPower: true,
-             layout: "tabs",      tabs: ["Overall", "Business", "Personal", "Legal", "Household"] },
+             layout: "tabs",      tabs: ["Business", "Personal", "Legal", "Household"] },
   jean:    { name: "Jean",    color: "purple", role: "Super Admin",
-             layout: "tabs",      tabs: ["Overall", "Business", "Technical", "Personal"],
-             workspace: true },
+             layout: "tabs",      tabs: ["Business", "Technical", "Personal"] },
   eulanne: { name: "Eulanne", color: "blue",   role: "Standard", layout: "workspace" },
   heather: { name: "Heather", color: "yellow", role: "Standard", layout: "workspace" },
   arlene:  { name: "Arlene",  color: "orange", role: "Standard", layout: "checklists" },
@@ -1484,8 +1565,9 @@ const TASKS = [
     desc: "Comparing against what we pay MedSupply now. Two quotes in, waiting on the third." },
 
   { id: 4, title: "Pick a replacement supplier", lane: "admin", pri: "p2", rank: 2,
-    who: "heather", due: "Aug 15", bp: 3, est: "30m", status: "todo", s: 13, e: 15,
-    chain: "paper", blockedBy: "Get pricing from 3 exam-table-paper suppliers" },
+    who: "nataly", co: ["eulanne"], due: "Aug 15", bp: 3, est: "30m", status: "todo", s: 13, e: 15,
+    chain: "paper", blockedBy: "Get pricing from 3 exam-table-paper suppliers",
+    desc: "Nataly's call once the quotes are in — Eulanne handles the switchover paperwork after." },
 
   { id: 5, title: "Cancel the MedSupply contract", lane: "admin", pri: "p3", rank: 1,
     who: "heather", due: "Aug 22", bp: 3, est: "20m", status: "blocked", s: 15, e: 16,
@@ -1739,6 +1821,54 @@ const CHECKLISTS = [
 ];
 
 /* ============================================================
+   RECURRING ITEMS DUE TODAY
+   Deliberately lighter than real tasks: they aren't ranked
+   against each other, so they carry a cadence tag and nothing else.
+   ============================================================ */
+const RECURRING = {
+  nataly: [
+    { id: "r-n1", text: "Breakfast cats and dog", cadence: "Daily", done: true },
+    { id: "r-n2", text: "Evening supplement round", cadence: "Daily", done: false },
+    { id: "r-n3", text: "Sign off on the week's charts", cadence: "Weekly", done: false },
+  ],
+  jean: [
+    { id: "r-j1", text: "Clear the shared inbox", cadence: "Daily", done: true },
+    { id: "r-j2", text: "Send Nataly the week-ahead summary", cadence: "Weekly", done: false },
+  ],
+  eulanne: [
+    { id: "r-e1", text: "Check the front-desk voicemail", cadence: "Daily", done: false },
+    { id: "r-e2", text: "Confirm tomorrow's appointments", cadence: "Daily", done: false },
+  ],
+  heather: [
+    { id: "r-h1", text: "Restock the treatment rooms", cadence: "Daily", done: true },
+  ],
+  arlene: [
+    { id: "r-a1", text: "Water the front office plants", cadence: "Daily", done: true },
+    { id: "r-a2", text: "Restock the coffee station", cadence: "Daily", done: false },
+    { id: "r-a3", text: "Wipe the breakroom fridge", cadence: "Weekly", done: false, late: "2d late" },
+  ],
+};
+
+/* Quick-add items that never got a lane or priority — the "needs sorting" nudge. */
+const UNSORTED = { nataly: 3, jean: 1, eulanne: 2, heather: 0, arlene: 1 };
+
+/* Finished today — the strikethrough recap that feeds the streak. */
+const DONE_TODAY = {
+  nataly: ["Approve the new intake form wording", "Call back the insurance broker"],
+  jean:   ["Send the Hanover quote to Nataly", "Reschedule Thursday's 2pm"],
+  eulanne:["Send the August newsletter"],
+  heather:["Chase the third paper supplier"],
+  arlene: ["Water the front office plants", "Sort the morning mail"],
+};
+
+/* Who to escalate to when something is blocked or stuck. */
+const ESCALATION = {
+  5:  { name: "Nick",       what: "MedSupply account rep" },
+  12: { name: "Eric",       what: "office IT contractor" },
+  18: { name: "Chase Bank", what: "business banking line" },
+};
+
+/* ============================================================
    HELPERS
    ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1766,6 +1896,20 @@ const ownerNames = (t) => owners(t).map((o) => PEOPLE[o].name).join(", ") || "Un
 /* Deterministic stand-in creation date, so every task shows a real
    "created on" line without hand-authoring 28 of them. */
 const createdOn = (t) => t.created || `Aug ${Math.max(1, (t.s || 10) - 4)}, 2026`;
+
+/* Tasks held up by this one. Dependencies point backwards by title,
+   so being the holdup means reading the chain the other way. */
+const blocking = (t) =>
+  TASKS.filter((o) => o.blockedBy === t.title && o.status !== "done");
+
+/* How many *people* are waiting — the number that matters, not task count.
+   Owners of the blocking task don't count; you aren't waiting on yourself. */
+function waitingOn(t) {
+  const mine = new Set(owners(t));
+  const who = new Set();
+  blocking(t).forEach((o) => owners(o).forEach((k) => { if (!mine.has(k)) who.add(k); }));
+  return who.size;
+}
 
 function avatar(key, size = "sm") {
   if (!key) return `<span class="av av-${size} av-none" title="Unassigned">?</span>`;
@@ -1800,10 +1944,12 @@ function renderDashboard() {
     : "Nothing due today. Enjoy the quiet.";
   $("#todayCount").textContent = `${today.length} task${today.length === 1 ? "" : "s"}`;
   $("#statToday").textContent = today.length;
-  $("#statLow").textContent = mine.filter((t) => t.bp <= 2).length;
+  /* #statLow is set by renderQuickWins, so the tile and the list can't disagree */
 
   $("#todayList").innerHTML = today.length
-    ? today.map((t) => `
+    ? today.map((t) => {
+        const waiting = waitingOn(t);
+        return `
       <div class="row" data-row="${t.id}">
         <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
         <div class="row-main">
@@ -1812,11 +1958,17 @@ function renderDashboard() {
             ${laneChip(t.lane)}${priChip(t.pri)}
             ${t.due ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${t.due}</span>` : ""}
             ${p.brainPower && t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb",12)} ${t.bp}</span>` : ""}
+            ${waiting ? `<span class="chip holdup" title="This task is blocking others">${icon("people",12)} ${waiting} ${waiting === 1 ? "person" : "people"} waiting on this</span>` : ""}
           </div>
         </div>
-      </div>`).join("")
+      </div>`;
+      }).join("")
     : `<p style="font-size:13px; color:var(--ink-soft); padding:12px 0">All clear for today. ${icon("leaf",14)}</p>`;
 
+  renderRecurring();
+  renderQuickWins(mine, today);
+  renderNeedsSorting();
+  renderDoneToday();
   renderWeek();
   renderAlerts();
 
@@ -1834,6 +1986,67 @@ function renderDashboard() {
         ${avatarStack(owners(t))}
       </div>`).join("")
     : `<p style="font-size:13px; color:var(--ink-soft)">Nothing is stuck. ${icon("sparkle",14)}</p>`;
+}
+
+/* Recurring items get the lightest treatment on the page: a checkbox and a
+   cadence tag. No priority, no lane — they aren't ranked against real work. */
+function renderRecurring() {
+  const list = RECURRING[current] || [];
+  const left = list.filter((r) => !r.done).length;
+  $("#recurCount").textContent = left ? `${left} left` : "all done";
+  $("#recurList").innerHTML = list.length
+    ? list.map((r) => `
+      <div class="lite-row${r.done ? " is-done" : ""}">
+        <button class="row-check sm${r.done ? " done" : ""}" data-recur="${r.id}"
+                aria-label="${r.done ? "Mark not done" : "Mark done"}" aria-pressed="${!!r.done}"
+        >${r.done ? icon("check", 10) : ""}</button>
+        <span class="lite-text">${esc(r.text)}</span>
+        <span class="cadence">${esc(r.cadence)}</span>
+        ${r.late ? `<span class="late-tag">${esc(r.late)}</span>` : ""}
+      </div>`).join("")
+    : `<p class="lite-empty">Nothing recurring today.</p>`;
+}
+
+/* Spare capacity, not another obligation — the wording matters here.
+   Anything already sitting in Today is left out; showing the same row twice
+   on one screen reads as a duplicate rather than an option. */
+function renderQuickWins(mine, shown = []) {
+  const ids = new Set(shown.map((t) => t.id));
+  const wins = mine.filter((t) => t.bp && t.bp <= 2 && !ids.has(t.id));
+  $("#winsCount").textContent = wins.length;
+  $("#statLow").textContent = wins.length;
+  $("#winsList").innerHTML = wins.length
+    ? wins.map((t) => `
+      <div class="lite-row" data-open="${t.id}" style="cursor:pointer">
+        <span class="win-dot">${icon("bulb",12)}</span>
+        <span class="lite-text">${esc(t.title)}</span>
+        ${t.est ? `<span class="cadence">${esc(t.est)}</span>` : ""}
+      </div>`).join("")
+    : `<p class="lite-empty">No low-effort items right now.</p>`;
+}
+
+/* A nudge, not a list — one line, links into My Space. */
+function renderNeedsSorting() {
+  const n = UNSORTED[current] || 0;
+  const el = $("#needsSorting");
+  el.hidden = n === 0;
+  if (!n) { el.innerHTML = ""; return; }
+  el.innerHTML = `
+    <span class="ns-ico">${icon("pencil",14)}</span>
+    <span>${n} quick-add ${n === 1 ? "item has" : "items have"} no category or priority yet.</span>
+    <button class="ns-link" data-goto="myspace">Sort ${n === 1 ? "it" : "them"} in My Space</button>`;
+}
+
+function renderDoneToday() {
+  const list = DONE_TODAY[current] || [];
+  $("#doneCount").textContent = list.length;
+  $("#doneList").innerHTML = list.length
+    ? list.map((t) => `
+      <div class="lite-row is-done">
+        <span class="done-tick">${icon("checkCir",14)}</span>
+        <span class="lite-text">${esc(t)}</span>
+      </div>`).join("")
+    : `<p class="lite-empty">Nothing finished yet today.</p>`;
 }
 
 function renderWeek() {
@@ -2309,8 +2522,12 @@ function miniCalendar(who) {
 }
 
 function todayPanel(who) {
+  /* Due today, overdue, or undated — plus anything pulled into Today's Focus.
+     Focus is meant to be a subset of this list, so curating something in has
+     to put it here too, even when its own due date is later in the week. */
+  const focus = new Set(FOCUS[who] || []);
   const items = TASKS.filter((t) => owners(t).includes(who) && t.status !== "done" &&
-    (dueDay(t) === null || dueDay(t) <= TODAY)).slice(0, 5);
+    (dueDay(t) === null || dueDay(t) <= TODAY || focus.has(t.id))).slice(0, 8);
   return `
     <div class="card">
       <div class="section-head">
@@ -2337,12 +2554,14 @@ function todayPanel(who) {
 
 function notepad(who) {
   return `
-    <div class="section-head">
-      <h2>Notepad</h2>
-      <span class="section-count">longer thoughts live here</span>
-    </div>
-    <textarea class="notepad" data-notepad="${who}"
-      placeholder="Anything that doesn't fit on a sticky…">${esc(NOTEPADS[who] || "")}</textarea>`;
+    <div class="np-block">
+      <div class="section-head">
+        <h2>Notepad</h2>
+        <span class="section-count">longer thoughts live here</span>
+      </div>
+      <textarea class="notepad" data-notepad="${who}"
+        placeholder="Anything that doesn't fit on a sticky…">${esc(NOTEPADS[who] || "")}</textarea>
+    </div>`;
 }
 
 /* ---------- Arlene's recurring checklists ---------- */
@@ -2504,33 +2723,41 @@ function renderMySpace() {
     return;
   }
 
-  /* tabbed spaces — Nataly and Jean */
+  /* Tabbed spaces — Nataly and Jean.
+     The focus board, the full Today list and the common blocks sit *above*
+     the tabs and stay put; the tabs switch only the task list underneath.
+     That keeps both super admins on an identical page, as the spec requires,
+     and keeps the tab list to the areas each of them actually owns. */
   const tabs = p.tabs;
-  const sel = msTab[current] || tabs[0].toLowerCase();
+  const keys = tabs.map((t) => t.toLowerCase());
+  const sel = keys.includes(msTab[current]) ? msTab[current] : keys[0];
   el.innerHTML = `
+    ${focusBoard(current)}
+    <div class="ms-rail-split">
+      <div class="ms-main-col">
+        ${todayPanel(current)}
+        ${notepad(current)}
+      </div>
+      <aside class="ms-rail">
+        ${miniCalendar(current)}
+        <div class="rail-block">${stickyBoard(current)}</div>
+      </aside>
+    </div>
+    <div class="ms-boards-head">
+      <h2>My boards</h2>
+      <span class="ms-boards-hint">everything filed by area</span>
+    </div>
     <div class="tabs" role="tablist">
       ${tabs.map((t) => {
         const k = t.toLowerCase();
-        return `<button class="tab${t === "Legal" ? " legal" : ""}${t === "Overall" ? " overall" : ""}"
+        return `<button class="tab${t === "Legal" ? " legal" : ""}"
                 role="tab" aria-selected="${k === sel}" data-tab="${k}">${t}</button>`;
       }).join("")}
     </div>
     <div id="msTabBody"></div>`;
 
-  const body = $("#msTabBody");
-  if (sel === "overall") {
-    body.innerHTML = `
-      ${focusBoard(current)}
-      <div class="ms-rail-split">
-        <div>
-          ${p.workspace ? todayPanel(current) : notepad(current)}
-        </div>
-        <aside class="ms-rail">
-          ${miniCalendar(current)}
-          <div class="rail-block">${stickyBoard(current)}</div>
-        </aside>
-      </div>`;
-  } else {
+  {
+    const body = $("#msTabBody");
     const lanes = TAB_LANES[sel] || [];
     const items = TASKS.filter((t) => owners(t).includes(current) && lanes.includes(t.lane));
     body.innerHTML = `
@@ -2878,19 +3105,23 @@ function renderAll() {
   renderMySpace();
 }
 
+/* Switching pages happens from the rail and from inline links, so it lives
+   in one place rather than being duplicated at each call site. */
+function showPage(page) {
+  document.querySelectorAll("[data-page]").forEach((b) => {
+    if (b.dataset.page === page) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  ["dashboard", "team", "myspace"].forEach((p) => { $("#page-" + p).hidden = p !== page; });
+  $("#pageTitle").textContent =
+    { dashboard: "Dashboard", team: "Team", myspace: "My Space" }[page];
+  if (page === "team" && teamTab === "overview") requestAnimationFrame(drawGanttLinks);
+}
+
 document.addEventListener("click", (e) => {
   /* page nav */
   const nav = e.target.closest("[data-page]");
-  if (nav) {
-    document.querySelectorAll("[data-page]").forEach((b) => b.removeAttribute("aria-current"));
-    nav.setAttribute("aria-current", "page");
-    const page = nav.dataset.page;
-    ["dashboard", "team", "myspace"].forEach((p) => { $("#page-" + p).hidden = p !== page; });
-    $("#pageTitle").textContent =
-      { dashboard: "Dashboard", team: "Team", myspace: "My Space" }[page];
-    if (page === "team" && teamTab === "overview") requestAnimationFrame(drawGanttLinks);
-    return;
-  }
+  if (nav) { showPage(nav.dataset.page); return; }
 
   /* team subtabs */
   const tt = e.target.closest("[data-teamtab]");
@@ -2997,6 +3228,22 @@ document.addEventListener("click", (e) => {
     }
     return;
   }
+
+  /* recurring item — same celebration, but it stays on the list */
+  const recur = e.target.closest("[data-recur]");
+  if (recur) {
+    const list = RECURRING[current] || [];
+    const item = list.find((r) => r.id === recur.dataset.recur);
+    if (item) {
+      item.done = !item.done;
+      if (item.done) { celebrate(recur); item.late = null; }
+      renderRecurring();
+    }
+    return;
+  }
+
+  const goto = e.target.closest("[data-goto]");
+  if (goto) { showPage(goto.dataset.goto); return; }
 
   /* ---- My Space ---- */
   const msTabBtn = e.target.closest("[data-tab]");
