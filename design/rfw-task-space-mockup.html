@@ -1,0 +1,3254 @@
+<title>RFW Task Space — visual mockup</title>
+<style>
+/* ============================================================
+   TOKENS — single committed light identity. This app does not
+   follow the viewer's dark theme; every color is painted
+   explicitly so the page holds on any host ground.
+   ============================================================ */
+:root {
+  --ground: #f5f1fb;
+  --rail-from: #cdb9f2;
+  --rail-to: #e6dbfa;
+  --rail-ink: #4a3a68;
+  --rail-active-bg: #ffffff;
+  --canvas: #fdfcff;
+  --surface: #ffffff;
+  --surface-2: #f7f3fd;
+  --ink: #3f3355;
+  --ink-muted: #8b7fa3;
+  --ink-soft: #a99dc0;
+  --line: #ece5f7;
+  --line-strong: #ded2f0;
+  --shadow: 0 1px 2px rgba(63, 51, 85, .06), 0 8px 24px rgba(63, 51, 85, .06);
+  --shadow-lift: 0 2px 4px rgba(63, 51, 85, .08), 0 12px 32px rgba(63, 51, 85, .12);
+
+  /* people — the most saturated system; always a filled circle */
+  --p-green: #6faa80;   --p-green-bg: #e3f3e7;
+  --p-purple: #9575e8;  --p-purple-bg: #ece4fd;
+  --p-blue: #5f96ee;    --p-blue-bg: #e2ecfd;
+  --p-yellow: #d9a72f;  --p-yellow-bg: #fbf0d6;
+  --p-orange: #e08843;  --p-orange-bg: #fce9d9;
+  --p-none: #b7add0;    --p-none-bg: #efebf7;
+
+  /* priority — its own semantic ramp, never a person's hue */
+  --pri-p1: #e0567c;  --pri-p1-bg: #fce4ec;
+  --pri-p2: #e08843;  --pri-p2-bg: #fceee0;
+  --pri-p3: #c9a227;  --pri-p3-bg: #f9f2d9;
+  --pri-p4: #5b9fc4;  --pri-p4-bg: #e2f0f7;
+
+  /* business lanes — always a text chip, never a bare circle,
+     so mild hue proximity to a person can't mislead */
+  --lane-admin: #7c5fd3;       --lane-admin-bg: #ece5fb;
+  --lane-legal: #5f6b8c;       --lane-legal-bg: #e6e9f2;
+  --lane-compliance: #4d76c4;  --lane-compliance-bg: #e2eafa;
+  --lane-financial: #2f8f7f;   --lane-financial-bg: #dcf0eb;
+  --lane-practice: #cc5f96;    --lane-practice-bg: #fbe4ef;
+  --lane-supplements: #7d9440; --lane-supplements-bg: #eaf1da;
+  --lane-marketing: #c2743f;   --lane-marketing-bg: #f8e8db;
+  --lane-technical: #3f8fa8;   --lane-technical-bg: #ddeff4;
+  --lane-personal: #b0609e;    --lane-personal-bg: #f6e3f2;
+  --lane-household: #b07158;   --lane-household-bg: #f7e7e0;
+
+  /* status / phase */
+  --st-todo: #8b7fa3;        --st-todo-bg: #f0ecf7;
+  --st-progress: #5f96ee;    --st-progress-bg: #e2ecfd;
+  --st-blocked: #c2410c;     --st-blocked-bg: #fdeade;
+  --st-stuck: #b8892b;       --st-stuck-bg: #fbf0d6;
+  --st-done: #4f9d68;        --st-done-bg: #e3f3e7;
+
+  --warn: #c2410c;
+  --warn-bg: #fdeade;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand",
+               system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; font-weight: 700; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--lane-admin); outline-offset: 2px; border-radius: 8px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---- icons ----
+   Inline SVG, inheriting currentColor so each icon picks up the tone of
+   whatever it sits inside. Sized at the call site, never by CSS. */
+.ic { flex-shrink: 0; vertical-align: -.15em; }
+button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
+.btn, .lanechip, .viewswitch button, .rail-link, .modal-close, .cbox-send,
+.check-box, .row-check, .chain-num, .stat-ico, .alert-ico, .act-ico, .rail-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.btn { gap: 6px; }
+.rail-link, .viewswitch button, .lanechip { gap: 8px; }
+.rail-ico { width: 18px; }
+.hero-emoji { color: var(--p-green); opacity: .75; display: flex; }
+.lgroup-caret { display: inline-flex; }
+.rankbtns button { display: flex; }
+
+/* ============================================================
+   BANNER
+   ============================================================ */
+.banner { max-width: 1320px; margin: 0 auto; padding: 20px 20px 0; }
+.banner-inner {
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline;
+  box-shadow: var(--shadow);
+}
+.banner-tag {
+  font-size: 11px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--lane-admin);
+}
+.banner-text { font-size: 13px; color: var(--ink-muted); }
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+.app {
+  max-width: 1320px; margin: 0 auto; padding: 16px 20px 40px;
+  display: grid; grid-template-columns: 232px minmax(0, 1fr);
+  gap: 16px; align-items: start;
+}
+@media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
+
+.rail {
+  background: linear-gradient(170deg, var(--rail-from), var(--rail-to));
+  border-radius: 26px; padding: 20px 14px;
+  color: var(--rail-ink); position: sticky; top: 16px;
+  box-shadow: var(--shadow);
+}
+.rail-me { display: flex; align-items: center; gap: 11px; padding: 4px 6px 0; margin-bottom: 22px; }
+.rail-hi { font-size: 12px; opacity: .75; line-height: 1.2; }
+.rail-name { font-size: 16px; font-weight: 800; line-height: 1.25; }
+.rail-role { font-size: 11px; opacity: .7; }
+.rail-nav { display: flex; flex-direction: column; gap: 4px; }
+.rail-link {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 11px 13px; border-radius: 15px;
+  font-size: 14px; font-weight: 600; color: var(--rail-ink);
+  opacity: .78; text-align: left; transition: background .15s, opacity .15s;
+}
+.rail-link:hover { background: rgba(255,255,255,.35); opacity: 1; }
+.rail-link[aria-current="page"] {
+  background: var(--rail-active-bg); opacity: 1;
+  box-shadow: 0 2px 8px rgba(63,51,85,.12);
+}
+.rail-ico { width: 18px; text-align: center; flex-shrink: 0; }
+.rail-card {
+  margin-top: 22px; background: rgba(255,255,255,.5);
+  border-radius: 18px; padding: 14px; text-align: center;
+}
+.rail-card h4 { font-size: 13px; margin-bottom: 3px; }
+.rail-card p { font-size: 11px; opacity: .75; line-height: 1.4; }
+.streak-num { font-size: 30px; font-weight: 800; line-height: 1; margin: 6px 0 2px; }
+
+.canvas {
+  background: var(--canvas); border-radius: 26px; padding: 22px;
+  min-height: 640px; box-shadow: var(--shadow); min-width: 0;
+}
+.topbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.page-title { font-size: 25px; letter-spacing: -.02em; }
+.topbar-spacer { flex: 1; }
+
+.viewas {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface-2); border-radius: 999px; padding: 5px 9px 5px 12px;
+}
+.viewas-label {
+  font-size: 10px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.viewas-faces { display: flex; gap: 3px; }
+.viewas-face {
+  border-radius: 999px; padding: 2px; border: 2px solid transparent;
+  line-height: 0; transition: border-color .15s;
+}
+.viewas-face[aria-pressed="true"] { border-color: currentColor; }
+
+/* avatars */
+.av {
+  border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; flex-shrink: 0; line-height: 1;
+}
+.av-xs { width: 20px; height: 20px; font-size: 9px; }
+.av-sm { width: 24px; height: 24px; font-size: 10px; }
+.av-md { width: 30px; height: 30px; font-size: 12px; }
+.av-lg { width: 44px; height: 44px; font-size: 16px; }
+.av-none { background: var(--p-none); }
+
+/* ============================================================
+   SHARED
+   ============================================================ */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 999px; padding: 2px 8px;
+  font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.card { background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+.section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+.section-head h2 { font-size: 15px; }
+.section-count {
+  font-size: 11px; font-weight: 700; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 1px 8px;
+}
+.btn { border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 700;
+       transition: transform .12s, box-shadow .15s, background .15s; }
+.btn-primary {
+  background: var(--lane-admin); color: #fff;
+  box-shadow: 0 4px 12px rgba(124,95,211,.3);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(124,95,211,.38); }
+.btn-ghost { background: var(--surface-2); color: var(--ink-muted); padding: 7px 13px; font-size: 12px; }
+.btn-ghost:hover { color: var(--ink); }
+.btn-ghost[aria-pressed="true"] { background: var(--lane-admin-bg); color: var(--lane-admin); }
+
+/* page tabs (Team: Overview | Tasks) */
+.ptabs {
+  display: flex; gap: 5px; border-bottom: 1px solid var(--line);
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.ptab {
+  padding: 9px 17px; border-radius: 14px 14px 0 0;
+  font-size: 13.5px; font-weight: 700; color: var(--ink-soft);
+  border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+}
+.ptab:hover { color: var(--ink-muted); }
+.ptab[aria-selected="true"] { color: var(--lane-admin); border-bottom-color: var(--lane-admin); }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.hero {
+  background: linear-gradient(115deg, var(--rail-from), var(--lane-practice-bg));
+  border-radius: 22px; padding: 22px 24px;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  margin-bottom: 16px; color: var(--rail-ink);
+}
+.hero-body { flex: 1; min-width: 220px; }
+.hero h2 { font-size: 21px; margin-bottom: 4px; }
+.hero p { font-size: 13.5px; opacity: .8; }
+.hero-emoji { font-size: 46px; line-height: 1; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat { border-radius: 18px; padding: 14px 15px; box-shadow: var(--shadow); }
+.stat-ico {
+  width: 32px; height: 32px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; margin-bottom: 9px; background: rgba(255,255,255,.6);
+}
+.stat-label { font-size: 11.5px; font-weight: 600; opacity: .8; }
+.stat-value { font-size: 25px; font-weight: 800; line-height: 1.15; margin-top: 1px; }
+.stat-delta { font-size: 10.5px; font-weight: 700; opacity: .75; }
+
+.dash-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 980px) { .dash-cols { grid-template-columns: 1fr; } }
+
+.row { display: flex; align-items: center; gap: 11px; padding: 10px 11px;
+       border-radius: 15px; background: var(--surface-2); transition: background .15s; }
+.row + .row { margin-top: 7px; }
+.row:hover { background: var(--lane-admin-bg); }
+.row-check {
+  width: 21px; height: 21px; border-radius: 999px;
+  border: 2px solid var(--line-strong); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #fff; transition: background .15s, border-color .15s;
+}
+.row-check:hover { border-color: var(--p-green); }
+.row-check.done { background: var(--p-green); border-color: var(--p-green); }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 13.5px; font-weight: 600; }
+.row.done .row-title { text-decoration: line-through; opacity: .45; }
+.row-meta { display: flex; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.day { border-radius: 14px; background: var(--surface-2); padding: 9px 4px; text-align: center;
+       cursor: pointer; transition: background .15s, box-shadow .15s, transform .12s; width: 100%; }
+.day:hover { background: var(--lane-admin-bg); }
+.day[aria-pressed="true"] {
+  background: var(--lane-admin); transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(124,95,211,.28);
+}
+.day[aria-pressed="true"] .day-name { color: rgba(255,255,255,.8); }
+.day[aria-pressed="true"] .day-num { color: #fff; }
+.day-name { font-size: 10px; font-weight: 700; color: var(--ink-soft);
+            text-transform: uppercase; letter-spacing: .04em; }
+.day-num { font-size: 15px; font-weight: 800; margin: 2px 0 5px; }
+.day.today .day-num::after {
+  content: ""; display: block; width: 4px; height: 4px; border-radius: 999px;
+  background: var(--lane-admin); margin: 2px auto -6px;
+}
+.day.today[aria-pressed="true"] .day-num::after { background: #fff; }
+.day-dots { display: flex; justify-content: center; gap: 2px; flex-wrap: wrap; min-height: 6px; }
+.dot { width: 5px; height: 5px; border-radius: 999px; }
+
+.day-panel { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 13px; }
+.day-panel-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.day-panel-head h3 { font-size: 13.5px; }
+.day-panel-sub { font-size: 11.5px; color: var(--ink-soft); }
+
+.alert { display: flex; gap: 10px; padding: 10px 0; align-items: flex-start; }
+.alert + .alert { border-top: 1px solid var(--line); }
+.alert-ico { width: 27px; height: 27px; border-radius: 999px;
+             display: grid; place-items: center; font-size: 12px; flex-shrink: 0; }
+.alert-body { flex: 1; min-width: 0; }
+.alert-text { font-size: 12.5px; line-height: 1.45; }
+.alert-time { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+.alert-unread { width: 7px; height: 7px; border-radius: 999px;
+                background: var(--pri-p1); flex-shrink: 0; margin-top: 10px; }
+.badge-new { font-size: 10px; font-weight: 800; background: var(--pri-p1-bg);
+             color: var(--pri-p1); border-radius: 999px; padding: 1px 7px; }
+.alerts-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+               font-size: 11.5px; color: var(--ink-soft); text-align: center; }
+
+/* ============================================================
+   TEAM — OVERVIEW TAB
+   ============================================================ */
+.lane-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 20px; }
+.lp-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.lp-name { font-size: 12px; font-weight: 700; }
+.lp-pct { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); }
+.lp-track { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.lp-fill { height: 100%; border-radius: 999px; }
+
+/* gantt / task distribution */
+.gantt-wrap { position: relative; overflow-x: auto; padding-bottom: 4px; }
+.gantt { min-width: 720px; }
+.gantt-axis {
+  display: grid; grid-template-columns: 108px repeat(7, 1fr);
+  gap: 0 6px; margin-bottom: 8px; padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.gantt-axis div:first-child { }
+.gantt-axis span {
+  font-size: 10.5px; font-weight: 700; color: var(--ink-soft);
+  text-align: center; text-transform: uppercase; letter-spacing: .04em;
+}
+.gantt-axis span.is-today { color: var(--lane-admin); }
+.gantt-row {
+  display: grid; grid-template-columns: 108px repeat(7, 1fr);
+  gap: 0 6px; align-items: center; min-height: 42px;
+  border-bottom: 1px dashed var(--line);
+}
+.gantt-row:last-child { border-bottom: 0; }
+.gantt-who { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; }
+.gantt-cells { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(7, 1fr);
+               gap: 0 6px; position: relative; padding: 5px 0; }
+.gantt-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 6px;
+               grid-column: 1 / -1; grid-row: 1; }
+.gbar {
+  border-radius: 999px; padding: 5px 10px; min-width: 0;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; color: #fff;
+  box-shadow: 0 2px 6px rgba(63,51,85,.16);
+  cursor: pointer; transition: transform .12s, box-shadow .15s;
+  overflow: hidden;
+}
+.gbar:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(63,51,85,.24); }
+.gbar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gbar-days { margin-left: auto; font-size: 9.5px; opacity: .85; white-space: nowrap; }
+.gantt-links { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.gantt-empty { font-size: 11.5px; color: var(--ink-soft); grid-column: 1 / -1; padding: 4px 0; }
+
+/* today per-person mini boxes */
+.minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1120px) { .minis { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 700px)  { .minis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.mini { border-radius: 18px; padding: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.mini-head { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+.mini-name { font-size: 12.5px; font-weight: 800; }
+.mini-n { margin-left: auto; font-size: 10.5px; font-weight: 800;
+          border-radius: 999px; padding: 1px 7px; }
+.mini-item { font-size: 11.5px; line-height: 1.35; padding: 6px 0;
+             display: flex; gap: 6px; align-items: flex-start; }
+.mini-item + .mini-item { border-top: 1px solid var(--line); }
+.mini-pill { width: 6px; height: 6px; border-radius: 999px; margin-top: 5px; flex-shrink: 0; }
+.mini-empty { font-size: 11.5px; color: var(--ink-soft); padding: 6px 0; }
+
+/* ============================================================
+   TEAM — TASKS TAB
+   ============================================================ */
+.lanebar {
+  display: flex; gap: 7px; flex-wrap: wrap; align-items: center;
+  padding: 12px; border-radius: 18px; background: var(--surface-2);
+  margin-bottom: 12px;
+}
+.lanechip {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: 999px; padding: 7px 14px;
+  font-size: 12.5px; font-weight: 700;
+  background: var(--surface); color: var(--ink-muted);
+  box-shadow: 0 1px 2px rgba(63,51,85,.06);
+  transition: transform .12s, box-shadow .15s;
+}
+.lanechip:hover { transform: translateY(-1px); }
+.lanechip .lc-n {
+  font-size: 10.5px; font-weight: 800; border-radius: 999px;
+  padding: 0 6px; background: var(--surface-2); color: var(--ink-soft);
+}
+.lanechip[aria-pressed="true"] { color: #fff; }
+.lanechip[aria-pressed="true"] .lc-n { background: rgba(255,255,255,.28); color: #fff; }
+
+.filterbar {
+  display: flex; gap: 7px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 14px; padding-bottom: 13px; border-bottom: 1px solid var(--line);
+}
+.fb-label {
+  font-size: 10px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-soft); margin-right: 1px;
+}
+.fb-div { width: 1px; height: 20px; background: var(--line-strong); margin: 0 4px; }
+.fb-face { border-radius: 999px; padding: 2px; border: 2px solid transparent; line-height: 0;
+           transition: border-color .15s, opacity .15s; opacity: .45; }
+.fb-face[aria-pressed="true"] { border-color: currentColor; opacity: 1; }
+.fb-face:hover { opacity: 1; }
+.viewswitch { display: flex; gap: 3px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+.viewswitch button {
+  border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700;
+  color: var(--ink-soft);
+}
+.viewswitch button[aria-pressed="true"] { background: var(--surface); color: var(--lane-admin);
+                                          box-shadow: 0 1px 3px rgba(63,51,85,.12); }
+
+.unassigned {
+  border-radius: 18px; background: var(--p-none-bg);
+  border: 1.5px dashed var(--p-none); padding: 12px 13px; margin-bottom: 14px;
+}
+.unassigned-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+.unassigned-head h3 { font-size: 12.5px; }
+.unassigned-pin { font-size: 11px; color: var(--ink-muted); }
+.unassigned-row { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; }
+.unassigned-row > * { min-width: 215px; }
+
+/* --- list view (sheet-like) --- */
+.lgroup { margin-bottom: 14px; }
+.lgroup-head {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; border-radius: 12px; background: var(--surface-2);
+  margin-bottom: 4px; width: 100%; text-align: left;
+}
+.lgroup-bar { width: 4px; height: 15px; border-radius: 999px; flex-shrink: 0; }
+.lgroup-head h3 { font-size: 12.5px; }
+.lgroup-n { font-size: 10.5px; font-weight: 800; color: var(--ink-soft); }
+.lgroup-caret { margin-left: auto; font-size: 10px; color: var(--ink-soft); transition: transform .15s; }
+.lgroup[data-collapsed="true"] .lgroup-caret { transform: rotate(-90deg); }
+.lgroup[data-collapsed="true"] .lgroup-body { display: none; }
+
+.lhead, .lrow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 96px 82px 74px 96px 66px 46px;
+  gap: 9px; align-items: center;
+  padding: 7px 10px;
+}
+.lhead {
+  font-size: 9.5px; font-weight: 800; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+}
+.lrow { border-bottom: 1px solid var(--line); font-size: 12.5px; transition: background .12s; }
+.lrow:hover { background: var(--surface-2); }
+.lrow-rank {
+  display: flex; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 800; color: var(--ink-soft);
+}
+.rankbtns { display: flex; flex-direction: column; gap: 0; opacity: 0; transition: opacity .12s; }
+.lrow:hover .rankbtns { opacity: 1; }
+.rankbtns button { font-size: 8px; line-height: 1; padding: 1px 2px; color: var(--ink-soft); }
+.rankbtns button:hover { color: var(--lane-admin); }
+.lrow-title { display: flex; align-items: center; gap: 7px; min-width: 0; text-align: left; }
+.lrow-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.chain-tick {
+  flex-shrink: 0; font-size: 10px; color: var(--ink-soft);
+  border-left: 2px solid var(--line-strong); padding-left: 6px; margin-left: 2px;
+}
+.lrow-assignee { display: flex; align-items: center; gap: 6px; font-size: 11.5px; min-width: 0; }
+.lrow-assignee span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow-due { font-size: 11.5px; color: var(--ink-muted); }
+.lrow-due.late { color: var(--warn); font-weight: 700; }
+.lrow-est { font-size: 11.5px; color: var(--ink-soft); }
+
+.chainband {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 0 2px; padding: 6px 10px;
+  border-radius: 10px; background: var(--surface-2);
+  font-size: 11px; font-weight: 700; color: var(--ink-muted);
+}
+.chainband .cb-steps { margin-left: auto; font-size: 10.5px; color: var(--ink-soft); }
+
+/* --- board view --- */
+.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; }
+@media (max-width: 1180px) { .board { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 760px)  { .board { grid-template-columns: 1fr; } }
+.bcol { background: var(--surface-2); border-radius: 18px; padding: 11px; min-width: 0; }
+.bcol-head { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; padding: 0 2px; }
+.bcol-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.bcol-head h3 { font-size: 12px; }
+.bcol-n { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--ink-soft); }
+.bcol-body { display: flex; flex-direction: column; gap: 8px; min-height: 30px; }
+.bcol-empty { font-size: 11.5px; color: var(--ink-soft); text-align: center; padding: 12px 0; }
+
+.tcard {
+  background: var(--surface); border-radius: 15px; padding: 11px 12px;
+  text-align: left; width: 100%; box-shadow: var(--shadow);
+  transition: transform .12s, box-shadow .15s; display: block;
+}
+.tcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.tcard-top { display: flex; align-items: flex-start; gap: 8px; }
+.tcard-title { flex: 1; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.tcard-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.tcard-block {
+  margin-top: 7px; font-size: 10.5px; font-weight: 600;
+  color: var(--warn); background: var(--warn-bg);
+  border-radius: 9px; padding: 4px 7px; line-height: 1.35;
+}
+.tcard-chain {
+  margin-top: 7px; font-size: 10px; font-weight: 700; color: var(--ink-soft);
+  display: flex; align-items: center; gap: 5px;
+}
+
+.emptystate {
+  text-align: center; padding: 40px 20px;
+  font-size: 13px; color: var(--ink-soft);
+}
+
+/* ============================================================
+   MY SPACE
+   ============================================================ */
+.tabs { display: flex; gap: 5px; border-bottom: 1px solid var(--line); margin-bottom: 15px; flex-wrap: wrap; }
+.tab {
+  padding: 8px 15px; border-radius: 13px 13px 0 0;
+  font-size: 13px; font-weight: 700; color: var(--ink-soft);
+  border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink-muted); }
+.tab[aria-selected="true"] { color: var(--lane-admin); border-bottom-color: var(--lane-admin); }
+.tab.legal[aria-selected="true"] { color: var(--lane-legal); border-bottom-color: var(--lane-legal); }
+.tab.legal::before {
+  content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 999px;
+  background: var(--lane-legal); margin-right: 6px; vertical-align: middle;
+}
+.quickadd {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--surface); border: 1.5px solid var(--line-strong);
+  border-radius: 16px; padding: 11px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.quickadd input { flex: 1; border: 0; background: none; font: inherit; font-size: 13.5px;
+                  color: var(--ink); min-width: 0; }
+.quickadd input::placeholder { color: var(--ink-soft); }
+.quickadd input:focus { outline: none; }
+.quickadd-hint { font-size: 10.5px; color: var(--ink-soft); white-space: nowrap; }
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 11px; }
+.ms-empty { font-size: 13px; color: var(--ink-soft); padding: 14px 2px; display: flex;
+            align-items: center; gap: 6px; }
+.ms-split {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px; margin-bottom: 20px; align-items: start;
+}
+@media (max-width: 900px) { .ms-split { grid-template-columns: 1fr; } }
+
+/* Overall board: main column + a narrow right rail that holds the
+   calendar and stickies at a sane size. */
+.ms-rail-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(258px, 310px);
+  gap: 14px; align-items: start; margin-top: 18px;
+}
+@media (max-width: 940px) { .ms-rail-split { grid-template-columns: 1fr; } }
+.ms-rail { display: flex; flex-direction: column; gap: 14px; }
+.ms-rail .sticky-board { grid-template-columns: 1fr; gap: 10px; margin-bottom: 0; }
+.ms-rail .sticky { min-height: 0; padding: 13px 13px 10px; }
+.ms-rail .section-head { margin-bottom: 9px; }
+.rail-block { background: var(--surface); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); }
+.rail-block .section-head h2 { font-size: 13.5px; }
+.tab.overall[aria-selected="true"] { color: var(--p-green); border-bottom-color: var(--p-green); }
+
+/* segmented control */
+.seg { display: flex; gap: 3px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+.seg button {
+  border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 700;
+  color: var(--ink-soft); display: inline-flex; align-items: center; gap: 5px;
+}
+.seg button b { font-size: 10px; opacity: .7; }
+.seg button[aria-pressed="true"] {
+  background: var(--surface); color: var(--lane-admin); box-shadow: 0 1px 3px rgba(63,51,85,.12);
+}
+
+/* list rows inside My Space */
+.mslist { display: flex; flex-direction: column; }
+.msrow {
+  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 12.5px;
+  transition: background .12s;
+}
+.msrow:hover { background: var(--surface-2); }
+.msrow-pri { width: 4px; height: 20px; border-radius: 999px; flex-shrink: 0; }
+.msrow-title { flex: 1; font-weight: 600; min-width: 0; overflow: hidden;
+               text-overflow: ellipsis; white-space: nowrap; }
+.msrow-due { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; }
+.msrow-due.late { color: var(--warn); font-weight: 700; }
+
+/* sticky board */
+.sticky-board {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 13px; margin-bottom: 20px;
+}
+.sticky {
+  position: relative; border-radius: 4px 4px 12px 4px;
+  padding: 14px 14px 11px; min-height: 118px;
+  display: flex; flex-direction: column;
+  box-shadow: 2px 3px 8px rgba(63,51,85,.13);
+  transform: rotate(-.7deg); transition: transform .16s, box-shadow .16s;
+}
+.sticky:nth-child(even) { transform: rotate(.8deg); }
+.sticky:nth-child(3n) { transform: rotate(-.3deg); }
+.sticky:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 3px 5px 14px rgba(63,51,85,.18); }
+.sticky::before {
+  content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+  width: 46px; height: 13px; border-radius: 2px;
+  background: rgba(255,255,255,.55); box-shadow: 0 1px 2px rgba(63,51,85,.1);
+}
+.sticky-text { font-size: 12.5px; line-height: 1.45; flex: 1; }
+.sticky-when {
+  font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .06em; opacity: .55; margin-top: 8px;
+}
+.sticky-pull {
+  position: absolute; top: 8px; right: 8px;
+  width: 21px; height: 21px; border-radius: 999px;
+  background: rgba(255,255,255,.6); color: inherit;
+  display: grid; place-items: center; opacity: 0; transition: opacity .15s;
+}
+.sticky:hover .sticky-pull { opacity: .85; }
+.sticky-pull:hover { opacity: 1; background: #fff; }
+.sticky-blue   { background: #dbe8fb; color: #33507c; }
+.sticky-purple { background: #e8ddfb; color: #4d3b78; }
+.sticky-yellow { background: #fbf0cd; color: #7a6320; }
+.sticky-orange { background: #fce3d2; color: #85502a; }
+.sticky-green  { background: #ddf1e2; color: #35634a; }
+.sticky-pink   { background: #fbe0ec; color: #7d3a5b; }
+.sticky-leaving { animation: sticky-pull .32s ease-in forwards; }
+@keyframes sticky-pull {
+  to { transform: rotate(8deg) translateY(-26px) scale(.9); opacity: 0; }
+}
+
+/* notepad */
+.notepad {
+  width: 100%; min-height: 128px; resize: vertical;
+  font: inherit; font-size: 13px; line-height: 26px;
+  color: var(--ink); border: 1.5px solid var(--line-strong);
+  border-radius: 16px; padding: 11px 15px; margin-bottom: 20px;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    var(--surface) 0 25px, var(--line) 25px 26px);
+  box-shadow: var(--shadow);
+}
+.notepad:focus { outline: none; border-color: var(--lane-admin); }
+.notepad::placeholder { color: var(--ink-soft); }
+
+/* checklist controls */
+.cl-add, .cl-del {
+  width: 24px; height: 24px; border-radius: 8px;
+  display: grid; place-items: center; color: var(--ink-soft);
+  background: var(--surface-2); transition: background .15s, color .15s;
+}
+.cl-add:hover { background: var(--p-orange); color: #fff; }
+.cl-del { margin-left: auto; background: none; }
+.cl-del:hover { background: var(--warn-bg); color: var(--warn); }
+
+/* mini calendar */
+.cal-card { padding: 15px; }
+.cal-nav {
+  width: 24px; height: 24px; border-radius: 8px; background: var(--surface-2);
+  color: var(--ink-soft); display: grid; place-items: center;
+}
+.cal-nav:hover { background: var(--lane-admin-bg); color: var(--lane-admin); }
+/* The day cells are square, so an unconstrained container would make them
+   enormous. Cap the grid itself — the card may be any width. */
+.cal-head, .cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+  max-width: 322px; margin-inline: auto;
+}
+.cal-head span {
+  text-align: center; font-size: 9.5px; font-weight: 800;
+  color: var(--ink-soft); padding-bottom: 4px;
+}
+.cal-day {
+  aspect-ratio: 1; border-radius: 9px; background: var(--surface-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: 11px; font-weight: 700; color: var(--ink-muted);
+  transition: background .13s, color .13s;
+}
+.cal-day:hover { background: var(--lane-admin-bg); color: var(--lane-admin); }
+.cal-day.is-today { background: var(--lane-admin); color: #fff; }
+.cal-pad { aspect-ratio: 1; }
+.cal-dots { display: flex; gap: 2px; height: 4px; }
+.cal-dots i { width: 4px; height: 4px; border-radius: 999px; display: block; }
+.cal-next { margin-top: 13px; border-top: 1px solid var(--line); padding-top: 11px; }
+.cal-next h4 {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 7px;
+}
+.cal-next-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  padding: 6px 4px; font-size: 12px; border-radius: 8px;
+}
+.cal-next-row:hover { background: var(--surface-2); }
+.cal-next-row span:nth-child(2) {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cal-next-due { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+
+/* focus board */
+.focus-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.focus-h { font-size: 17px; }
+.focus-sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.loadbar {
+  display: flex; align-items: center; gap: 11px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 14px; background: var(--surface-2); margin-bottom: 16px;
+}
+.loadbar-track {
+  flex: 1; min-width: 130px; height: 7px; border-radius: 999px;
+  background: var(--line-strong); overflow: hidden;
+}
+.loadbar-fill { height: 100%; border-radius: 999px; background: var(--p-green); transition: width .25s; }
+.loadbar.is-over .loadbar-fill { background: var(--pri-p1); }
+.loadbar-text { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.loadbar-warn {
+  font-size: 11px; font-weight: 700; color: var(--warn); background: var(--warn-bg);
+  border-radius: 999px; padding: 3px 9px; display: inline-flex; align-items: center; gap: 5px;
+}
+.focus-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.focus-cols:has(.curate) { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+@media (max-width: 900px) { .focus-cols:has(.curate) { grid-template-columns: 1fr; } }
+.focus-group { margin-bottom: 14px; }
+.focus-group h4 {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 7px;
+}
+.focus-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border-radius: 15px; padding: 11px 13px;
+  box-shadow: var(--shadow); margin-bottom: 7px;
+}
+.focus-main { flex: 1; min-width: 0; text-align: left; }
+.focus-title { font-size: 13.5px; font-weight: 600; display: block; }
+.focus-item .row-meta { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+.focus-x {
+  width: 24px; height: 24px; border-radius: 8px; color: var(--ink-soft);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.focus-x:hover { background: var(--warn-bg); color: var(--warn); }
+
+.curate {
+  background: var(--surface-2); border-radius: 18px; padding: 14px;
+  border: 1.5px dashed var(--line-strong);
+}
+.curate h4 { font-size: 12.5px; margin-bottom: 2px; }
+.curate-hint { font-size: 11px; color: var(--ink-soft); margin-bottom: 10px; }
+.curate-list { display: flex; flex-direction: column; gap: 5px; max-height: 340px; overflow-y: auto; }
+.curate-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: var(--surface); border-radius: 11px; padding: 8px 10px;
+  font-size: 12px; transition: transform .12s, box-shadow .15s;
+}
+.curate-row:hover { transform: translateX(2px); box-shadow: var(--shadow); }
+.curate-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.curate-est { font-size: 10.5px; color: var(--ink-soft); }
+.curate-plus { color: var(--lane-admin); display: flex; }
+.bulletin { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 11px; margin-bottom: 20px; }
+.note { border-radius: 15px; padding: 13px 14px; font-size: 13px; line-height: 1.45;
+        box-shadow: var(--shadow); }
+.note-when { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+             letter-spacing: .06em; opacity: .6; margin-top: 8px; }
+.checklists { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.checklist-head { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; }
+.checklist-head h3 { font-size: 13.5px; }
+.ring { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center;
+        font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.ring span { background: var(--surface); width: 26px; height: 26px; border-radius: 999px;
+             display: grid; place-items: center; }
+.check-row { display: flex; align-items: center; gap: 9px; padding: 7px 2px; font-size: 13px; border-radius: 10px; }
+.check-row + .check-row { border-top: 1px solid var(--line); }
+.check-box { width: 19px; height: 19px; border-radius: 7px; border: 2px solid var(--line-strong);
+             flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+             font-size: 10px; color: #fff; transition: background .15s, border-color .15s; }
+.check-box.done { background: var(--p-orange); border-color: var(--p-orange); }
+.check-row.done span:not(.check-box) { text-decoration: line-through; opacity: .45; }
+.check-late { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--warn);
+              background: var(--warn-bg); border-radius: 999px; padding: 1px 7px; }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.backdrop {
+  position: fixed; inset: 0; background: rgba(40, 30, 60, .45);
+  backdrop-filter: blur(3px); display: grid; place-items: center;
+  padding: 20px; z-index: 50;
+}
+.backdrop[hidden] { display: none; }
+.modal {
+  background: var(--canvas); border-radius: 24px;
+  width: min(980px, 100%); max-height: 88vh;
+  display: flex; flex-direction: column;
+  box-shadow: var(--shadow-lift); overflow: hidden;
+}
+.modal-sm { width: min(600px, 100%); }
+
+.modal-head {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 20px 22px 14px; border-bottom: 1px solid var(--line);
+}
+.modal-head h2 { font-size: 18px; flex: 1; line-height: 1.3; }
+.modal-title-input {
+  flex: 1; font: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+  color: var(--ink); background: none; border: 1.5px solid transparent;
+  border-radius: 10px; padding: 4px 8px; margin: -4px 0 -4px -8px; width: 100%;
+}
+.modal-title-input:hover { border-color: var(--line); }
+.modal-title-input:focus { outline: none; border-color: var(--lane-admin); background: var(--surface); }
+.modal-sub {
+  font-size: 11px; color: var(--ink-soft); margin-top: 4px;
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.modal-sub .sep { opacity: .5; }
+.modal-close { width: 30px; height: 30px; border-radius: 999px; background: var(--surface-2);
+               color: var(--ink-muted); display: grid; place-items: center; flex-shrink: 0; }
+.modal-close:hover { background: var(--line); color: var(--ink); }
+
+/* two-column body: fields left, activity right */
+.modal-2col {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  min-height: 0; flex: 1;
+}
+@media (max-width: 800px) { .modal-2col { grid-template-columns: 1fr; } }
+.modal-left { padding: 18px 22px 22px; overflow-y: auto; min-height: 0; }
+.modal-right {
+  border-left: 1px solid var(--line); background: var(--surface-2);
+  display: flex; flex-direction: column; min-height: 0;
+}
+@media (max-width: 800px) { .modal-right { border-left: 0; border-top: 1px solid var(--line); } }
+
+.modal-sec { margin-bottom: 18px; }
+.modal-sec:last-child { margin-bottom: 0; }
+.modal-sec h4 {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 9px;
+}
+
+/* labelled field rows */
+.fieldgrid { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.flabel { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+.fvalue { min-width: 0; }
+.fwrap { position: relative; display: block; }
+/* chevron drawn as an inline data-URI so it matches the icon set's stroke */
+.fwrap::after {
+  content: ""; position: absolute; right: 9px; top: 50%;
+  width: 11px; height: 11px; transform: translateY(-50%);
+  background: currentColor; opacity: .5; pointer-events: none;
+  -webkit-mask: var(--chev) center / contain no-repeat;
+          mask: var(--chev) center / contain no-repeat;
+}
+:root {
+  --chev: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9.4 12 15l5.6-5.6"/></svg>');
+}
+.fsel, .finput {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; font: inherit; font-size: 12.5px; font-weight: 700;
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 7px 10px; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.fsel { padding-right: 26px; }
+.finput { font-weight: 600; cursor: text; }
+.fsel:hover, .finput:hover { border-color: var(--line-strong); }
+.fsel:focus, .finput:focus { outline: none; border-color: var(--lane-admin); }
+
+/* owner picker */
+.owners { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.owner-pick {
+  border-radius: 999px; padding: 2px; border: 2px solid transparent;
+  line-height: 0; opacity: .35; transition: opacity .15s, border-color .15s;
+}
+.owner-pick[aria-pressed="true"] { opacity: 1; border-color: currentColor; }
+.owner-pick:hover { opacity: 1; }
+.owner-hint { font-size: 10.5px; color: var(--ink-soft); margin-left: 3px; }
+.av-stack { display: inline-flex; align-items: center; }
+.av-stack .av + .av { margin-left: -7px; box-shadow: 0 0 0 2px var(--surface); }
+
+.modal-desc-edit {
+  width: 100%; font: inherit; font-size: 13px; line-height: 1.55;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 11px 13px; resize: vertical; min-height: 74px;
+}
+.modal-desc-edit:hover { border-color: var(--line-strong); }
+.modal-desc-edit:focus { outline: none; border-color: var(--lane-admin); }
+.modal-desc-edit::placeholder { color: var(--ink-soft); }
+
+.chain { display: flex; flex-direction: column; gap: 5px; }
+.chain-item { display: flex; align-items: center; gap: 8px; background: var(--surface);
+              border-radius: 12px; padding: 8px 11px; font-size: 12.5px;
+              border: 1.5px solid var(--line); }
+.chain-num { width: 18px; height: 18px; border-radius: 999px; background: var(--lane-admin-bg);
+             color: var(--lane-admin); font-size: 10px; font-weight: 800;
+             display: grid; place-items: center; flex-shrink: 0; }
+.chain-item.is-this { border-color: var(--lane-admin); }
+.chain-item.is-done .chain-num { background: var(--st-done-bg); color: var(--st-done); }
+.chain-blocked {
+  font-size: 11px; font-weight: 600; color: var(--warn);
+  background: var(--warn-bg); border-radius: 10px; padding: 7px 10px; margin-top: 8px;
+}
+
+/* activity pane */
+.act-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px 10px; border-bottom: 1px solid var(--line);
+}
+.act-head h4 {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--ink-soft);
+}
+.act-feed { flex: 1; overflow-y: auto; padding: 6px 18px; min-height: 140px; }
+.act { display: flex; gap: 9px; padding: 9px 0; }
+.act + .act { border-top: 1px solid var(--line); }
+.act-body { flex: 1; min-width: 0; }
+.act-who { font-size: 12px; font-weight: 700; }
+.act-time { font-size: 10.5px; color: var(--ink-soft); font-weight: 500; margin-left: 6px; }
+.act-text { font-size: 12.5px; color: var(--ink-muted); margin-top: 1px; line-height: 1.5; }
+.act.sys .act-text { font-style: italic; opacity: .85; }
+.act-ico {
+  width: 24px; height: 24px; border-radius: 999px; background: var(--surface);
+  color: var(--ink-soft); display: grid; place-items: center;
+  font-size: 11px; flex-shrink: 0; border: 1px solid var(--line);
+}
+.act-new { animation: pop-in .3s ease-out; }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.cbox {
+  border-top: 1px solid var(--line); padding: 12px 18px 14px;
+  background: var(--surface); display: flex; gap: 9px; align-items: flex-end;
+}
+.cbox textarea {
+  flex: 1; font: inherit; font-size: 12.5px; line-height: 1.45;
+  color: var(--ink); background: var(--surface-2);
+  border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 9px 12px; resize: none; min-height: 38px; max-height: 110px;
+}
+.cbox textarea:focus { outline: none; border-color: var(--lane-admin); background: var(--surface); }
+.cbox textarea::placeholder { color: var(--ink-soft); }
+.cbox-send {
+  width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+  background: var(--lane-admin); color: #fff;
+  display: grid; place-items: center; font-size: 14px;
+  box-shadow: 0 3px 10px rgba(124,95,211,.3);
+  transition: transform .12s;
+}
+.cbox-send:hover { transform: translateY(-1px); }
+
+/* new-task form */
+.ntbody { padding: 18px 22px; overflow-y: auto; }
+.ntgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .ntgrid { grid-template-columns: 1fr; } }
+.ntfield { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ntfield.full { grid-column: 1 / -1; }
+.ntfield label { font-size: 11px; font-weight: 800; color: var(--ink-soft);
+                 text-transform: uppercase; letter-spacing: .06em; }
+.ntfield .req { color: var(--pri-p1); }
+.nthint { font-size: 10.5px; color: var(--ink-soft); font-weight: 500;
+          text-transform: none; letter-spacing: 0; }
+.ntfoot {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 22px; border-top: 1px solid var(--line); background: var(--surface);
+}
+.ntfoot .spacer { flex: 1; }
+.btn-quiet { background: var(--surface-2); color: var(--ink-muted); }
+.btn-quiet:hover { color: var(--ink); }
+.bp-scale { display: flex; gap: 4px; }
+.bp-dot {
+  width: 30px; height: 30px; border-radius: 10px;
+  background: var(--surface); border: 1.5px solid var(--line);
+  font-size: 12px; font-weight: 800; color: var(--ink-soft);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.bp-dot[aria-pressed="true"] {
+  background: var(--lane-admin); border-color: var(--lane-admin); color: #fff;
+}
+
+.confetti { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 100; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+
+<div class="banner">
+  <div class="banner-inner">
+    <span class="banner-tag">Visual mockup</span>
+    <span class="banner-text">
+      Static design study with sample data — not wired to the database. Lane names and the
+      P1–P4 scale are placeholders you can rename. Try the Team tabs, the lane filters, and
+      List vs Board.
+    </span>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ===================== RAIL ===================== -->
+  <aside class="rail">
+    <div class="rail-me">
+      <span class="av av-lg" id="railAv">N</span>
+      <div>
+        <div class="rail-hi">Hi,</div>
+        <div class="rail-name" id="railName">Nataly</div>
+        <div class="rail-role" id="railRole">Super Admin</div>
+      </div>
+    </div>
+
+    <nav class="rail-nav">
+      <button class="rail-link" aria-current="page" data-page="dashboard">
+        <span class="rail-ico"><svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 11.2 12 4l8.4 7.2"/><path d="M6 10.2V19h12v-8.8"/><path d="M10 19v-4.6h4V19"/></svg></span> Dashboard
+      </button>
+      <button class="rail-link" data-page="team">
+        <span class="rail-ico"><svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3.1"/><path d="M3.6 19c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9"/><path d="M16.2 6.6a3 3 0 0 1 0 5.7"/><path d="M17.6 14.4c1.9.7 2.9 2.3 2.9 4.3"/></svg></span> Team
+      </button>
+      <button class="rail-link" data-page="myspace">
+        <span class="rail-ico"><svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="7.4" r="2.5"/><circle cx="16.4" cy="10.6" r="2.5"/><circle cx="14.7" cy="15.8" r="2.5"/><circle cx="9.3" cy="15.8" r="2.5"/><circle cx="7.6" cy="10.6" r="2.5"/></svg></span> My Space
+      </button>
+    </nav>
+
+    <div class="rail-card">
+      <h4>Current streak</h4>
+      <div class="streak-num tnum" id="streakNum">7</div>
+      <p>days in a row <svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z"/><path d="M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z"/></svg></p>
+    </div>
+  </aside>
+
+  <!-- ===================== CANVAS ===================== -->
+  <main class="canvas">
+    <div class="topbar">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="topbar-spacer"></div>
+      <div class="viewas">
+        <span class="viewas-label">View as</span>
+        <div class="viewas-faces" id="viewasFaces"></div>
+      </div>
+    </div>
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <section id="page-dashboard">
+      <div class="hero">
+        <div class="hero-body">
+          <h2 id="heroGreet">Good morning, Nataly!</h2>
+          <p id="heroSub"></p>
+        </div>
+        <div class="hero-emoji"><svg class="ic" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 4.8c0 8-4.6 12.1-9.1 12.1a5.5 5.5 0 0 1-1.6-.2c-1.4-1.2-1.9-3.2-1-5.2 1.8-4.1 6.6-6.3 11.7-6.7Z"/><path d="M5 20c1.6-3.6 3.6-6.1 6.6-8.1"/></svg></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" style="background: var(--p-purple-bg); color: var(--p-purple)">
+          <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12.2 10.9 14.7 15.7 9.6"/></svg></div>
+          <div class="stat-label">Done this week</div>
+          <div class="stat-value tnum">14</div>
+          <div class="stat-delta">+4 vs last week</div>
+        </div>
+        <div class="stat" style="background: var(--pri-p1-bg); color: var(--pri-p1)">
+          <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z"/><path d="M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z"/></svg></div>
+          <div class="stat-label">Needs you today</div>
+          <div class="stat-value tnum" id="statToday">3</div>
+          <div class="stat-delta">1 overdue</div>
+        </div>
+        <div class="stat" style="background: var(--p-yellow-bg); color: var(--p-yellow)">
+          <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/></svg></div>
+          <div class="stat-label">Est. time today</div>
+          <div class="stat-value tnum">1h 45m</div>
+          <div class="stat-delta">across 3 tasks</div>
+        </div>
+        <div class="stat" style="background: var(--p-blue-bg); color: var(--p-blue)">
+          <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M10.3 21h3.4"/></svg></div>
+          <div class="stat-label">Low-effort wins</div>
+          <div class="stat-value tnum" id="statLow">5</div>
+          <div class="stat-delta">brain power 1–2</div>
+        </div>
+      </div>
+
+      <div class="dash-cols">
+        <div class="card">
+          <div class="section-head">
+            <h2>Today</h2>
+            <span class="section-count tnum" id="todayCount"></span>
+            <div class="topbar-spacer"></div>
+            <button class="btn btn-primary" data-newtask=""><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg> New Task</button>
+          </div>
+          <div id="todayList"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px">
+          <div class="card">
+            <div class="section-head">
+              <h2>Updates</h2>
+              <span class="badge-new" id="alertsBadge">3 new</span>
+              <div class="topbar-spacer"></div>
+            </div>
+            <p style="font-size:11.5px; color:var(--ink-soft); margin:-4px 0 4px">
+              What moved while you were away.
+            </p>
+            <div id="alertsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head"><h2>Waiting on someone</h2></div>
+            <div id="blockedList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="section-head">
+          <h2>This week</h2>
+          <div class="topbar-spacer"></div>
+          <span style="font-size:11.5px; color:var(--ink-soft)">Pick a day to look ahead</span>
+        </div>
+        <div class="week" id="weekStrip"></div>
+        <div class="day-panel">
+          <div class="day-panel-head">
+            <h3 id="dayPanelTitle"></h3>
+            <span class="day-panel-sub" id="dayPanelSub"></span>
+          </div>
+          <div id="dayPanelList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- TEAM ---------- -->
+    <section id="page-team" hidden>
+      <div class="ptabs" role="tablist">
+        <button class="ptab" role="tab" aria-selected="true" data-teamtab="overview">Overview</button>
+        <button class="ptab" role="tab" aria-selected="false" data-teamtab="tasks">Tasks</button>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div id="teamtab-overview">
+        <div class="stats">
+          <div class="stat" style="background: var(--st-done-bg); color: var(--st-done)">
+            <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12.2 10.9 14.7 15.7 9.6"/></svg></div>
+            <div class="stat-label">Done this week</div>
+            <div class="stat-value tnum" id="ovDone">0</div>
+            <div class="stat-delta">across the team</div>
+          </div>
+          <div class="stat" style="background: var(--st-progress-bg); color: var(--st-progress)">
+            <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 4.4c2.5.6 4.5 2.6 5.1 5.1l-6.6 6.6-4.1-4.1L14.4 4.4Z"/><circle cx="14.3" cy="9.8" r="1.3"/><path d="M8.8 15.1 7.2 16.7M6.3 12.6 4.7 14.2M11.3 17.6 9.7 19.2"/></svg></div>
+            <div class="stat-label">In flight</div>
+            <div class="stat-value tnum" id="ovProgress">0</div>
+            <div class="stat-delta">started, not done</div>
+          </div>
+          <div class="stat" style="background: var(--st-blocked-bg); color: var(--st-blocked)">
+            <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M7.9 12h8.2"/></svg></div>
+            <div class="stat-label">Blocked or stuck</div>
+            <div class="stat-value tnum" id="ovBlocked">0</div>
+            <div class="stat-delta">need a decision</div>
+          </div>
+          <div class="stat" style="background: var(--p-none-bg); color: var(--ink-muted)">
+            <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z"/><path d="M12 12.8V20.2"/></svg></div>
+            <div class="stat-label">Unassigned</div>
+            <div class="stat-value tnum" id="ovUnassigned">0</div>
+            <div class="stat-delta">for the meeting</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div class="section-head">
+            <h2>Where each lane stands</h2>
+            <div class="topbar-spacer"></div>
+            <span style="font-size:11.5px; color:var(--ink-soft)">% of this week's tasks done</span>
+          </div>
+          <div class="lane-progress" id="laneProgress"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div class="section-head">
+            <h2>Task distribution</h2>
+            <span class="section-count">Aug 10 – 16</span>
+            <div class="topbar-spacer"></div>
+            <span style="font-size:11.5px; color:var(--ink-soft)">
+              Dashed arrows = one task waiting on another
+            </span>
+          </div>
+          <div class="gantt-wrap" id="ganttWrap">
+            <div class="gantt">
+              <div class="gantt-axis" id="ganttAxis"></div>
+              <div id="ganttRows"></div>
+            </div>
+            <svg class="gantt-links" id="ganttLinks" aria-hidden="true"></svg>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Today, lane by lane</h2>
+          <span class="section-count" id="minisDate"></span>
+        </div>
+        <div class="minis" id="minis"></div>
+      </div>
+
+      <!-- TASKS -->
+      <div id="teamtab-tasks" hidden>
+        <div class="lanebar" id="laneBar"></div>
+
+        <div class="filterbar">
+          <span class="fb-label">Who</span>
+          <div style="display:flex; gap:3px" id="fbFaces"></div>
+          <div class="fb-div"></div>
+          <span class="fb-label">Priority</span>
+          <button class="btn btn-ghost" data-pri="p1" aria-pressed="false">P1</button>
+          <button class="btn btn-ghost" data-pri="p2" aria-pressed="false">P2</button>
+          <button class="btn btn-ghost" data-pri="p3" aria-pressed="false">P3</button>
+          <button class="btn btn-ghost" data-pri="p4" aria-pressed="false">P4</button>
+          <div class="fb-div"></div>
+          <button class="btn btn-ghost" data-flag="blocked" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M7.9 12h8.2"/></svg> Blocked</button>
+          <button class="btn btn-ghost" data-flag="lowbrain" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M10.3 21h3.4"/></svg> Low effort</button>
+          <button class="btn btn-ghost" data-flag="hidedone" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9"/><path d="M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2"/><path d="M4.6 4.6 19.4 19.4"/></svg> Hide done</button>
+          <div class="topbar-spacer"></div>
+          <div class="viewswitch">
+            <button data-view="list" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h10.4M9 12h10.4M9 17h10.4"/><circle cx="5" cy="7" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="5" cy="17" r="1.1"/></svg> List</button>
+            <button data-view="board" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="4.2" width="6.6" height="6.6" rx="2.1"/><rect x="13.2" y="4.2" width="6.6" height="6.6" rx="2.1"/><rect x="4.2" y="13.2" width="6.6" height="6.6" rx="2.1"/><rect x="13.2" y="13.2" width="6.6" height="6.6" rx="2.1"/></svg> Board</button>
+          </div>
+          <button class="btn btn-primary" data-newtask=""><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg> New Task</button>
+        </div>
+
+        <div class="unassigned">
+          <div class="unassigned-head">
+            <h3><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z"/><path d="M12 12.8V20.2"/></svg> Unassigned</h3>
+            <span class="unassigned-pin">Pinned for triage at the weekly meeting</span>
+          </div>
+          <div class="unassigned-row" id="unassignedRow"></div>
+        </div>
+
+        <div id="tasksBody"></div>
+      </div>
+    </section>
+
+    <!-- ---------- MY SPACE ---------- -->
+    <section id="page-myspace" hidden>
+      <div id="msContent"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== TASK DETAIL ===================== -->
+<div class="backdrop" id="backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div style="flex:1; min-width:0">
+        <input class="modal-title-input" id="modalTitle" aria-label="Task title">
+        <div class="modal-sub" id="modalSub"></div>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2"/></svg></button>
+    </div>
+
+    <div class="modal-2col">
+      <div class="modal-left">
+        <div class="modal-sec">
+          <h4>Details</h4>
+          <div class="fieldgrid" id="modalFields"></div>
+        </div>
+
+        <div class="modal-sec">
+          <h4>Description</h4>
+          <textarea class="modal-desc-edit" id="modalDesc"
+                    placeholder="Add a bit more context…"></textarea>
+        </div>
+
+        <div class="modal-sec" id="modalChainSec">
+          <h4 id="modalChainTitle">Connected tasks</h4>
+          <div class="chain" id="modalChain"></div>
+          <div id="modalBlocked"></div>
+        </div>
+      </div>
+
+      <div class="modal-right">
+        <div class="act-head">
+          <h4>Activity &amp; comments</h4>
+          <div class="topbar-spacer"></div>
+          <span class="section-count tnum" id="actCount"></span>
+        </div>
+        <div class="act-feed" id="modalActivity"></div>
+        <div class="cbox">
+          <textarea id="cboxInput" rows="1" placeholder="Leave a comment…"
+                    aria-label="Leave a comment"></textarea>
+          <button class="cbox-send" id="cboxSend" aria-label="Post comment"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 3.6 10.6l6.3 2.5 2.5 6.3L20 4Z"/><path d="m9.9 13.1 3.5-3.5"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NEW TASK ===================== -->
+<div class="backdrop" id="ntBackdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="ntHeading">
+    <div class="modal-head">
+      <div style="flex:1">
+        <h2 id="ntHeading">New task</h2>
+        <div class="modal-sub" id="ntSub">Only a title is required — fill in the rest later.</div>
+      </div>
+      <button class="modal-close" id="ntClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2"/></svg></button>
+    </div>
+
+    <div class="ntbody">
+      <div class="ntgrid">
+        <div class="ntfield full">
+          <label for="ntTitle">Task name <span class="req">*</span></label>
+          <input class="finput" id="ntTitle" placeholder="What needs doing?">
+        </div>
+
+        <div class="ntfield full">
+          <label for="ntDesc">Quick description</label>
+          <textarea class="modal-desc-edit" id="ntDesc" style="min-height:60px"
+                    placeholder="Any context that saves someone a question later…"></textarea>
+        </div>
+
+        <div class="ntfield full">
+          <label>Where does this go?</label>
+          <div class="seg" id="ntScope">
+            <button data-scope="me" aria-pressed="true">Just for me</button>
+            <button data-scope="team" aria-pressed="false">Team task</button>
+          </div>
+          <p class="nthint" id="ntScopeHint"></p>
+        </div>
+
+        <div class="ntfield">
+          <label for="ntLane">Category</label>
+          <span class="fwrap"><select class="fsel" id="ntLane"></select></span>
+        </div>
+
+        <div class="ntfield">
+          <label for="ntPri">Priority</label>
+          <span class="fwrap"><select class="fsel" id="ntPri"></select></span>
+        </div>
+
+        <div class="ntfield">
+          <label for="ntStatus">Status</label>
+          <span class="fwrap"><select class="fsel" id="ntStatus"></select></span>
+        </div>
+
+        <div class="ntfield">
+          <label for="ntDue">Due date</label>
+          <input class="finput" id="ntDue" type="date" value="2026-08-14">
+        </div>
+
+        <div class="ntfield">
+          <label for="ntEst">Timeline <span class="nthint">est. time</span></label>
+          <input class="finput" id="ntEst" placeholder="e.g. 45m, 2h">
+        </div>
+
+        <div class="ntfield full" id="ntSpaceField">
+          <label for="ntSpace">Whose board <span class="nthint">Super Admins can add to someone else's space</span></label>
+          <span class="fwrap"><select class="fsel" id="ntSpace"></select></span>
+        </div>
+
+        <div class="ntfield full" id="ntOwnersField">
+          <label>Assigned to <span class="nthint">pick one or more</span></label>
+          <div class="owners" id="ntOwners"></div>
+        </div>
+
+        <div class="ntfield full" id="ntBpField" hidden>
+          <label>Brain power <span class="nthint">how much focus it takes — Nataly's tasks only</span></label>
+          <div class="bp-scale" id="ntBp"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ntfoot">
+      <span style="font-size:11.5px; color:var(--ink-soft)" id="ntError"></span>
+      <div class="spacer"></div>
+      <button class="btn btn-quiet" id="ntCancel">Cancel</button>
+      <button class="btn btn-primary" id="ntCreate"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg> Create task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ICONS
+   ============================================================ */
+const ICONS = {"home": "<path d=\"M3.6 11.2 12 4l8.4 7.2\"/><path d=\"M6 10.2V19h12v-8.8\"/><path d=\"M10 19v-4.6h4V19\"/>","people": "<circle cx=\"9.2\" cy=\"8.6\" r=\"3.1\"/><path d=\"M3.6 19c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9\"/><path d=\"M16.2 6.6a3 3 0 0 1 0 5.7\"/><path d=\"M17.6 14.4c1.9.7 2.9 2.3 2.9 4.3\"/>","flower": "<circle cx=\"12\" cy=\"12\" r=\"2.1\"/><circle cx=\"12\" cy=\"7.4\" r=\"2.5\"/><circle cx=\"16.4\" cy=\"10.6\" r=\"2.5\"/><circle cx=\"14.7\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"9.3\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"7.6\" cy=\"10.6\" r=\"2.5\"/>","flame": "<path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/>","check": "<path d=\"M5.5 12.5 10 17l8.5-9\"/>","checkCir": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/>","clock": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 7.4V12l3 1.9\"/>","bulb": "<path d=\"M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z\"/><path d=\"M10.3 21h3.4\"/>","rocket": "<path d=\"M14.4 4.4c2.5.6 4.5 2.6 5.1 5.1l-6.6 6.6-4.1-4.1L14.4 4.4Z\"/><circle cx=\"14.3\" cy=\"9.8\" r=\"1.3\"/><path d=\"M8.8 15.1 7.2 16.7M6.3 12.6 4.7 14.2M11.3 17.6 9.7 19.2\"/>","block": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M7.9 12h8.2\"/>","pin": "<path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/>","chat": "<path d=\"M20 12.3c0 3.5-3.6 6.4-8 6.4-.9 0-1.7-.1-2.5-.3L5.2 20l1.1-3A6.9 6.9 0 0 1 4 12.3C4 8.8 7.6 6 12 6s8 2.8 8 6.3Z\"/>","inbox": "<path d=\"M4 13.4 6.3 6.3a1.6 1.6 0 0 1 1.5-1.1h8.4a1.6 1.6 0 0 1 1.5 1.1L20 13.4\"/><path d=\"M4 13.4V18a1.6 1.6 0 0 0 1.6 1.6h12.8A1.6 1.6 0 0 0 20 18v-4.6h-4.3l-1 2H9.3l-1-2H4Z\"/>","calendar": "<rect x=\"3.8\" y=\"5.6\" width=\"16.4\" height=\"13.8\" rx=\"3.2\"/><path d=\"M8.2 3.6v3.8M15.8 3.6v3.8M3.8 10.4h16.4\"/>","link": "<path d=\"M10.4 13.6a3.6 3.6 0 0 0 5.1 0l2.4-2.4a3.6 3.6 0 1 0-5.1-5.1l-1 1\"/><path d=\"M13.6 10.4a3.6 3.6 0 0 0-5.1 0l-2.4 2.4a3.6 3.6 0 1 0 5.1 5.1l1-1\"/>","eyeOff": "<path d=\"M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9\"/><path d=\"M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2\"/><path d=\"M4.6 4.6 19.4 19.4\"/>","list": "<path d=\"M9 7h10.4M9 12h10.4M9 17h10.4\"/><circle cx=\"5\" cy=\"7\" r=\"1.1\"/><circle cx=\"5\" cy=\"12\" r=\"1.1\"/><circle cx=\"5\" cy=\"17\" r=\"1.1\"/>","grid": "<rect x=\"4.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"4.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/>","pencil": "<path d=\"M4.6 19.4h3l9.5-9.5a2.1 2.1 0 0 0-3-3L4.6 16.4v3Z\"/><path d=\"M13.7 6.3l3 3\"/>","note": "<rect x=\"5\" y=\"4.6\" width=\"14\" height=\"15\" rx=\"3.2\"/><path d=\"M9 4.6V4a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 4v.6\"/><path d=\"M9 11h6M9 15h4\"/>","close": "<path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/>","send": "<path d=\"M20 4 3.6 10.6l6.3 2.5 2.5 6.3L20 4Z\"/><path d=\"m9.9 13.1 3.5-3.5\"/>","gear": "<circle cx=\"12\" cy=\"12\" r=\"2.9\"/><path d=\"M12 3.6v2.1M12 18.3v2.1M20.4 12h-2.1M5.7 12H3.6M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5M17.9 17.9l-1.5-1.5M7.6 7.6 6.1 6.1\"/>","sparkle": "<path d=\"M11 3.8 12.5 8 16.7 9.5 12.5 11 11 15.2 9.5 11 5.3 9.5 9.5 8 11 3.8Z\"/><path d=\"M17.6 14.6l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3Z\"/>","leaf": "<path d=\"M19.2 4.8c0 8-4.6 12.1-9.1 12.1a5.5 5.5 0 0 1-1.6-.2c-1.4-1.2-1.9-3.2-1-5.2 1.8-4.1 6.6-6.3 11.7-6.7Z\"/><path d=\"M5 20c1.6-3.6 3.6-6.1 6.6-8.1\"/>","sun": "<circle cx=\"12\" cy=\"12\" r=\"3.9\"/><path d=\"M12 3.2v2.1M12 18.7v2.1M20.8 12h-2.1M5.3 12H3.2M18.2 5.8 16.7 7.3M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3 5.8 5.8\"/>","chevUp": "<path d=\"M6.4 14.6 12 9l5.6 5.6\"/>","chevDown": "<path d=\"M6.4 9.4 12 15l5.6-5.6\"/>","plus": "<path d=\"M12 5.6v12.8M5.6 12h12.8\"/>","cloudSun": "<circle cx=\"9.4\" cy=\"8.4\" r=\"3.2\"/><path d=\"M9.4 2.6v1.6M4.6 8.4H3M13.3 4.5l-1.1 1.1M5.4 4.5l1.1 1.1\"/><path d=\"M11.4 19.4h6.2a2.9 2.9 0 0 0 .3-5.8 4.1 4.1 0 0 0-7.9-.7 3.2 3.2 0 0 0 .5 6.4Z\"/>"};
+
+/** Inline rounded icon. Inherits currentColor, so it takes the tone of whatever it sits in. */
+function icon(name, size = 16) {
+  return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
+    stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+
+/* ============================================================
+   PEOPLE
+   ============================================================ */
+const PEOPLE = {
+  nataly:  { name: "Nataly",  color: "green",  role: "Super Admin", brainPower: true,
+             layout: "tabs",      tabs: ["Overall", "Business", "Personal", "Legal", "Household"] },
+  jean:    { name: "Jean",    color: "purple", role: "Super Admin",
+             layout: "tabs",      tabs: ["Overall", "Business", "Technical", "Personal"],
+             workspace: true },
+  eulanne: { name: "Eulanne", color: "blue",   role: "Standard", layout: "workspace" },
+  heather: { name: "Heather", color: "yellow", role: "Standard", layout: "workspace" },
+  arlene:  { name: "Arlene",  color: "orange", role: "Standard", layout: "checklists" },
+};
+
+/* ============================================================
+   LANES — business areas. Rename freely; nothing is hardcoded
+   beyond this object.  `team: false` = never shows in Team.
+   ============================================================ */
+const LANES = {
+  admin:       { label: "Admin",       v: "--lane-admin",       team: true },
+  legal:       { label: "Legal",       v: "--lane-legal",       team: true },
+  compliance:  { label: "Compliance",  v: "--lane-compliance",  team: true },
+  financial:   { label: "Financial",   v: "--lane-financial",   team: true },
+  practice:    { label: "Practice",    v: "--lane-practice",    team: true },
+  supplements: { label: "Supplements", v: "--lane-supplements", team: true },
+  marketing:   { label: "Marketing",   v: "--lane-marketing",   team: true },
+  technical:   { label: "Technical",   v: "--lane-technical",   team: true },
+  personal:    { label: "Personal",    v: "--lane-personal",    team: false },
+  household:   { label: "Household",   v: "--lane-household",   team: false },
+};
+
+const TEAM_LANES = Object.keys(LANES).filter((k) => LANES[k].team);
+
+/* which lanes roll up into each My Space tab */
+const TAB_LANES = {
+  business:  ["admin", "compliance", "financial", "practice", "supplements", "marketing"],
+  technical: ["technical"],
+  legal:     ["legal"],
+  personal:  ["personal"],
+  household: ["household"],
+};
+
+/* ============================================================
+   PRIORITY — one scale, both vocabularies.
+   Manual `rank` orders tasks *within* a level.
+   ============================================================ */
+const PRI = {
+  p1: { label: "P1", word: "Urgent", v: "--pri-p1" },
+  p2: { label: "P2", word: "High",   v: "--pri-p2" },
+  p3: { label: "P3", word: "Medium", v: "--pri-p3" },
+  p4: { label: "P4", word: "Low",    v: "--pri-p4" },
+};
+
+const STATUS = {
+  todo:     { label: "To do",       v: "--st-todo" },
+  progress: { label: "In progress", v: "--st-progress" },
+  blocked:  { label: "Blocked",     v: "--st-blocked" },
+  stuck:    { label: "Stuck",       v: "--st-stuck" },
+  done:     { label: "Done",        v: "--st-done" },
+};
+
+/* ============================================================
+   CHAINS — related tasks that read as one thread
+   ============================================================ */
+const CHAINS = {
+  paper:   { label: "Exam-table paper switch", steps: [3, 4, 5] },
+  payroll: { label: "Payroll provider switch", steps: [17, 18, 19] },
+};
+
+/* ============================================================
+   TASKS
+   s / e = start & end day in Aug for the distribution chart.
+   rank  = manual order within its priority level.
+   ============================================================ */
+const TASKS = [
+  { id: 1, title: "Renew massage therapy liability insurance", lane: "legal", pri: "p1", rank: 1,
+    who: "jean", co: ["nataly"], created: "Aug 4, 2026",
+    due: "Aug 12", bp: 3, est: "45m", status: "progress", s: 10, e: 12,
+    desc: "Policy lapses Aug 15. Hanover quote is in the shared drive — needs Nataly's signature before we can bind it." },
+
+  { id: 2, title: "Q3 tax packet to the accountant", lane: "financial", pri: "p1", rank: 2,
+    who: "jean", due: "Aug 14", bp: 4, est: "2h", status: "todo", s: 11, e: 14,
+    desc: "She needs it by the 15th to file on time." },
+
+  { id: 3, title: "Get pricing from 3 exam-table-paper suppliers", lane: "admin", pri: "p2", rank: 1,
+    who: "heather", due: "Aug 13", bp: 2, est: "1h", status: "progress", s: 10, e: 13,
+    chain: "paper",
+    desc: "Comparing against what we pay MedSupply now. Two quotes in, waiting on the third." },
+
+  { id: 4, title: "Pick a replacement supplier", lane: "admin", pri: "p2", rank: 2,
+    who: "heather", due: "Aug 15", bp: 3, est: "30m", status: "todo", s: 13, e: 15,
+    chain: "paper", blockedBy: "Get pricing from 3 exam-table-paper suppliers" },
+
+  { id: 5, title: "Cancel the MedSupply contract", lane: "admin", pri: "p3", rank: 1,
+    who: "heather", due: "Aug 22", bp: 3, est: "20m", status: "blocked", s: 15, e: 16,
+    chain: "paper", blockedBy: "Pick a replacement supplier",
+    desc: "60-day notice required — can't send until the replacement is locked in." },
+
+  { id: 6, title: "Renew the business license", lane: "compliance", pri: "p1", rank: 3,
+    who: "nataly", due: "Aug 12", bp: 4, est: "40m", status: "todo", s: 11, e: 12,
+    desc: "State portal renewal. Needs the updated LLC address." },
+
+  { id: 7, title: "Reconcile July card statements", lane: "financial", pri: "p2", rank: 3,
+    who: "jean", due: "Aug 11", bp: 4, est: "1h 30m", status: "progress", s: 10, e: 11,
+    desc: "Two receipts still missing from the June batch — check the glovebox folder." },
+
+  { id: 8, title: "Q4 planning meeting — book the room + send agenda", lane: "admin", pri: "p2", rank: 4,
+    who: "eulanne", due: "Aug 14", bp: 2, est: "30m", status: "progress", s: 12, e: 14 },
+
+  { id: 9, title: "Supplement label compliance review", lane: "compliance", pri: "p2", rank: 5,
+    who: "nataly", due: "Aug 14", bp: 5, est: "2h", status: "todo", s: 11, e: 14,
+    desc: "Claims language on the new labels needs a second read before the print run." },
+
+  { id: 10, title: "Reorder supplement inventory", lane: "supplements", pri: "p2", rank: 6,
+    who: "heather", due: "Aug 12", bp: 2, est: "40m", status: "todo", s: 11, e: 12 },
+
+  { id: 11, title: "Review the updated LLC operating agreement", lane: "legal", pri: "p3", rank: 2,
+    who: "nataly", due: "Sep 2", bp: 5, est: "2h", status: "todo", s: 13, e: 16 },
+
+  { id: 12, title: "Fix the front-desk scanner", lane: "admin", pri: "p3", rank: 3,
+    who: "arlene", due: "Aug 13", bp: 2, est: "45m", status: "stuck", s: 12, e: 13,
+    desc: "Jams on double-sided. Household-type work, but it's office equipment — so it's a business task, not one for Arlene's own space." },
+
+  { id: 13, title: "Set up autopay for the electric bill", lane: "admin", pri: "p3", rank: 4,
+    who: "arlene", due: "Aug 18", bp: 2, est: "15m", status: "todo", s: 12, e: 13 },
+
+  { id: 14, title: "Front desk scheduling script refresh", lane: "practice", pri: "p3", rank: 5,
+    who: "eulanne", due: "Aug 20", bp: 3, est: "1h", status: "todo", s: 13, e: 15 },
+
+  { id: 15, title: "Update Google Business hours for Labor Day", lane: "marketing", pri: "p4", rank: 1,
+    who: "eulanne", due: "Aug 28", bp: 1, est: "10m", status: "todo", s: 15, e: 16 },
+
+  { id: 16, title: "Order new scrubs for the team", lane: "practice", pri: "p4", rank: 2,
+    who: "arlene", due: "Sep 5", bp: 1, est: "25m", status: "todo", s: 15, e: 16 },
+
+  /* payroll chain */
+  { id: 17, title: "Pick a payroll provider to replace the current one", lane: "financial", pri: "p2", rank: 7,
+    who: null, bp: 3, est: "2h", status: "todo", chain: "payroll",
+    desc: "Nobody owns this yet. Three candidates shortlisted in the shared drive." },
+
+  { id: 18, title: "Migrate payroll data to the new provider", lane: "financial", pri: "p3", rank: 6,
+    who: "jean", bp: 4, est: "3h", status: "todo", chain: "payroll",
+    blockedBy: "Pick a payroll provider to replace the current one" },
+
+  { id: 19, title: "Cancel the current payroll contract", lane: "financial", pri: "p3", rank: 7,
+    who: "jean", bp: 2, est: "20m", status: "todo", chain: "payroll",
+    blockedBy: "Migrate payroll data to the new provider" },
+
+  /* unassigned */
+  { id: 20, title: "Find a new landscaping service for the office", lane: "admin", pri: "p4", rank: 3,
+    who: null, bp: 2, est: "1h", status: "todo",
+    desc: "Current one keeps missing weeks. Needs an owner." },
+
+  { id: 21, title: "Redo the intake-paperwork folder system", lane: "practice", pri: "p3", rank: 8,
+    who: null, bp: 3, est: "2h", status: "todo",
+    desc: "Front desk says the current folders are a mess." },
+
+  { id: 22, title: "Refresh the supplement product photos", lane: "marketing", pri: "p4", rank: 4,
+    who: null, bp: 3, est: "3h", status: "todo" },
+
+  /* done this week */
+  { id: 23, title: "Renew the fire extinguisher inspection", lane: "compliance", pri: "p2", rank: 8,
+    who: "arlene", due: "Aug 10", bp: 1, est: "30m", status: "done", s: 10, e: 10 },
+
+  { id: 24, title: "Send the August newsletter", lane: "marketing", pri: "p3", rank: 9,
+    who: "eulanne", due: "Aug 10", bp: 2, est: "1h", status: "done", s: 10, e: 10 },
+
+  /* space-only — never appear in Team */
+  { id: 30, title: "Book dentist — the 6-month one", lane: "personal", pri: "p4", rank: 5,
+    who: "nataly", due: "Aug 30", bp: 1, est: "10m", status: "todo", space: "nataly" },
+
+  { id: 31, title: "Renew the car registration", lane: "personal", pri: "p3", rank: 10,
+    who: "nataly", due: "Aug 25", bp: 2, est: "30m", status: "todo", space: "nataly" },
+
+  { id: 32, title: "Schedule the house deep-clean", lane: "household", pri: "p4", rank: 6,
+    who: "arlene", due: "Aug 19", bp: 1, est: "15m", status: "todo", space: "arlene" },
+
+  { id: 33, title: "Sort out the family calendar for September", lane: "personal", pri: "p3", rank: 11,
+    who: "jean", due: "Aug 24", bp: 2, est: "45m", status: "todo", space: "jean" },
+
+  /* Jean's technical lane */
+  { id: 40, title: "Wire the intake form to the CRM", lane: "technical", pri: "p2", rank: 9,
+    who: "jean", due: "Aug 18", bp: 4, est: "3h", status: "progress", s: 12, e: 16,
+    desc: "Zapier is flaky. Moving it to a direct webhook." },
+  { id: 41, title: "Draft the AI assistant prompt for front-desk FAQs", lane: "technical", pri: "p3", rank: 12,
+    who: "jean", due: "Aug 21", bp: 5, est: "2h", status: "todo", space: "jean" },
+  { id: 42, title: "Test the booking reminder automation", lane: "technical", pri: "p3", rank: 13,
+    who: "jean", bp: 3, est: "1h", status: "todo", space: "jean" },
+
+  /* self-added support tasks — live in each person's own space */
+  { id: 43, title: "Build a cheat-sheet for the new phone system", lane: "admin", pri: "p4", rank: 7,
+    who: "eulanne", bp: 2, est: "45m", status: "todo", space: "eulanne" },
+  { id: 44, title: "Tidy the shared drive folder names", lane: "admin", pri: "p4", rank: 8,
+    who: "eulanne", bp: 1, est: "30m", status: "todo", space: "eulanne" },
+  { id: 45, title: "Photograph the new supplement display", lane: "marketing", pri: "p4", rank: 9,
+    who: "heather", bp: 2, est: "40m", status: "todo", space: "heather" },
+  { id: 46, title: "Write up the supplier comparison notes", lane: "admin", pri: "p3", rank: 14,
+    who: "heather", bp: 3, est: "1h", status: "todo", space: "heather" },
+  { id: 47, title: "Re-label the supply closet shelves", lane: "household", pri: "p4", rank: 10,
+    who: "arlene", bp: 1, est: "45m", status: "todo", space: "arlene" },
+  { id: 48, title: "Ask about the annual carpet cleaning quote", lane: "admin", pri: "p4", rank: 11,
+    who: "arlene", bp: 2, est: "20m", status: "todo", space: "arlene" },
+];
+
+/* ============================================================
+   WEEK / ALERTS / SPACE CONTENT
+   ============================================================ */
+const WEEK = [
+  { name: "Mon", full: "Monday",    num: 10 },
+  { name: "Tue", full: "Tuesday",   num: 11, today: true },
+  { name: "Wed", full: "Wednesday", num: 12 },
+  { name: "Thu", full: "Thursday",  num: 13 },
+  { name: "Fri", full: "Friday",    num: 14 },
+  { name: "Sat", full: "Saturday",  num: 15 },
+  { name: "Sun", full: "Sunday",    num: 16 },
+];
+const TODAY = 11;
+
+const ALERT_TYPES = {
+  mention:  { ico: "chat", v: "--lane-admin" },
+  done:     { ico: "checkCir", v: "--p-green" },
+  assigned: { ico: "inbox", v: "--p-blue" },
+  blocked:  { ico: "block", v: "--warn" },
+  comment:  { ico: "chat", v: "--lane-practice" },
+  due:      { ico: "calendar", v: "--pri-p2" },
+};
+
+const ALERTS = {
+  nataly: [
+    { type: "mention", who: "jean", text: "tagged you on <b>Renew massage therapy liability insurance</b> — needs your signature", time: "2 hours ago", unread: true },
+    { type: "done", who: "arlene", text: "finished <b>Renew the fire extinguisher inspection</b>", time: "Yesterday, 4:12 PM", unread: true },
+    { type: "assigned", who: "jean", text: "moved <b>Review the updated LLC operating agreement</b> into your Legal board", time: "Yesterday, 9:30 AM", unread: true },
+    { type: "blocked", who: "heather", text: "marked <b>Cancel the MedSupply contract</b> blocked", time: "Aug 9", unread: false },
+    { type: "due", who: null, text: "<b>Renew the business license</b> is due tomorrow", time: "Aug 9", unread: false },
+  ],
+  jean: [
+    { type: "comment", who: "nataly", text: "replied on <b>Renew massage therapy liability insurance</b>: “Go with Hanover.”", time: "Yesterday, 7:41 PM", unread: true },
+    { type: "assigned", who: "eulanne", text: "reassigned <b>Reconcile July card statements</b> to you", time: "Aug 9", unread: true },
+    { type: "blocked", who: null, text: "<b>Migrate payroll data</b> is waiting on an unassigned task", time: "Aug 9", unread: false },
+  ],
+  eulanne: [
+    { type: "mention", who: "heather", text: "tagged you on <b>Q4 planning meeting</b> about the room booking", time: "3 hours ago", unread: true },
+    { type: "done", who: null, text: "You finished <b>Send the August newsletter</b>", time: "Yesterday", unread: false },
+  ],
+  heather: [
+    { type: "blocked", who: null, text: "<b>Pick a replacement supplier</b> is waiting on your pricing task", time: "1 hour ago", unread: true },
+    { type: "comment", who: "jean", text: "commented on <b>Get pricing from 3 exam-table-paper suppliers</b>", time: "Yesterday", unread: true },
+  ],
+  arlene: [
+    { type: "due", who: null, text: "<b>Wipe the breakroom fridge</b> is 2 days late — still checkable", time: "Today", unread: true },
+    { type: "assigned", who: "nataly", text: "assigned you <b>Fix the front-desk scanner</b>", time: "Aug 9", unread: false },
+  ],
+};
+
+const COMMENTS = {
+  1: [
+    { who: "jean", text: "Hanover came back cheapest — $1,240/yr, same coverage.", time: "Aug 8, 2:14 PM" },
+    { sys: true, text: "Jean changed priority to “P1 · Urgent”.", time: "Aug 9, 9:02 AM" },
+    { who: "nataly", text: "Go with Hanover. I'll sign tomorrow morning.", time: "Aug 9, 7:41 PM" },
+  ],
+  3: [
+    { sys: true, text: "Eulanne changed assignee to “Heather”.", time: "Aug 5, 11:20 AM" },
+    { who: "heather", text: "Two quotes in. Third vendor is slow — I'll call instead of emailing.", time: "Aug 8, 4:05 PM" },
+  ],
+  5: [
+    { sys: true, text: "Heather changed status to “Blocked”.", time: "Aug 8, 4:06 PM" },
+    { who: "heather", text: "Holding until we choose the new supplier.", time: "Aug 8, 4:07 PM" },
+  ],
+  12: [
+    { sys: true, text: "Nataly changed assignee to “Arlene”.", time: "Aug 9, 8:02 AM" },
+    { who: "arlene", text: "Tried the roller cleaning — no luck. Might need a service call.", time: "Aug 10, 1:15 PM" },
+    { sys: true, text: "Arlene changed status to “Stuck”.", time: "Aug 10, 1:16 PM" },
+  ],
+  17: [
+    { who: "jean", text: "Shortlist is in the drive. Someone needs to own the decision.", time: "Aug 7, 10:00 AM" },
+  ],
+};
+
+/* Sticky notes — freeform capture. Pull one off the board when it's handled. */
+const STICKIES = {
+  eulanne: [
+    { id: "e1", text: "Front desk phone rings to voicemail after 4pm — is that on purpose?", when: "Yesterday", tone: "blue" },
+    { id: "e2", text: "Vendor fair is Sept 12. Worth going? Registration closes end of month.", when: "Aug 6", tone: "purple" },
+    { id: "e3", text: "Printer jams on cardstock — feed one sheet at a time from the back tray.", when: "Aug 2", tone: "yellow" },
+  ],
+  heather: [
+    { id: "h1", text: "Third paper supplier finally picked up — quote coming Thursday.", when: "Today", tone: "yellow" },
+    { id: "h2", text: "Down to one box of gloves in the back closet.", when: "Yesterday", tone: "orange" },
+    { id: "h3", text: "Idea: a standing 15-min Monday huddle instead of the long Friday one.", when: "Aug 4", tone: "purple" },
+  ],
+  jean: [
+    { id: "j1", text: "Ask Nataly which days in Sept are appointment days so I can plan her load.", when: "Today", tone: "green" },
+    { id: "j2", text: "The webhook needs a retry — it drops if the CRM is slow.", when: "Yesterday", tone: "blue" },
+  ],
+  nataly: [
+    { id: "n1", text: "Ask Jean to move the Thursday calls — I want that morning clear.", when: "Today", tone: "green" },
+    { id: "n2", text: "Think about whether we keep the Saturday hours through fall.", when: "Aug 7", tone: "pink" },
+  ],
+  arlene: [
+    { id: "a1", text: "Back door lock sticks in the heat — mention at the next meeting.", when: "Yesterday", tone: "orange" },
+  ],
+};
+
+/* Long-form scratch space, separate from the stickies. */
+const NOTEPADS = {
+  arlene: "Supply closet reorg ideas:\n- gloves + masks on the eye-level shelf\n- paper goods bottom, they're heavy\n- label maker is in the second drawer",
+  eulanne: "", heather: "", jean: "", nataly: "",
+};
+
+/* Today's focus — the short curated list. Super admins assemble it. */
+const FOCUS = {
+  nataly: [6, 9, 30, 11],
+  jean: [2, 40, 33],
+  eulanne: [8], heather: [3], arlene: [12],
+};
+
+/* Appointment days get a lighter load than open days. */
+const DAY_TYPES = {
+  appointment: { label: "Appointment day", cap: 150, hint: "Keep it light — she's with clients most of the day." },
+  regular:     { label: "Regular day",     cap: 300, hint: "A normal working load." },
+  deep:        { label: "Deep work day",   cap: 420, hint: "Room for the heavy, high-focus items." },
+};
+const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arlene: "regular" };
+
+const CHECKLISTS = [
+  { title: "Daily", pct: 75, items: [
+    { t: "Water the front office plants", done: true },
+    { t: "Wipe down the waiting area", done: true },
+    { t: "Check and sort the mail", done: true },
+    { t: "Restock the coffee station", done: false },
+  ]},
+  { title: "Weekly", pct: 50, items: [
+    { t: "Take out recycling", done: true },
+    { t: "Run the laundry service pickup", done: true },
+    { t: "Vacuum all three rooms", done: false },
+    { t: "Wipe the breakroom fridge", done: false, late: "2d late" },
+  ]},
+  { title: "Monthly", pct: 33, items: [
+    { t: "Deep clean the fridge", done: true },
+    { t: "Replace the HVAC filter", done: false },
+    { t: "Inventory the supply closet", done: false },
+  ]},
+];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let current = "nataly";
+let selectedDay = TODAY;
+let teamTab = "overview";
+let taskView = "list";
+let laneFilter = "all";
+const whoFilter = new Set();
+const priFilter = new Set();
+const flags = { blocked: false, lowbrain: false, hidedone: true };
+let streak = 7;
+
+const teamTasks = () => TASKS.filter((t) => !t.space && LANES[t.lane].team);
+const dueDay = (t) => { const m = t.due && t.due.match(/^Aug (\d+)$/); return m ? Number(m[1]) : null; };
+
+/* A task can have several owners. `who` stays the primary (it drives the
+   distribution chart's row); `co` holds any co-owners. */
+const owners = (t) => [t.who, ...(t.co || [])].filter(Boolean);
+const ownerNames = (t) => owners(t).map((o) => PEOPLE[o].name).join(", ") || "Unassigned";
+
+/* Deterministic stand-in creation date, so every task shows a real
+   "created on" line without hand-authoring 28 of them. */
+const createdOn = (t) => t.created || `Aug ${Math.max(1, (t.s || 10) - 4)}, 2026`;
+
+function avatar(key, size = "sm") {
+  if (!key) return `<span class="av av-${size} av-none" title="Unassigned">?</span>`;
+  const p = PEOPLE[key];
+  return `<span class="av av-${size}" style="background: var(--p-${p.color})" title="${esc(p.name)}">${p.name[0]}</span>`;
+}
+
+function avatarStack(keys, size = "sm") {
+  if (!keys.length) return avatar(null, size);
+  return `<span class="av-stack">${keys.map((k) => avatar(k, size)).join("")}</span>`;
+}
+function chip(label, v) {
+  return `<span class="chip" style="background: var(${v}-bg); color: var(${v})">${esc(label)}</span>`;
+}
+const laneChip = (l) => chip(LANES[l].label, LANES[l].v);
+const priChip = (p) => chip(`${PRI[p].label} · ${PRI[p].word}`, PRI[p].v);
+const priChipShort = (p) => chip(PRI[p].label, PRI[p].v);
+const statusChip = (s) => chip(STATUS[s].label, STATUS[s].v);
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const p = PEOPLE[current];
+  $("#heroGreet").innerHTML = `Good morning, ${esc(p.name)}! <span style="color:var(--pri-p3)">${icon("sun",19)}</span>`;
+
+  const mine = TASKS.filter((t) => owners(t).includes(current) && t.status !== "done");
+  const today = mine.slice(0, 3);
+
+  $("#heroSub").textContent = today.length
+    ? `${today.length} thing${today.length > 1 ? "s" : ""} need${today.length > 1 ? "" : "s"} you today. Everything else can wait.`
+    : "Nothing due today. Enjoy the quiet.";
+  $("#todayCount").textContent = `${today.length} task${today.length === 1 ? "" : "s"}`;
+  $("#statToday").textContent = today.length;
+  $("#statLow").textContent = mine.filter((t) => t.bp <= 2).length;
+
+  $("#todayList").innerHTML = today.length
+    ? today.map((t) => `
+      <div class="row" data-row="${t.id}">
+        <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
+        <div class="row-main">
+          <div class="row-title">${esc(t.title)}</div>
+          <div class="row-meta">
+            ${laneChip(t.lane)}${priChip(t.pri)}
+            ${t.due ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${t.due}</span>` : ""}
+            ${p.brainPower && t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb",12)} ${t.bp}</span>` : ""}
+          </div>
+        </div>
+      </div>`).join("")
+    : `<p style="font-size:13px; color:var(--ink-soft); padding:12px 0">All clear for today. ${icon("leaf",14)}</p>`;
+
+  renderWeek();
+  renderAlerts();
+
+  const blocked = TASKS.filter((t) => t.blockedBy && t.status !== "done");
+  $("#blockedList").innerHTML = blocked.length
+    ? blocked.map((t) => `
+      <div class="row" style="cursor:pointer" data-open="${t.id}">
+        <span style="color:var(--warn);display:flex">${icon("block",17)}</span>
+        <div class="row-main">
+          <div class="row-title">${esc(t.title)}</div>
+          <div style="font-size:11px; color:var(--ink-soft); margin-top:2px">
+            waiting on &ldquo;${esc(t.blockedBy)}&rdquo;
+          </div>
+        </div>
+        ${avatarStack(owners(t))}
+      </div>`).join("")
+    : `<p style="font-size:13px; color:var(--ink-soft)">Nothing is stuck. ${icon("sparkle",14)}</p>`;
+}
+
+function renderWeek() {
+  $("#weekStrip").innerHTML = WEEK.map((d) => {
+    const onDay = TASKS.filter((t) => dueDay(t) === d.num);
+    return `
+      <button class="day${d.today ? " today" : ""}" data-day="${d.num}"
+              aria-pressed="${d.num === selectedDay}"
+              aria-label="${d.full} August ${d.num}, ${onDay.length} task${onDay.length === 1 ? "" : "s"}">
+        <div class="day-name">${d.name}</div>
+        <div class="day-num tnum">${d.num}</div>
+        <div class="day-dots">
+          ${onDay.map((t) => `<span class="dot" style="background: var(--p-${t.who ? PEOPLE[t.who].color : "none"})"></span>`).join("")}
+        </div>
+      </button>`;
+  }).join("");
+  renderDayPanel();
+}
+
+function renderDayPanel() {
+  const d = WEEK.find((x) => x.num === selectedDay);
+  const onDay = TASKS.filter((t) => dueDay(t) === selectedDay);
+  const mineCount = onDay.filter((t) => owners(t).includes(current)).length;
+
+  $("#dayPanelTitle").textContent = `${d.full}, Aug ${d.num}${d.today ? " · today" : ""}`;
+  $("#dayPanelSub").textContent = onDay.length
+    ? `${onDay.length} task${onDay.length === 1 ? "" : "s"} across the team · ${mineCount} yours`
+    : "";
+
+  $("#dayPanelList").innerHTML = onDay.length
+    ? onDay.map((t) => `
+      <div class="row" style="cursor:pointer" data-open="${t.id}">
+        ${avatarStack(owners(t))}
+        <div class="row-main">
+          <div class="row-title">${esc(t.title)}</div>
+          <div class="row-meta">
+            ${laneChip(t.lane)}${priChip(t.pri)}
+            ${t.est ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${icon("clock",12)} ${t.est}</span>` : ""}
+          </div>
+        </div>
+      </div>`).join("")
+    : `<p style="font-size:13px; color:var(--ink-soft); padding:6px 0">Nothing due this day. ${icon("cloudSun",14)}</p>`;
+}
+
+function renderAlerts() {
+  const list = ALERTS[current] || [];
+  const unread = list.filter((a) => a.unread).length;
+  const badge = $("#alertsBadge");
+  badge.textContent = `${unread} new`;
+  badge.hidden = unread === 0;
+
+  $("#alertsList").innerHTML = list.length
+    ? list.map((a) => {
+        const ty = ALERT_TYPES[a.type];
+        const actor = a.who ? `<b>${esc(PEOPLE[a.who].name)}</b> ` : "";
+        return `
+        <div class="alert">
+          <span class="alert-ico" style="background: var(${ty.v}-bg); color: var(${ty.v})">${icon(ty.ico, 14)}</span>
+          <div class="alert-body">
+            <div class="alert-text">${actor}${a.text}</div>
+            <div class="alert-time">${esc(a.time)}</div>
+          </div>
+          ${a.unread ? `<span class="alert-unread" title="Unread"></span>` : ""}
+        </div>`;
+      }).join("") + `<div class="alerts-foot">You're all caught up.</div>`
+    : `<p style="font-size:13px; color:var(--ink-soft)">Nothing new. ${icon("leaf",14)}</p>`;
+}
+
+/* ============================================================
+   TEAM — OVERVIEW
+   ============================================================ */
+function renderOverview() {
+  const tt = teamTasks();
+
+  $("#ovDone").textContent = tt.filter((t) => t.status === "done").length;
+  $("#ovProgress").textContent = tt.filter((t) => t.status === "progress").length;
+  $("#ovBlocked").textContent = tt.filter((t) => t.status === "blocked" || t.status === "stuck").length;
+  $("#ovUnassigned").textContent = tt.filter((t) => !owners(t).length).length;
+
+  /* lane progress */
+  $("#laneProgress").innerHTML = TEAM_LANES.map((k) => {
+    const items = tt.filter((t) => t.lane === k);
+    if (!items.length) return "";
+    const done = items.filter((t) => t.status === "done").length;
+    const pct = Math.round((done / items.length) * 100);
+    return `
+      <div class="lp-row">
+        <span class="lp-name" style="color: var(${LANES[k].v})">${esc(LANES[k].label)}</span>
+        <span class="lp-pct tnum">${pct}% · ${done}/${items.length}</span>
+        <div class="lp-track">
+          <div class="lp-fill" style="width:${pct}%; background: var(${LANES[k].v})"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  /* distribution chart */
+  $("#ganttAxis").innerHTML = `<div></div>` + WEEK.map((d) =>
+    `<span class="${d.today ? "is-today" : ""}">${d.name} ${d.num}</span>`).join("");
+
+  $("#ganttRows").innerHTML = Object.keys(PEOPLE).map((k) => {
+    const bars = tt.filter((t) => t.who === k && t.s);
+    return `
+      <div class="gantt-row">
+        <div class="gantt-who">${avatar(k, "sm")}<span>${esc(PEOPLE[k].name)}</span></div>
+        <div class="gantt-cells">
+          ${bars.length
+            ? `<div class="gantt-track">${bars.map((t) => {
+                const col = t.s - 9;
+                const span = Math.max(1, t.e - t.s + 1);
+                const days = t.e - t.s + 1;
+                return `
+                  <div class="gbar" data-bar="${t.id}" data-open="${t.id}"
+                       style="grid-column: ${col} / span ${span}; background: var(${LANES[t.lane].v})">
+                    <span class="gbar-title">${esc(t.title)}</span>
+                    <span class="gbar-days">${days}d</span>
+                  </div>`;
+              }).join("")}</div>`
+            : `<div class="gantt-empty">Nothing scheduled this week.</div>`}
+        </div>
+      </div>`;
+  }).join("");
+
+  /* today, per person */
+  const d = WEEK.find((x) => x.num === TODAY);
+  $("#minisDate").textContent = `${d.full}, Aug ${d.num}`;
+
+  $("#minis").innerHTML = Object.keys(PEOPLE).map((k) => {
+    const items = tt.filter((t) => owners(t).includes(k) && t.s && t.s <= TODAY && t.e >= TODAY && t.status !== "done");
+    const c = PEOPLE[k].color;
+    return `
+      <div class="mini">
+        <div class="mini-head">
+          ${avatar(k, "sm")}
+          <span class="mini-name">${esc(PEOPLE[k].name)}</span>
+          <span class="mini-n" style="background: var(--p-${c}-bg); color: var(--p-${c})">${items.length}</span>
+        </div>
+        ${items.length
+          ? items.map((t) => `
+            <div class="mini-item" data-open="${t.id}" style="cursor:pointer">
+              <span class="mini-pill" style="background: var(${PRI[t.pri].v})"></span>
+              <span>${esc(t.title)}</span>
+            </div>`).join("")
+          : `<div class="mini-empty">Clear today ${icon("sparkle",13)}</div>`}
+      </div>`;
+  }).join("");
+
+  requestAnimationFrame(drawGanttLinks);
+}
+
+function drawGanttLinks() {
+  const wrap = $("#ganttWrap"), svg = $("#ganttLinks");
+  if (!wrap || !svg || wrap.offsetParent === null) return;
+
+  const wr = wrap.getBoundingClientRect();
+  svg.setAttribute("width", wr.width);
+  svg.setAttribute("height", wr.height);
+  svg.setAttribute("viewBox", `0 0 ${wr.width} ${wr.height}`);
+
+  let paths = "";
+  Object.values(CHAINS).forEach((ch) => {
+    for (let i = 0; i < ch.steps.length - 1; i++) {
+      const a = wrap.querySelector(`[data-bar="${ch.steps[i]}"]`);
+      const b = wrap.querySelector(`[data-bar="${ch.steps[i + 1]}"]`);
+      if (!a || !b) continue;
+      const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+      const x1 = ar.right - wr.left, y1 = ar.top - wr.top + ar.height / 2;
+      const x2 = br.left - wr.left - 4, y2 = br.top - wr.top + br.height / 2;
+      const mx = Math.max(x1 + 10, x2 - 10);
+      paths += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2}" fill="none"
+                 stroke="var(--pri-p1)" stroke-width="1.5" stroke-dasharray="4 3"
+                 marker-end="url(#gArrow)" opacity=".75"/>`;
+    }
+  });
+
+  svg.innerHTML = `<defs><marker id="gArrow" viewBox="0 0 8 8" refX="6" refY="4"
+    markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M0 0 L8 4 L0 8 z" fill="var(--pri-p1)"/></marker></defs>${paths}`;
+}
+
+/* ============================================================
+   TEAM — TASKS
+   ============================================================ */
+function renderLaneBar() {
+  const tt = teamTasks();
+  const all = `
+    <button class="lanechip" data-lane="all" aria-pressed="${laneFilter === "all"}"
+            style="${laneFilter === "all" ? "background: var(--lane-admin)" : ""}">
+      All lanes <span class="lc-n tnum">${tt.length}</span>
+    </button>`;
+
+  $("#laneBar").innerHTML = all + TEAM_LANES.map((k) => {
+    const n = tt.filter((t) => t.lane === k).length;
+    const on = laneFilter === k;
+    return `
+      <button class="lanechip" data-lane="${k}" aria-pressed="${on}"
+              style="${on ? `background: var(${LANES[k].v})` : `color: var(${LANES[k].v})`}">
+        ${esc(LANES[k].label)} <span class="lc-n tnum">${n}</span>
+      </button>`;
+  }).join("");
+
+  $("#fbFaces").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="fb-face" data-who="${k}" aria-pressed="${whoFilter.has(k)}"
+            style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+      ${avatar(k, "sm")}
+    </button>`).join("");
+}
+
+function filteredTasks() {
+  return teamTasks().filter((t) => {
+    if (laneFilter !== "all" && t.lane !== laneFilter) return false;
+    if (whoFilter.size && !owners(t).some((o) => whoFilter.has(o))) return false;
+    if (priFilter.size && !priFilter.has(t.pri)) return false;
+    if (flags.blocked && !t.blockedBy) return false;
+    if (flags.lowbrain && !(t.bp && t.bp <= 2)) return false;
+    if (flags.hidedone && t.status === "done") return false;
+    return true;
+  });
+}
+
+function taskCard(t) {
+  return `
+    <button class="tcard" data-open="${t.id}">
+      <div class="tcard-top">
+        <span class="tcard-title">${esc(t.title)}</span>
+        ${avatarStack(owners(t))}
+      </div>
+      <div class="tcard-meta">
+        ${laneChip(t.lane)}${priChipShort(t.pri)}
+        ${t.due ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${t.due}</span>` : ""}
+        ${t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb",12)} ${t.bp}</span>` : ""}
+      </div>
+      ${t.chain ? `<div class="tcard-chain">${icon("link",12)} ${esc(CHAINS[t.chain].label)} · step ${CHAINS[t.chain].steps.indexOf(t.id) + 1} of ${CHAINS[t.chain].steps.length}</div>` : ""}
+      ${t.blockedBy ? `<div class="tcard-block">${icon("block",12)} Waiting on &ldquo;${esc(t.blockedBy)}&rdquo;</div>` : ""}
+    </button>`;
+}
+
+function renderTasks() {
+  renderLaneBar();
+
+  const un = teamTasks().filter((t) => !owners(t).length &&
+    (laneFilter === "all" || t.lane === laneFilter));
+  $("#unassignedRow").innerHTML = un.length
+    ? un.map(taskCard).join("")
+    : `<p style="font-size:11.5px; color:var(--ink-muted); padding:4px 2px">
+         ${icon("pin",12)} Nothing waiting for an owner${laneFilter !== "all" ? " in this lane" : ""}. ${icon("sparkle",13)}</p>`;
+
+  const items = filteredTasks().filter((t) => owners(t).length);
+  $("#tasksBody").innerHTML = taskView === "list" ? listView(items) : boardView(items);
+}
+
+function listView(items) {
+  if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
+
+  /* group by priority so manual rank within a level is visible */
+  return Object.keys(PRI).map((p) => {
+    const group = items.filter((t) => t.pri === p).sort((a, b) => a.rank - b.rank);
+    if (!group.length) return "";
+
+    let out = "";
+    let lastChain = null;
+
+    group.forEach((t, i) => {
+      if (t.chain && t.chain !== lastChain) {
+        const ch = CHAINS[t.chain];
+        out += `
+          <div class="chainband">
+            ${icon("link",13)} ${esc(ch.label)}
+            <span class="cb-steps">${ch.steps.length} linked tasks</span>
+          </div>`;
+      }
+      lastChain = t.chain || null;
+
+      const late = t.due && dueDay(t) && dueDay(t) < TODAY && t.status !== "done";
+      out += `
+        <div class="lrow">
+          <div class="lrow-rank tnum">
+            ${i + 1}
+            <span class="rankbtns">
+              <button data-rank="up" data-id="${t.id}" aria-label="Move up">${icon("chevUp",10)}</button>
+              <button data-rank="down" data-id="${t.id}" aria-label="Move down">${icon("chevDown",10)}</button>
+            </span>
+          </div>
+          <button class="lrow-title" data-open="${t.id}">
+            ${t.chain ? `<span class="chain-tick">${CHAINS[t.chain].steps.indexOf(t.id) + 1}</span>` : ""}
+            <span>${esc(t.title)}</span>
+          </button>
+          <div>${laneChip(t.lane)}</div>
+          <div>${statusChip(t.status)}</div>
+          <div class="lrow-assignee">${avatarStack(owners(t), "xs")}<span>${esc(ownerNames(t))}</span></div>
+          <div class="lrow-due ${late ? "late" : ""}">${t.due ? esc(t.due) : "—"}</div>
+          <div class="lrow-est">${t.est || "—"}</div>
+          <div class="lrow-est">${t.bp ? icon("bulb",12) + " " + t.bp : "—"}</div>
+        </div>`;
+    });
+
+    return `
+      <div class="lgroup" data-collapsed="false">
+        <button class="lgroup-head" data-collapse>
+          <span class="lgroup-bar" style="background: var(${PRI[p].v})"></span>
+          <h3>${PRI[p].label} · ${PRI[p].word}</h3>
+          <span class="lgroup-n tnum">${group.length}</span>
+          <span class="lgroup-caret">${icon("chevDown",11)}</span>
+        </button>
+        <div class="lgroup-body">
+          <div class="lhead">
+            <div>#</div><div>Task</div><div>Lane</div><div>Status</div>
+            <div>Who</div><div>Due</div><div>Est.</div><div>Brain</div>
+          </div>
+          ${out}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function boardView(items) {
+  if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
+  return `<div class="board">${Object.keys(STATUS).map((s) => {
+    const group = items.filter((t) => t.status === s).sort((a, b) => a.rank - b.rank);
+    return `
+      <div class="bcol">
+        <div class="bcol-head">
+          <span class="bcol-dot" style="background: var(${STATUS[s].v})"></span>
+          <h3>${STATUS[s].label}</h3>
+          <span class="bcol-n tnum">${group.length}</span>
+        </div>
+        <div class="bcol-body">
+          ${group.length ? group.map(taskCard).join("") : `<div class="bcol-empty">Empty</div>`}
+        </div>
+      </div>`;
+  }).join("")}</div>`;
+}
+
+/* ============================================================
+   MY SPACE
+   ============================================================ */
+/* ---------- shared state ---------- */
+const msTab = {};                 // selected tab per person
+let msView = "gallery";           // gallery | list
+let msSource = "all";             // all | team | own
+let calMonth = 7, calYear = 2026; // August 2026
+let curating = false;
+let checklistEdit = false;
+
+const EST_RE = /(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?/;
+function estMinutes(t) {
+  if (!t.est) return 0;
+  const m = t.est.match(EST_RE);
+  return (Number(m[1] || 0) * 60) + Number(m[2] || 0);
+}
+const fmtMins = (n) => n >= 60 ? `${Math.floor(n / 60)}h${n % 60 ? " " + (n % 60) + "m" : ""}` : `${n}m`;
+
+/* Tasks in someone's space, split by where they came from. */
+function spaceTasks(who, source) {
+  return TASKS.filter((t) => {
+    if (!owners(t).includes(who)) return false;
+    const isOwn = t.space === who;
+    if (source === "own") return isOwn;
+    if (source === "team") return !t.space;
+    return isOwn || !t.space;
+  });
+}
+
+/* ---------- building blocks ---------- */
+function msListRow(t) {
+  const late = t.due && dueDay(t) && dueDay(t) < TODAY && t.status !== "done";
+  return `
+    <button class="msrow" data-open="${t.id}">
+      <span class="msrow-pri" style="background: var(${PRI[t.pri].v})" title="${PRI[t.pri].word}"></span>
+      <span class="msrow-title">${esc(t.title)}</span>
+      ${laneChip(t.lane)}
+      ${statusChip(t.status)}
+      <span class="msrow-due ${late ? "late" : ""}">${t.due ? esc(t.due) : "—"}</span>
+      ${t.space ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">mine</span>` : ""}
+    </button>`;
+}
+
+function taskSection(who, title) {
+  const items = spaceTasks(who, msSource);
+  const counts = {
+    all: spaceTasks(who, "all").length,
+    team: spaceTasks(who, "team").length,
+    own: spaceTasks(who, "own").length,
+  };
+  return `
+    <div class="section-head">
+      <h2>${esc(title)}</h2>
+      <div class="seg">
+        <button data-src="all"  aria-pressed="${msSource === "all"}">All <b class="tnum">${counts.all}</b></button>
+        <button data-src="team" aria-pressed="${msSource === "team"}">From the team <b class="tnum">${counts.team}</b></button>
+        <button data-src="own"  aria-pressed="${msSource === "own"}">My own <b class="tnum">${counts.own}</b></button>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="viewswitch">
+        <button data-msview="gallery" aria-pressed="${msView === "gallery"}">${icon("grid", 13)} Gallery</button>
+        <button data-msview="list" aria-pressed="${msView === "list"}">${icon("list", 13)} List</button>
+      </div>
+      <button class="btn btn-primary" data-newtask="${who}">${icon("plus", 13)} New Task</button>
+    </div>
+    ${items.length
+      ? (msView === "gallery"
+          ? `<div class="ms-grid">${items.map(taskCard).join("")}</div>`
+          : `<div class="mslist">${items.map(msListRow).join("")}</div>`)
+      : `<p class="ms-empty">Nothing here right now. ${icon("flower", 14)}</p>`}`;
+}
+
+function stickyBoard(who) {
+  const notes = STICKIES[who] || [];
+  return `
+    <div class="section-head">
+      <h2>Sticky board</h2>
+      <span class="section-count">jot it, pull it off when it's handled</span>
+      <div class="topbar-spacer"></div>
+      <button class="btn btn-ghost" data-addsticky="${who}">${icon("plus", 12)} Add a note</button>
+    </div>
+    <div class="sticky-board">
+      ${notes.length
+        ? notes.map((n) => `
+          <div class="sticky sticky-${n.tone}">
+            <button class="sticky-pull" data-pull="${who}:${n.id}" title="Pull it off the board">${icon("check", 12)}</button>
+            <div class="sticky-text">${esc(n.text)}</div>
+            <span class="sticky-when">${esc(n.when)}</span>
+          </div>`).join("")
+        : `<p class="ms-empty">Board's clear. ${icon("sparkle", 14)}</p>`}
+    </div>`;
+}
+
+function miniCalendar(who) {
+  const first = new Date(calYear, calMonth, 1);
+  const monthName = first.toLocaleString("en-US", { month: "long" });
+  const daysIn = new Date(calYear, calMonth + 1, 0).getDate();
+  const lead = first.getDay();
+  const mine = TASKS.filter((t) => owners(t).includes(who));
+
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += `<span class="cal-pad"></span>`;
+  for (let d = 1; d <= daysIn; d++) {
+    const on = mine.filter((t) => dueDay(t) === d && calMonth === 7);
+    const isToday = d === TODAY && calMonth === 7;
+    cells += `
+      <button class="cal-day${isToday ? " is-today" : ""}" data-calday="${d}">
+        <span class="tnum">${d}</span>
+        <span class="cal-dots">${on.slice(0, 3).map((t) =>
+          `<i style="background: var(${PRI[t.pri].v})"></i>`).join("")}</span>
+      </button>`;
+  }
+
+  const upcoming = mine
+    .filter((t) => dueDay(t) && dueDay(t) >= TODAY && t.status !== "done")
+    .sort((a, b) => dueDay(a) - dueDay(b)).slice(0, 3);
+
+  return `
+    <div class="card cal-card">
+      <div class="section-head">
+        <h2>${monthName} ${calYear}</h2>
+        <div class="topbar-spacer"></div>
+        <button class="cal-nav" data-cal="-1" aria-label="Previous month">${icon("chevUp", 12)}</button>
+        <button class="cal-nav" data-cal="1" aria-label="Next month">${icon("chevDown", 12)}</button>
+      </div>
+      <div class="cal-head">${["S","M","T","W","T","F","S"].map((d) => `<span>${d}</span>`).join("")}</div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-next">
+        <h4>Coming up</h4>
+        ${upcoming.length
+          ? upcoming.map((t) => `
+            <button class="cal-next-row" data-open="${t.id}">
+              <span class="msrow-pri" style="background: var(${PRI[t.pri].v})"></span>
+              <span>${esc(t.title)}</span>
+              <span class="cal-next-due">${esc(t.due)}</span>
+            </button>`).join("")
+          : `<p class="ms-empty" style="padding:4px 0">Nothing scheduled. ${icon("leaf", 13)}</p>`}
+      </div>
+    </div>`;
+}
+
+function todayPanel(who) {
+  const items = TASKS.filter((t) => owners(t).includes(who) && t.status !== "done" &&
+    (dueDay(t) === null || dueDay(t) <= TODAY)).slice(0, 5);
+  return `
+    <div class="card">
+      <div class="section-head">
+        <h2>Today</h2>
+        <span class="section-count tnum">${items.length}</span>
+      </div>
+      <div class="quickadd" style="margin-bottom:11px">
+        ${icon("plus", 15)}
+        <input placeholder="Add something for today…" aria-label="Add a task for today">
+        <span class="quickadd-hint">press ⏎</span>
+      </div>
+      ${items.length
+        ? items.map((t) => `
+          <div class="row" data-row="${t.id}">
+            <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
+            <div class="row-main">
+              <div class="row-title">${esc(t.title)}</div>
+              <div class="row-meta">${laneChip(t.lane)}${priChip(t.pri)}</div>
+            </div>
+          </div>`).join("")
+        : `<p class="ms-empty">All clear. ${icon("leaf", 14)}</p>`}
+    </div>`;
+}
+
+function notepad(who) {
+  return `
+    <div class="section-head">
+      <h2>Notepad</h2>
+      <span class="section-count">longer thoughts live here</span>
+    </div>
+    <textarea class="notepad" data-notepad="${who}"
+      placeholder="Anything that doesn't fit on a sticky…">${esc(NOTEPADS[who] || "")}</textarea>`;
+}
+
+/* ---------- Arlene's recurring checklists ---------- */
+function checklistBlock() {
+  return `
+    <div class="section-head">
+      <h2>Recurring checklists</h2>
+      <span class="section-count">household + office</span>
+      <div class="topbar-spacer"></div>
+      <button class="btn btn-ghost" data-cledit aria-pressed="${checklistEdit}">
+        ${icon("pencil", 12)} ${checklistEdit ? "Done editing" : "Edit"}
+      </button>
+    </div>
+    <div class="checklists">
+      ${CHECKLISTS.map((c, ci) => {
+        const done = c.items.filter((i) => i.done).length;
+        const pct = c.items.length ? Math.round((done / c.items.length) * 100) : 0;
+        return `
+        <div class="card">
+          <div class="checklist-head">
+            <div class="ring" style="background: conic-gradient(var(--p-orange) ${pct}%, var(--surface-2) 0)">
+              <span class="tnum">${pct}%</span>
+            </div>
+            <h3>${c.title}</h3>
+            <div class="topbar-spacer"></div>
+            <button class="cl-add" data-cladd="${ci}" aria-label="Add a ${c.title.toLowerCase()} item">
+              ${icon("plus", 13)}
+            </button>
+          </div>
+          ${c.items.map((i, ii) => `
+            <div class="check-row${i.done ? " done" : ""}">
+              <button class="check-box${i.done ? " done" : ""}" data-cltoggle="${ci}:${ii}"
+                      aria-label="Toggle ${esc(i.t)}">${i.done ? icon("check", 11) : ""}</button>
+              <span>${esc(i.t)}</span>
+              ${i.late ? `<span class="check-late">${i.late}</span>` : ""}
+              ${checklistEdit
+                ? `<button class="cl-del" data-cldel="${ci}:${ii}" aria-label="Remove ${esc(i.t)}">${icon("close", 11)}</button>`
+                : ""}
+            </div>`).join("")}
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+/* ---------- Nataly / Jean: the curated Overall board ---------- */
+function focusBoard(who) {
+  const ids = FOCUS[who] || [];
+  const picked = ids.map((id) => TASKS.find((t) => t.id === id)).filter(Boolean);
+  const load = picked.reduce((n, t) => n + estMinutes(t), 0);
+  const brain = picked.reduce((n, t) => n + (t.bp || 0), 0);
+  const dt = DAY_TYPES[dayType[who]];
+  const over = load > dt.cap;
+  const canCurate = PEOPLE[current].role === "Super Admin";
+
+  const byTab = {};
+  picked.forEach((t) => {
+    const tab = Object.keys(TAB_LANES).find((k) => TAB_LANES[k].includes(t.lane)) || "business";
+    (byTab[tab] ||= []).push(t);
+  });
+
+  const candidates = TASKS.filter((t) =>
+    owners(t).includes(who) && t.status !== "done" && !ids.includes(t.id));
+
+  return `
+    <div class="focus-top">
+      <div>
+        <h2 class="focus-h">Today's focus</h2>
+        <p class="focus-sub">${esc(dt.hint)}</p>
+      </div>
+      <div class="topbar-spacer"></div>
+      ${canCurate ? `
+        <div class="seg">
+          ${Object.keys(DAY_TYPES).map((k) => `
+            <button data-daytype="${who}:${k}" aria-pressed="${dayType[who] === k}">${DAY_TYPES[k].label}</button>`).join("")}
+        </div>
+        <button class="btn ${curating ? "btn-primary" : "btn-ghost"}" data-curate aria-pressed="${curating}">
+          ${icon("pencil", 12)} ${curating ? "Done" : "Curate"}
+        </button>` : ""}
+      <button class="btn btn-primary" data-newtask="${who}">${icon("plus", 13)} New Task</button>
+    </div>
+
+    <div class="loadbar ${over ? "is-over" : ""}">
+      <div class="loadbar-track">
+        <div class="loadbar-fill" style="width:${Math.min(100, (load / dt.cap) * 100)}%"></div>
+      </div>
+      <span class="loadbar-text tnum">
+        ${fmtMins(load)} of ~${fmtMins(dt.cap)} · brain power ${brain}
+      </span>
+      ${over ? `<span class="loadbar-warn">${icon("block", 12)} Heavy for this kind of day</span>` : ""}
+    </div>
+
+    <div class="focus-cols">
+      <div>
+        ${picked.length ? Object.keys(byTab).map((tab) => `
+          <div class="focus-group">
+            <h4>${tab.charAt(0).toUpperCase() + tab.slice(1)}</h4>
+            ${byTab[tab].map((t) => `
+              <div class="focus-item">
+                <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
+                <button class="focus-main" data-open="${t.id}">
+                  <span class="focus-title">${esc(t.title)}</span>
+                  <span class="row-meta">
+                    ${laneChip(t.lane)}${priChip(t.pri)}
+                    ${t.est ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${icon("clock", 11)} ${t.est}</span>` : ""}
+                    ${t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb", 11)} ${t.bp}</span>` : ""}
+                  </span>
+                </button>
+                ${curating ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
+              </div>`).join("")}
+          </div>`).join("")
+        : `<p class="ms-empty">Nothing picked for today yet. ${icon("sparkle", 14)}</p>`}
+      </div>
+
+      ${curating ? `
+        <div class="curate">
+          <h4>Add to today</h4>
+          <p class="curate-hint">Everything else on ${esc(PEOPLE[who].name)}'s plate.</p>
+          <div class="curate-list">
+            ${candidates.length ? candidates.map((t) => `
+              <button class="curate-row" data-pin="${who}:${t.id}">
+                <span class="msrow-pri" style="background: var(${PRI[t.pri].v})"></span>
+                <span class="curate-title">${esc(t.title)}</span>
+                <span class="curate-est tnum">${t.est || "—"}</span>
+                <span class="curate-plus">${icon("plus", 12)}</span>
+              </button>`).join("")
+              : `<p class="ms-empty">Nothing left to add.</p>`}
+          </div>
+        </div>` : ""}
+    </div>`;
+}
+
+/* ---------- the page ---------- */
+function renderMySpace() {
+  const p = PEOPLE[current];
+  const el = $("#msContent");
+
+  if (p.layout === "checklists") {
+    el.innerHTML = `
+      ${checklistBlock()}
+      <div class="ms-split">
+        ${todayPanel(current)}
+        ${miniCalendar(current)}
+      </div>
+      ${notepad(current)}
+      ${stickyBoard(current)}
+      ${taskSection(current, "My tasks")}`;
+    return;
+  }
+
+  if (p.layout === "workspace") {
+    el.innerHTML = `
+      <div class="ms-split">
+        ${todayPanel(current)}
+        ${miniCalendar(current)}
+      </div>
+      ${stickyBoard(current)}
+      ${notepad(current)}
+      ${taskSection(current, "My tasks")}`;
+    return;
+  }
+
+  /* tabbed spaces — Nataly and Jean */
+  const tabs = p.tabs;
+  const sel = msTab[current] || tabs[0].toLowerCase();
+  el.innerHTML = `
+    <div class="tabs" role="tablist">
+      ${tabs.map((t) => {
+        const k = t.toLowerCase();
+        return `<button class="tab${t === "Legal" ? " legal" : ""}${t === "Overall" ? " overall" : ""}"
+                role="tab" aria-selected="${k === sel}" data-tab="${k}">${t}</button>`;
+      }).join("")}
+    </div>
+    <div id="msTabBody"></div>`;
+
+  const body = $("#msTabBody");
+  if (sel === "overall") {
+    body.innerHTML = `
+      ${focusBoard(current)}
+      <div class="ms-rail-split">
+        <div>
+          ${p.workspace ? todayPanel(current) : notepad(current)}
+        </div>
+        <aside class="ms-rail">
+          ${miniCalendar(current)}
+          <div class="rail-block">${stickyBoard(current)}</div>
+        </aside>
+      </div>`;
+  } else {
+    const lanes = TAB_LANES[sel] || [];
+    const items = TASKS.filter((t) => owners(t).includes(current) && lanes.includes(t.lane));
+    body.innerHTML = `
+      <div class="quickadd">
+        ${icon("pencil", 15)}
+        <input placeholder="Jot something down — you can fill in the details later…" aria-label="Quick add a task">
+        <span class="quickadd-hint">press ⏎ · saved to your ${esc(sel)} board</span>
+      </div>
+      <div class="section-head">
+        <h2>${esc(tabs.find((t) => t.toLowerCase() === sel))}</h2>
+        <span class="section-count tnum">${items.length}</span>
+        <div class="topbar-spacer"></div>
+        <div class="viewswitch">
+          <button data-msview="gallery" aria-pressed="${msView === "gallery"}">${icon("grid", 13)} Gallery</button>
+          <button data-msview="list" aria-pressed="${msView === "list"}">${icon("list", 13)} List</button>
+        </div>
+        <button class="btn btn-primary" data-newtask="${current}"
+                data-newlane="${lanes[0] || "admin"}">${icon("plus", 13)} New Task</button>
+      </div>
+      ${items.length
+        ? (msView === "gallery"
+            ? `<div class="ms-grid">${items.map(taskCard).join("")}</div>`
+            : `<div class="mslist">${items.map(msListRow).join("")}</div>`)
+        : `<p class="ms-empty">Nothing here right now. ${icon("flower", 14)}</p>`}`;
+  }
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+let openTaskId = null;
+
+/** Timestamp for anything logged during this session. */
+function stamp() {
+  const d = new Date();
+  const mon = d.toLocaleString("en-US", { month: "short" });
+  let h = d.getHours(), ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${mon} ${d.getDate()}, ${h}:${String(d.getMinutes()).padStart(2, "0")} ${ampm}`;
+}
+
+/** Every field edit writes itself into the task's own history. */
+function logChange(taskId, text) {
+  (COMMENTS[taskId] ||= []).push({ sys: true, text, time: stamp(), fresh: true });
+}
+
+const SELECT_FIELDS = [
+  { key: "lane",   label: "Category",  opts: () => Object.keys(LANES),
+    text: (v) => LANES[v].label, tone: (v) => LANES[v].v },
+  { key: "pri",    label: "Priority",  opts: () => Object.keys(PRI),
+    text: (v) => `${PRI[v].label} · ${PRI[v].word}`, tone: (v) => PRI[v].v },
+  { key: "status", label: "Status",    opts: () => Object.keys(STATUS),
+    text: (v) => STATUS[v].label, tone: (v) => STATUS[v].v },
+];
+
+function renderModalFields(t) {
+  const selects = SELECT_FIELDS.map((f) => `
+    <div class="flabel">${f.label}</div>
+    <div class="fvalue">
+      <span class="fwrap">
+        <select class="fsel" data-field="${f.key}"
+                style="color: var(${f.tone(t[f.key])}); background: var(${f.tone(t[f.key])}-bg); border-color: var(${f.tone(t[f.key])}-bg)">
+          ${f.opts().map((o) => `<option value="${o}"${o === t[f.key] ? " selected" : ""}>${esc(f.text(o))}</option>`).join("")}
+        </select>
+      </span>
+    </div>`).join("");
+
+  const bpRow = `
+    <div class="flabel">Brain power</div>
+    <div class="fvalue">
+      <div class="bp-scale">
+        ${[1, 2, 3, 4, 5].map((n) => `
+          <button class="bp-dot" data-bp="${n}" aria-pressed="${t.bp === n}">${n}</button>`).join("")}
+      </div>
+    </div>`;
+
+  return `
+    ${selects}
+    <div class="flabel">Due date</div>
+    <div class="fvalue"><input class="finput" data-field="due" value="${t.due ? esc(t.due) : ""}" placeholder="e.g. Aug 12"></div>
+
+    <div class="flabel">Timeline</div>
+    <div class="fvalue"><input class="finput" data-field="est" value="${t.est ? esc(t.est) : ""}" placeholder="e.g. 45m"></div>
+
+    ${owners(t).includes("nataly") ? bpRow : ""}
+
+    <div class="flabel">Assigned to</div>
+    <div class="fvalue">
+      <div class="owners">
+        ${Object.keys(PEOPLE).map((k) => `
+          <button class="owner-pick" data-owner="${k}" aria-pressed="${owners(t).includes(k)}"
+                  style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+            ${avatar(k, "sm")}
+          </button>`).join("")}
+        <span class="owner-hint">${esc(ownerNames(t))}</span>
+      </div>
+    </div>`;
+}
+
+function renderActivity(t) {
+  const entries = [
+    { sys: true, text: `Task created by ${t.who ? PEOPLE[t.who].name : "the team"}.`, time: createdOn(t), isCreate: true },
+    ...(COMMENTS[t.id] || []),
+  ];
+
+  $("#actCount").textContent = `${entries.length}`;
+  $("#modalActivity").innerHTML = entries.map((c) => c.sys
+    ? `<div class="act sys${c.fresh ? " act-new" : ""}">
+         <span class="act-ico">${c.isCreate ? icon("sparkle",12) : icon("gear",12)}</span>
+         <div class="act-body">
+           <div class="act-text">${esc(c.text)}<span class="act-time">${esc(c.time)}</span></div>
+         </div>
+       </div>`
+    : `<div class="act${c.fresh ? " act-new" : ""}">
+         ${avatar(c.who, "sm")}
+         <div class="act-body">
+           <div class="act-who">${esc(PEOPLE[c.who].name)}<span class="act-time">${esc(c.time)}</span></div>
+           <div class="act-text">${esc(c.text)}</div>
+         </div>
+       </div>`).join("");
+
+  const feed = $("#modalActivity");
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function renderModal() {
+  const t = TASKS.find((x) => x.id === openTaskId);
+  if (!t) return;
+
+  $("#modalTitle").value = t.title;
+  $("#modalSub").innerHTML = `
+    <span>Created ${esc(createdOn(t))}</span>
+    <span class="sep">·</span>
+    <span>TASK-${String(t.id).padStart(3, "0")}</span>
+    <span class="sep">·</span>
+    <span>${t.space ? esc(PEOPLE[t.space].name) + "'s space" : "Team board"}</span>`;
+
+  $("#modalFields").innerHTML = renderModalFields(t);
+  $("#modalDesc").value = t.desc || "";
+
+  const sec = $("#modalChainSec");
+  if (t.chain || t.blockedBy) {
+    sec.hidden = false;
+    if (t.chain) {
+      const ch = CHAINS[t.chain];
+      $("#modalChainTitle").textContent = `Connected tasks — ${ch.label}`;
+      $("#modalChain").innerHTML = ch.steps.map((sid, i) => {
+        const st = TASKS.find((x) => x.id === sid);
+        const isDone = st && st.status === "done";
+        return `
+          <div class="chain-item${sid === t.id ? " is-this" : ""}${isDone ? " is-done" : ""}">
+            <span class="chain-num">${isDone ? icon("check",10) : i + 1}</span>
+            <span>${esc(st ? st.title : "—")}</span>
+          </div>`;
+      }).join("");
+    } else {
+      $("#modalChainTitle").textContent = "Connected tasks";
+      $("#modalChain").innerHTML = "";
+    }
+    $("#modalBlocked").innerHTML = t.blockedBy
+      ? `<div class="chain-blocked">${icon("block",13)} Can't start until &ldquo;${esc(t.blockedBy)}&rdquo; is done.</div>`
+      : "";
+  } else {
+    sec.hidden = true;
+  }
+
+  renderActivity(t);
+}
+
+function openTask(id) {
+  openTaskId = Number(id);
+  if (!TASKS.find((x) => x.id === openTaskId)) return;
+  renderModal();
+  $("#backdrop").hidden = false;
+}
+const closeModal = () => { $("#backdrop").hidden = true; openTaskId = null; };
+
+/* ============================================================
+   NEW TASK
+   ============================================================ */
+const ntDraft = { owners: [], bp: null, scope: "team", space: null };
+
+/* Opened from My Space -> it's yours by default: no assigning, no board picking.
+   Opened from Team or the Dashboard -> it's a team task. */
+function openNewTask(presetSpace, presetLane) {
+  ntDraft.scope = presetSpace ? "me" : "team";
+  ntDraft.space = presetSpace || current;
+  ntDraft.owners = ntDraft.scope === "me" ? [ntDraft.space] : [];
+  ntDraft.bp = null;
+
+  $("#ntTitle").value = "";
+  $("#ntDesc").value = "";
+  $("#ntEst").value = "";
+  $("#ntError").textContent = "";
+
+  const defLane = presetLane || (ntDraft.scope === "me" ? "personal" : "admin");
+  $("#ntLane").innerHTML = Object.keys(LANES)
+    .map((k) => `<option value="${k}"${k === defLane ? " selected" : ""}>${esc(LANES[k].label)}</option>`).join("");
+  $("#ntPri").innerHTML = Object.keys(PRI)
+    .map((k) => `<option value="${k}"${k === "p3" ? " selected" : ""}>${PRI[k].label} · ${PRI[k].word}</option>`).join("");
+  $("#ntStatus").innerHTML = Object.keys(STATUS)
+    .map((k) => `<option value="${k}">${STATUS[k].label}</option>`).join("");
+  $("#ntSpace").innerHTML = Object.keys(PEOPLE)
+    .map((k) => `<option value="${k}"${k === ntDraft.space ? " selected" : ""}>${esc(PEOPLE[k].name)}'s space</option>`).join("");
+
+  $("#ntBp").innerHTML = [1, 2, 3, 4, 5]
+    .map((n) => `<button class="bp-dot" data-ntbp="${n}" aria-pressed="false">${n}</button>`).join("");
+
+  renderNtOwners();
+  updateNtScope();
+  $("#ntBackdrop").hidden = false;
+  setTimeout(() => $("#ntTitle").focus(), 40);
+}
+
+function updateNtScope() {
+  const me = ntDraft.scope === "me";
+  const superAdmin = PEOPLE[current].role === "Super Admin";
+
+  document.querySelectorAll("[data-scope]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.scope === ntDraft.scope)));
+
+  /* Yours by default — nothing to assign, nothing to route. */
+  $("#ntOwnersField").hidden = me;
+  $("#ntSpaceField").hidden = !me || !superAdmin;
+
+  $("#ntScopeHint").textContent = me
+    ? (superAdmin
+        ? `Private to ${PEOPLE[ntDraft.space].name}'s space. Only ${PEOPLE[ntDraft.space].name} and the Super Admins see it.`
+        : "Private to your space — it stays yours, no assigning needed.")
+    : "Goes on the Team board where everyone can see and pick it up.";
+
+  if (me) {
+    ntDraft.owners = [ntDraft.space];
+    if (!ntDraft.owners.includes("nataly")) ntDraft.bp = null;
+    $("#ntBpField").hidden = !ntDraft.owners.includes("nataly");
+  }
+  renderNtOwners();
+}
+
+function renderNtOwners() {
+  $("#ntOwners").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="owner-pick" data-ntowner="${k}" aria-pressed="${ntDraft.owners.includes(k)}"
+            style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+      ${avatar(k, "md")}
+    </button>`).join("") +
+    `<span class="owner-hint">${ntDraft.owners.length
+      ? esc(ntDraft.owners.map((o) => PEOPLE[o].name).join(", "))
+      : "Leave empty to send it to the Unassigned lane"}</span>`;
+
+  /* Brain power is a Nataly-only field, per the original spec. */
+  $("#ntBpField").hidden = !ntDraft.owners.includes("nataly");
+}
+
+function createTask() {
+  const title = $("#ntTitle").value.trim();
+  if (!title) {
+    $("#ntError").textContent = "A task name is required.";
+    $("#ntTitle").focus();
+    return;
+  }
+
+  const dueRaw = $("#ntDue").value;
+  let due = null;
+  if (dueRaw) {
+    const d = new Date(dueRaw + "T00:00:00");
+    due = `${d.toLocaleString("en-US", { month: "short" })} ${d.getDate()}`;
+  }
+
+  const space = ntDraft.scope === "me" ? ($("#ntSpace").value || current) : null;
+  const id = Math.max(...TASKS.map((t) => t.id)) + 1;
+
+  const task = {
+    id, title,
+    desc: $("#ntDesc").value.trim() || "",
+    lane: $("#ntLane").value,
+    pri: $("#ntPri").value,
+    status: $("#ntStatus").value,
+    who: ntDraft.owners[0] || null,
+    co: ntDraft.owners.slice(1),
+    due, est: $("#ntEst").value.trim() || null,
+    bp: ntDraft.bp,
+    rank: Math.max(0, ...TASKS.filter((t) => t.pri === $("#ntPri").value).map((t) => t.rank)) + 1,
+    space,
+    created: stamp().replace(/,.*/, "") + ", 2026",
+  };
+
+  TASKS.push(task);
+  logChange(id, `${PEOPLE[current].name} created this task.`);
+
+  $("#ntBackdrop").hidden = true;
+  renderAll();
+  openTask(id);
+}
+
+/* ============================================================
+   CELEBRATION
+   ============================================================ */
+function celebrate(el) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = el.getBoundingClientRect();
+  const colors = ["--p-green", "--p-purple", "--p-blue", "--p-yellow", "--p-orange", "--pri-p1"];
+  for (let i = 0; i < 16; i++) {
+    const bit = document.createElement("div");
+    bit.className = "confetti";
+    bit.style.background = `var(${colors[i % colors.length]})`;
+    bit.style.left = r.left + r.width / 2 + "px";
+    bit.style.top = r.top + r.height / 2 + "px";
+    document.body.appendChild(bit);
+    const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.5;
+    const dist = 50 + Math.random() * 60;
+    bit.animate([
+      { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist + 40}px) rotate(${Math.random() * 540}deg)`, opacity: 0 },
+    ], { duration: 800 + Math.random() * 350, easing: "cubic-bezier(.2,.6,.4,1)" })
+      .onfinish = () => bit.remove();
+  }
+}
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+function renderViewAs() {
+  $("#viewasFaces").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="viewas-face" data-person="${k}" aria-pressed="${k === current}"
+            style="color: var(--p-${PEOPLE[k].color})" title="View as ${esc(PEOPLE[k].name)}">
+      ${avatar(k, "md")}
+    </button>`).join("");
+}
+
+function renderRail() {
+  const p = PEOPLE[current];
+  const av = $("#railAv");
+  av.textContent = p.name[0];
+  av.style.background = `var(--p-${p.color})`;
+  $("#railName").textContent = p.name;
+  $("#railRole").textContent = p.role;
+}
+
+function renderAll() {
+  renderRail();
+  renderViewAs();
+  renderDashboard();
+  renderOverview();
+  renderTasks();
+  renderMySpace();
+}
+
+document.addEventListener("click", (e) => {
+  /* page nav */
+  const nav = e.target.closest("[data-page]");
+  if (nav) {
+    document.querySelectorAll("[data-page]").forEach((b) => b.removeAttribute("aria-current"));
+    nav.setAttribute("aria-current", "page");
+    const page = nav.dataset.page;
+    ["dashboard", "team", "myspace"].forEach((p) => { $("#page-" + p).hidden = p !== page; });
+    $("#pageTitle").textContent =
+      { dashboard: "Dashboard", team: "Team", myspace: "My Space" }[page];
+    if (page === "team" && teamTab === "overview") requestAnimationFrame(drawGanttLinks);
+    return;
+  }
+
+  /* team subtabs */
+  const tt = e.target.closest("[data-teamtab]");
+  if (tt) {
+    teamTab = tt.dataset.teamtab;
+    document.querySelectorAll("[data-teamtab]").forEach((b) =>
+      b.setAttribute("aria-selected", String(b === tt)));
+    $("#teamtab-overview").hidden = teamTab !== "overview";
+    $("#teamtab-tasks").hidden = teamTab !== "tasks";
+    if (teamTab === "overview") requestAnimationFrame(drawGanttLinks);
+    return;
+  }
+
+  /* view-as */
+  const person = e.target.closest("[data-person]");
+  if (person) { current = person.dataset.person; renderAll(); return; }
+
+  /* lane filter */
+  const lane = e.target.closest("[data-lane]");
+  if (lane) { laneFilter = lane.dataset.lane; renderTasks(); return; }
+
+  /* assignee filter */
+  const who = e.target.closest("[data-who]");
+  if (who) {
+    const k = who.dataset.who;
+    whoFilter.has(k) ? whoFilter.delete(k) : whoFilter.add(k);
+    renderTasks();
+    return;
+  }
+
+  /* priority filter */
+  const pri = e.target.closest("[data-pri]");
+  if (pri) {
+    const k = pri.dataset.pri;
+    priFilter.has(k) ? priFilter.delete(k) : priFilter.add(k);
+    pri.setAttribute("aria-pressed", String(priFilter.has(k)));
+    renderTasks();
+    return;
+  }
+
+  /* flag filters */
+  const flag = e.target.closest("[data-flag]");
+  if (flag) {
+    const k = flag.dataset.flag;
+    flags[k] = !flags[k];
+    flag.setAttribute("aria-pressed", String(flags[k]));
+    renderTasks();
+    return;
+  }
+
+  /* list / board */
+  const view = e.target.closest("[data-view]");
+  if (view) {
+    taskView = view.dataset.view;
+    document.querySelectorAll("[data-view]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b === view)));
+    renderTasks();
+    return;
+  }
+
+  /* collapse a priority group */
+  const col = e.target.closest("[data-collapse]");
+  if (col) {
+    const g = col.closest(".lgroup");
+    g.dataset.collapsed = g.dataset.collapsed === "true" ? "false" : "true";
+    return;
+  }
+
+  /* manual rank within a priority level */
+  const rank = e.target.closest("[data-rank]");
+  if (rank) {
+    const t = TASKS.find((x) => x.id === Number(rank.dataset.id));
+    const peers = filteredTasks()
+      .filter((x) => owners(x).length && x.pri === t.pri)
+      .sort((a, b) => a.rank - b.rank);
+    const i = peers.indexOf(t);
+    const j = rank.dataset.rank === "up" ? i - 1 : i + 1;
+    if (j >= 0 && j < peers.length) {
+      const tmp = t.rank; t.rank = peers[j].rank; peers[j].rank = tmp;
+      renderTasks();
+    }
+    return;
+  }
+
+  /* day picker */
+  const day = e.target.closest("[data-day]");
+  if (day) { selectedDay = Number(day.dataset.day); renderWeek(); return; }
+
+  /* complete */
+  const chk = e.target.closest("[data-check]");
+  if (chk) {
+    const row = chk.closest(".row");
+    const nowDone = !chk.classList.contains("done");
+    chk.classList.toggle("done", nowDone);
+    chk.innerHTML = nowDone ? icon("check", 11) : "";
+    row.classList.toggle("done", nowDone);
+    if (nowDone) {
+      celebrate(chk);
+      streak++;
+      const n = $("#streakNum");
+      n.textContent = streak;
+      n.animate([{ transform: "scale(.6)", opacity: .4 }, { transform: "scale(1.15)" }, { transform: "scale(1)" }],
+        { duration: 420, easing: "ease-out" });
+    }
+    return;
+  }
+
+  /* ---- My Space ---- */
+  const msTabBtn = e.target.closest("[data-tab]");
+  if (msTabBtn) { msTab[current] = msTabBtn.dataset.tab; renderMySpace(); return; }
+
+  const msv = e.target.closest("[data-msview]");
+  if (msv) { msView = msv.dataset.msview; renderMySpace(); return; }
+
+  const src = e.target.closest("[data-src]");
+  if (src) { msSource = src.dataset.src; renderMySpace(); return; }
+
+  /* sticky notes */
+  const pull = e.target.closest("[data-pull]");
+  if (pull) {
+    const [who, nid] = pull.dataset.pull.split(":");
+    const note = pull.closest(".sticky");
+    note.classList.add("sticky-leaving");
+    setTimeout(() => {
+      STICKIES[who] = (STICKIES[who] || []).filter((n) => n.id !== nid);
+      renderMySpace();
+    }, 300);
+    return;
+  }
+  const addSticky = e.target.closest("[data-addsticky]");
+  if (addSticky) {
+    const who = addSticky.dataset.addsticky;
+    const text = prompt("What's on your mind?");
+    if (text && text.trim()) {
+      const tones = ["blue", "purple", "yellow", "orange", "green", "pink"];
+      (STICKIES[who] ||= []).unshift({
+        id: "n" + Date.now(), text: text.trim(), when: "Just now",
+        tone: tones[(STICKIES[who] || []).length % tones.length],
+      });
+      renderMySpace();
+    }
+    return;
+  }
+
+  /* checklists */
+  if (e.target.closest("[data-cledit]")) { checklistEdit = !checklistEdit; renderMySpace(); return; }
+
+  const clToggle = e.target.closest("[data-cltoggle]");
+  if (clToggle) {
+    const [ci, ii] = clToggle.dataset.cltoggle.split(":").map(Number);
+    const item = CHECKLISTS[ci].items[ii];
+    item.done = !item.done;
+    if (item.done) { delete item.late; celebrate(clToggle); }
+    renderMySpace();
+    return;
+  }
+  const clAdd = e.target.closest("[data-cladd]");
+  if (clAdd) {
+    const ci = Number(clAdd.dataset.cladd);
+    const t = prompt(`New ${CHECKLISTS[ci].title.toLowerCase()} item:`);
+    if (t && t.trim()) { CHECKLISTS[ci].items.push({ t: t.trim(), done: false }); renderMySpace(); }
+    return;
+  }
+  const clDel = e.target.closest("[data-cldel]");
+  if (clDel) {
+    const [ci, ii] = clDel.dataset.cldel.split(":").map(Number);
+    CHECKLISTS[ci].items.splice(ii, 1);
+    renderMySpace();
+    return;
+  }
+
+  /* calendar */
+  const calNav = e.target.closest("[data-cal]");
+  if (calNav) {
+    calMonth += Number(calNav.dataset.cal);
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderMySpace();
+    return;
+  }
+
+  /* focus curation */
+  if (e.target.closest("[data-curate]")) { curating = !curating; renderMySpace(); return; }
+
+  const dt = e.target.closest("[data-daytype]");
+  if (dt) {
+    const [who, kind] = dt.dataset.daytype.split(":");
+    dayType[who] = kind;
+    renderMySpace();
+    return;
+  }
+  const pin = e.target.closest("[data-pin]");
+  if (pin) {
+    const [who, id] = pin.dataset.pin.split(":");
+    (FOCUS[who] ||= []).push(Number(id));
+    renderMySpace();
+    return;
+  }
+  const unpin = e.target.closest("[data-unpin]");
+  if (unpin) {
+    const [who, id] = unpin.dataset.unpin.split(":");
+    FOCUS[who] = (FOCUS[who] || []).filter((x) => x !== Number(id));
+    renderMySpace();
+    return;
+  }
+
+  /* ---- new task ---- */
+  if (e.target.closest("[data-newtask]")) {
+    const btn = e.target.closest("[data-newtask]");
+    openNewTask(btn.dataset.newtask || null, btn.dataset.newlane || null);
+    return;
+  }
+  const scopeBtn = e.target.closest("[data-scope]");
+  if (scopeBtn) {
+    ntDraft.scope = scopeBtn.dataset.scope;
+    if (ntDraft.scope === "team") ntDraft.owners = [];
+    updateNtScope();
+    return;
+  }
+  if (e.target.closest("#ntCreate")) { createTask(); return; }
+  if (e.target.closest("#ntClose") || e.target.closest("#ntCancel") || e.target.id === "ntBackdrop") {
+    $("#ntBackdrop").hidden = true;
+    return;
+  }
+
+  const ntOwner = e.target.closest("[data-ntowner]");
+  if (ntOwner) {
+    const k = ntOwner.dataset.ntowner;
+    const i = ntDraft.owners.indexOf(k);
+    i === -1 ? ntDraft.owners.push(k) : ntDraft.owners.splice(i, 1);
+    if (!ntDraft.owners.includes("nataly")) ntDraft.bp = null;
+    renderNtOwners();
+    return;
+  }
+
+  const ntBp = e.target.closest("[data-ntbp]");
+  if (ntBp) {
+    const n = Number(ntBp.dataset.ntbp);
+    ntDraft.bp = ntDraft.bp === n ? null : n;
+    document.querySelectorAll("[data-ntbp]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.ntbp) === ntDraft.bp)));
+    return;
+  }
+
+  /* ---- detail modal edits ---- */
+  const owner = e.target.closest("[data-owner]");
+  if (owner) {
+    const t = TASKS.find((x) => x.id === openTaskId);
+    const k = owner.dataset.owner;
+    const list = owners(t);
+    const i = list.indexOf(k);
+    i === -1 ? list.push(k) : list.splice(i, 1);
+    t.who = list[0] || null;
+    t.co = list.slice(1);
+    logChange(t.id, `${PEOPLE[current].name} set the owners to ${ownerNames(t)}.`);
+    renderModal();
+    renderAll();
+    return;
+  }
+
+  const bp = e.target.closest("[data-bp]");
+  if (bp) {
+    const t = TASKS.find((x) => x.id === openTaskId);
+    const n = Number(bp.dataset.bp);
+    t.bp = t.bp === n ? null : n;
+    logChange(t.id, `${PEOPLE[current].name} set brain power to ${t.bp ?? "none"}.`);
+    renderModal();
+    renderAll();
+    return;
+  }
+
+  if (e.target.closest("#cboxSend")) { postComment(); return; }
+
+  /* open task */
+  const open = e.target.closest("[data-open]");
+  if (open) { openTask(open.dataset.open); return; }
+
+  if (e.target.closest("#modalClose") || e.target.id === "backdrop") closeModal();
+});
+
+/* field edits inside the detail modal */
+document.addEventListener("change", (e) => {
+  if (e.target.id === "ntSpace") { ntDraft.space = e.target.value; updateNtScope(); return; }
+  const f = e.target.closest("[data-field]");
+  if (!f || !openTaskId) return;
+  const t = TASKS.find((x) => x.id === openTaskId);
+  const key = f.dataset.field;
+  const before = t[key];
+  const val = f.value.trim ? f.value.trim() : f.value;
+  t[key] = val || null;
+
+  const spec = SELECT_FIELDS.find((s) => s.key === key);
+  const label = spec ? spec.label : (key === "due" ? "Due date" : "Timeline");
+  const shown = spec ? spec.text(t[key]) : (t[key] || "none");
+  if (before !== t[key]) {
+    logChange(t.id, `${PEOPLE[current].name} changed ${label} to “${shown}”.`);
+    renderModal();
+    renderAll();
+  }
+});
+
+/* title + description save on blur */
+document.addEventListener("blur", (e) => {
+  if (!openTaskId) return;
+  const t = TASKS.find((x) => x.id === openTaskId);
+
+  if (e.target.id === "modalTitle") {
+    const v = e.target.value.trim();
+    if (v && v !== t.title) {
+      t.title = v;
+      logChange(t.id, `${PEOPLE[current].name} renamed this task.`);
+      renderModal();
+      renderAll();
+    }
+  }
+  if (e.target.id === "modalDesc") {
+    const v = e.target.value.trim();
+    if (v !== (t.desc || "")) {
+      t.desc = v;
+      logChange(t.id, `${PEOPLE[current].name} updated the description.`);
+      renderActivity(t);
+    }
+  }
+}, true);
+
+function postComment() {
+  const box = $("#cboxInput");
+  const body = box.value.trim();
+  if (!body || !openTaskId) return;
+  (COMMENTS[openTaskId] ||= []).push({ who: current, text: body, time: stamp(), fresh: true });
+  box.value = "";
+  box.style.height = "auto";
+  renderActivity(TASKS.find((x) => x.id === openTaskId));
+}
+
+/* Enter posts, Shift+Enter makes a new line */
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "cboxInput" && e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    postComment();
+    return;
+  }
+  if (e.key === "Escape") {
+    if (!$("#ntBackdrop").hidden) { $("#ntBackdrop").hidden = true; return; }
+    closeModal();
+  }
+});
+
+document.addEventListener("input", (e) => {
+  const np = e.target.closest("[data-notepad]");
+  if (np) { NOTEPADS[np.dataset.notepad] = np.value; return; }
+  if (e.target.id === "cboxInput") {
+    e.target.style.height = "auto";
+    e.target.style.height = Math.min(e.target.scrollHeight, 110) + "px";
+  }
+});
+
+window.addEventListener("resize", () => requestAnimationFrame(drawGanttLinks));
+
+renderAll();
+</script>
