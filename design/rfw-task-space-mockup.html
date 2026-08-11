@@ -918,19 +918,38 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .focus-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .focus-cols:has(.curate) { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
 @media (max-width: 900px) { .focus-cols:has(.curate) { grid-template-columns: 1fr; } }
-.focus-group { margin-bottom: 14px; }
-.focus-group h4 {
-  font-size: 10px; font-weight: 800; text-transform: uppercase;
-  letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 7px;
+/* Today's focus as one column per area, cards inside — so the day reads as
+   "a bit of each part of the business" rather than one long queue. */
+/* Flex rather than an even grid: a column with work in it earns more width,
+   while an empty one stays a narrow "clear today" marker instead of holding
+   open a full column for nothing. */
+.focus-gallery { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.fcol {
+  background: var(--surface-2); border-radius: 18px; padding: 11px;
+  min-width: 0; flex: 1 1 240px;
 }
-.focus-item {
-  display: flex; align-items: center; gap: 10px;
-  background: var(--surface); border-radius: 15px; padding: 11px 13px;
-  box-shadow: var(--shadow); margin-bottom: 7px;
+.fcol.is-empty { flex: 0 1 158px; }
+.fcol-head { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; padding: 0 2px; }
+.fcol-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+.fcol-head h4 { font-size: 11.5px; font-weight: 800; }
+.fcol-n {
+  font-size: 10px; font-weight: 800; color: var(--ink-soft);
+  background: var(--surface); border-radius: 999px; padding: 1px 7px; margin-left: auto;
 }
-.focus-main { flex: 1; min-width: 0; text-align: left; }
-.focus-title { font-size: 13.5px; font-weight: 600; display: block; }
-.focus-item .row-meta { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+.fcol-empty { font-size: 11.5px; color: var(--ink-soft); padding: 4px 2px 6px; }
+
+.fcard {
+  background: var(--surface); border-radius: 14px; padding: 10px 11px;
+  box-shadow: var(--shadow);
+}
+.fcard + .fcard { margin-top: 8px; }
+.fcard-top { display: flex; align-items: flex-start; gap: 8px; }
+.fcard-title {
+  flex: 1; min-width: 0; text-align: left;
+  font-size: 13px; font-weight: 600; line-height: 1.35;
+}
+.fcard-meta { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; padding-left: 29px; }
+.fcard .row-check { margin-top: 1px; }
 .focus-x {
   width: 24px; height: 24px; border-radius: 8px; color: var(--ink-soft);
   display: grid; place-items: center; flex-shrink: 0;
@@ -3115,6 +3134,14 @@ const CHECKLIST_NOTE = {
   arlene:  "household + office",
 };
 
+/* A representative colour per area. Business spans several lanes, so it takes
+   Admin's tone rather than inventing a colour outside the lane palette. */
+const AREA_TONE = {
+  business: "--lane-admin", technical: "--lane-technical", legal: "--lane-legal",
+  personal: "--lane-personal", household: "--lane-household",
+};
+const areaTone = (key) => AREA_TONE[key] || "--lane-admin";
+
 /* ---------- Nataly / Jean: the curated Overall board ---------- */
 function focusBoard(who) {
   const ids = FOCUS[who] || [];
@@ -3135,10 +3162,13 @@ function focusBoard(who) {
   const over = load > dt.cap;
   const canCurate = PEOPLE[current].role === "Super Admin";
 
-  const byTab = {};
-  picked.forEach((t) => {
-    const tab = Object.keys(TAB_LANES).find((k) => TAB_LANES[k].includes(t.lane)) || "business";
-    (byTab[tab] ||= []).push(t);
+  /* One column per area she owns, in her tab order. Empty columns stay —
+     "nothing legal today" is worth seeing at a glance, and a stable set of
+     columns is easier to read each morning than a list that reshuffles. */
+  const areas = (PEOPLE[who].tabs || []).map((label) => {
+    const key = label.toLowerCase();
+    const lanes = TAB_LANES[key] || [];
+    return { key, label, items: picked.filter((t) => lanes.includes(t.lane)) };
   });
 
   /* Curation draws from what's actually due — Focus is a subset of Today. */
@@ -3193,24 +3223,33 @@ function focusBoard(who) {
 
     <div class="focus-cols">
       <div>
-        ${picked.length ? Object.keys(byTab).map((tab) => `
-          <div class="focus-group">
-            <h4>${tab.charAt(0).toUpperCase() + tab.slice(1)}</h4>
-            ${byTab[tab].map((t) => `
-              <div class="focus-item">
-                <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
-                <button class="focus-main" data-open="${t.id}">
-                  <span class="focus-title">${esc(t.title)}</span>
-                  <span class="row-meta">
-                    ${laneChip(t.lane)}${priChip(t.pri)}
-                    ${t.est ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${icon("clock", 11)} ${t.est}</span>` : ""}
-                    ${t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb", 11)} ${t.bp}</span>` : ""}
-                  </span>
-                </button>
-                ${curating ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
-              </div>`).join("")}
-          </div>`).join("")
-        : `<p class="ms-empty">Nothing picked for today yet. ${icon("sparkle", 14)}</p>`}
+        ${picked.length
+          ? `<div class="focus-gallery">
+              ${areas.map((a) => `
+                <section class="fcol${a.items.length ? "" : " is-empty"}">
+                  <div class="fcol-head">
+                    <span class="fcol-dot" style="background: var(${areaTone(a.key)})"></span>
+                    <h4>${esc(a.label)}</h4>
+                    <span class="fcol-n tnum">${a.items.length}</span>
+                  </div>
+                  ${a.items.length
+                    ? a.items.map((t) => `
+                      <div class="fcard">
+                        <div class="fcard-top">
+                          <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
+                          <button class="fcard-title" data-open="${t.id}">${esc(t.title)}</button>
+                          ${curating ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
+                        </div>
+                        <div class="fcard-meta">
+                          ${laneChip(t.lane)}${priChipShort(t.pri)}
+                          ${t.est ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${icon("clock", 11)} ${t.est}</span>` : ""}
+                          ${t.bp ? `<span class="chip" style="background:var(--lane-admin-bg); color:var(--lane-admin)">${icon("bulb", 11)} ${t.bp}</span>` : ""}
+                        </div>
+                      </div>`).join("")
+                    : `<p class="fcol-empty">Clear today ${icon("leaf", 12)}</p>`}
+                </section>`).join("")}
+            </div>`
+          : `<p class="ms-empty">Nothing picked for today yet. ${icon("sparkle", 14)}</p>`}
       </div>
 
       ${curating ? `
