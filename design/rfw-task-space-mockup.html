@@ -696,6 +696,47 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .rail-block { background: var(--surface); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); }
 .rail-block .section-head h2 { font-size: 13.5px; }
 
+/* Set-aside: her picks the day can't absorb. Muted and slightly inset, so it
+   reads as parked rather than as part of today's plan. */
+.setaside {
+  background: var(--surface-2); border-radius: 16px;
+  padding: 11px 14px; margin-bottom: 14px;
+}
+.setaside-head {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 11px; color: var(--ink-muted); margin-bottom: 7px;
+}
+.setaside-head b { color: var(--ink); font-size: 11.5px; }
+.setaside-head span { color: var(--ink-soft); }
+.setaside-row { display: flex; align-items: center; gap: 8px; }
+.setaside-row + .setaside-row { margin-top: 5px; }
+.setaside-main {
+  flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  text-align: left; font-size: 12.5px; color: var(--ink-muted);
+  padding: 5px 7px; border-radius: 10px; transition: background .12s;
+}
+.setaside-main:hover { background: var(--surface); color: var(--ink); }
+
+/* Over-ceiling markers in the curate list */
+.curate-bp {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 800; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 1px 6px;
+}
+.curate-bp.over { background: var(--pri-p1-bg); color: var(--pri-p1); }
+.curate-row.is-heavy .curate-title { color: var(--ink-muted); }
+
+/* Today's subtitle on a super admin's board */
+.today-note { font-size: 10.5px; color: var(--ink-soft); }
+
+/* Marks a Today row that's also in today's plan, so the relationship between
+   the two panels is visible rather than implied. */
+.infocus {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 7px;
+  background: var(--p-green-bg); color: var(--p-green);
+}
+
 /* Today + notepad share the main column so it keeps pace with the rail
    instead of leaving a void beside it. The notepad takes up whatever slack
    is left, which is exactly what you want from a scratch area. */
@@ -1701,8 +1742,25 @@ const TASKS = [
     desc: "60-day notice required — can't send until the replacement is locked in." },
 
   { id: 6, title: "Renew the business license", license: true, lane: "compliance", pri: "p1", rank: 3,
-    who: "nataly", due: "Aug 12", bp: 4, est: "40m", status: "todo", s: 11, e: 12,
+    who: "nataly", due: "Aug 11", bp: 4, est: "40m", status: "todo", s: 11, e: 12,
     desc: "State portal renewal. Needs the updated LLC address." },
+
+  /* Nataly's actual today: a mix of light and heavy work, so the day-type
+     ceiling has something to sort and Today is genuinely longer than Focus. */
+  { id: 43, title: "Sign the Hanover insurance binder", lane: "legal", pri: "p1", rank: 4,
+    who: "nataly", due: "Aug 11", bp: 1, est: "10m", status: "todo", s: 11, e: 11,
+    desc: "Jean has it ready — it just needs a signature." },
+
+  { id: 44, title: "Call back the supplement supplier rep", lane: "supplements", pri: "p2", rank: 7,
+    who: "nataly", due: "Aug 11", bp: 2, est: "20m", status: "todo", s: 11, e: 11 },
+
+  { id: 45, title: "Approve Eulanne's updated intake wording", lane: "practice", pri: "p2", rank: 8,
+    who: "nataly", due: "Aug 10", bp: 2, est: "15m", status: "todo", s: 10, e: 10,
+    desc: "A day late — Eulanne is waiting on this to reprint the forms." },
+
+  { id: 46, title: "Read through the Q3 numbers before the accountant call", lane: "financial", pri: "p2", rank: 9,
+    who: "nataly", due: "Aug 11", bp: 5, est: "1h 30m", status: "todo", s: 11, e: 11,
+    desc: "Heavy reading — better on a day without back-to-back clients." },
 
   { id: 7, title: "Reconcile July card statements", lane: "financial", pri: "p2", rank: 3,
     who: "jean", due: "Aug 11", bp: 4, est: "1h 30m", status: "progress", s: 10, e: 11,
@@ -1913,17 +1971,28 @@ const NOTEPADS = {
 };
 
 /* Today's focus — the short curated list. Super admins assemble it. */
+/* Today's focus — the short curated list. Super admins assemble it, and every
+   id here must also be due today: Focus is a subset of Today, never a
+   superset. Nataly's picks deliberately include one heavy item so the
+   appointment-day ceiling has something to set aside. */
 const FOCUS = {
-  nataly: [6, 9, 30, 11],
-  jean: [2, 40, 33],
+  nataly: [43, 45, 44, 46],
+  jean: [7, 42, 19],
   eulanne: [8], heather: [3], arlene: [12],
 };
 
 /* Appointment days get a lighter load than open days. */
+/* A day type sets two ceilings, not one. `cap` is the time budget; `maxBp` is
+   how much head-space the day can absorb. On a clinic day she has minutes
+   between patients but no capacity for a 5 — so anything above the ceiling is
+   set aside rather than shown as today's plan. */
 const DAY_TYPES = {
-  appointment: { label: "Appointment day", cap: 150, hint: "Keep it light — she's with clients most of the day." },
-  regular:     { label: "Regular day",     cap: 300, hint: "A normal working load." },
-  deep:        { label: "Deep work day",   cap: 420, hint: "Room for the heavy, high-focus items." },
+  appointment: { label: "Appointment day", cap: 150, maxBp: 3,
+                 hint: "With clients most of the day — light, shallow work only." },
+  regular:     { label: "Regular day",     cap: 300, maxBp: 4,
+                 hint: "A normal working load." },
+  deep:        { label: "Deep work day",   cap: 420, maxBp: 5,
+                 hint: "Room for the heavy, high-focus items." },
 };
 const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arlene: "regular" };
 
@@ -2075,7 +2144,19 @@ const selected = new Set();
 let streak = 7;
 
 const teamTasks = () => TASKS.filter((t) => !t.space && LANES[t.lane].team);
+/* Day-of-month within August, for the week strip and the distribution chart.
+   Null for anything outside August — those simply aren't in this week. */
 const dueDay = (t) => { const m = t.due && t.due.match(/^Aug (\d+)$/); return m ? Number(m[1]) : null; };
+
+/* A comparable date value across months, so "Sep 2" sorts after "Aug 30"
+   instead of parsing as null and being mistaken for an undated task. */
+const MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6,
+                 Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+function dueValue(t) {
+  const m = t.due && t.due.match(/^([A-Za-z]{3}) (\d+)$/);
+  return m && MONTHS[m[1]] ? MONTHS[m[1]] * 100 + Number(m[2]) : null;
+}
+const TODAY_VALUE = 800 + TODAY;   // Aug 11
 
 /* A task can have several owners. `who` stays the primary (it drives the
    distribution chart's row); `co` holds any co-owners. */
@@ -2911,18 +2992,36 @@ function miniCalendar(who) {
     </div>`;
 }
 
+/* Everything genuinely landing today: due today, overdue, or undated.
+   This is the obligation list — it is not curated and not capped, and it is
+   deliberately allowed to be longer than anyone will actually get through.
+   Today's Focus is the subset of it she plans to tackle. */
+function todayDue(who) {
+  return TASKS.filter((t) => owners(t).includes(who) && t.status !== "done" &&
+    (dueValue(t) === null || dueValue(t) <= TODAY_VALUE));
+}
+
 function todayPanel(who) {
-  /* Due today, overdue, or undated — plus anything pulled into Today's Focus.
-     Focus is meant to be a subset of this list, so curating something in has
-     to put it here too, even when its own due date is later in the week. */
-  const focus = new Set(FOCUS[who] || []);
-  const items = TASKS.filter((t) => owners(t).includes(who) && t.status !== "done" &&
-    (dueDay(t) === null || dueDay(t) <= TODAY || focus.has(t.id))).slice(0, 8);
+  const items = todayDue(who);
+  const isAdmin = PEOPLE[who].role === "Super Admin";
+
+  /* Which of today's items are actually in the plan, versus picked but parked
+     because the day can't absorb them. Counted the same way the focus board
+     splits them, so the two never disagree. */
+  const chosen = new Set(FOCUS[who] || []);
+  const ceiling = DAY_TYPES[dayType[who]].maxBp;
+  const planned = new Set(items.filter((t) => chosen.has(t.id) && (t.bp || 0) <= ceiling).map((t) => t.id));
+  const parked = items.filter((t) => chosen.has(t.id) && !planned.has(t.id)).length;
+
   return `
     <div class="card">
       <div class="section-head">
         <h2>Today</h2>
         <span class="section-count tnum">${items.length}</span>
+        ${isAdmin && items.length ? `
+          <span class="today-note">
+            everything due &middot; ${planned.size} in focus${parked ? `, ${parked} set aside` : ""}
+          </span>` : ""}
       </div>
       <div class="quickadd" style="margin-bottom:11px">
         ${icon("plus", 15)}
@@ -2935,7 +3034,10 @@ function todayPanel(who) {
             <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
             <div class="row-main">
               <div class="row-title">${esc(t.title)}</div>
-              <div class="row-meta">${laneChip(t.lane)}${priChip(t.pri)}</div>
+              <div class="row-meta">
+                ${laneChip(t.lane)}${priChip(t.pri)}
+                ${isAdmin && planned.has(t.id) ? `<span class="infocus">${icon("sun", 10)} in focus</span>` : ""}
+              </div>
             </div>
           </div>`).join("")
         : `<p class="ms-empty">All clear. ${icon("leaf", 14)}</p>`}
@@ -3016,10 +3118,20 @@ const CHECKLIST_NOTE = {
 /* ---------- Nataly / Jean: the curated Overall board ---------- */
 function focusBoard(who) {
   const ids = FOCUS[who] || [];
-  const picked = ids.map((id) => TASKS.find((t) => t.id === id)).filter(Boolean);
+  const dt = DAY_TYPES[dayType[who]];
+  const chosen = ids.map((id) => TASKS.find((t) => t.id === id)).filter(Boolean);
+
+  /* Split her picks against the day's head-space ceiling. Anything heavier is
+     set aside rather than dropped — she chose it, so it stays visible, just
+     not as part of today's plan. Switching the day type moves items between
+     the two lists, which is the point of the toggle. */
+  const picked = chosen.filter((t) => (t.bp || 0) <= dt.maxBp);
+  const heavy  = chosen.filter((t) => (t.bp || 0) >  dt.maxBp);
+
+  /* The meter measures what she's actually planning to do, so set-aside items
+     don't inflate it. */
   const load = picked.reduce((n, t) => n + estMinutes(t), 0);
   const brain = picked.reduce((n, t) => n + (t.bp || 0), 0);
-  const dt = DAY_TYPES[dayType[who]];
   const over = load > dt.cap;
   const canCurate = PEOPLE[current].role === "Super Admin";
 
@@ -3029,8 +3141,8 @@ function focusBoard(who) {
     (byTab[tab] ||= []).push(t);
   });
 
-  const candidates = TASKS.filter((t) =>
-    owners(t).includes(who) && t.status !== "done" && !ids.includes(t.id));
+  /* Curation draws from what's actually due — Focus is a subset of Today. */
+  const candidates = todayDue(who).filter((t) => !ids.includes(t.id));
 
   return `
     <div class="focus-top">
@@ -3055,10 +3167,29 @@ function focusBoard(who) {
         <div class="loadbar-fill" style="width:${Math.min(100, (load / dt.cap) * 100)}%"></div>
       </div>
       <span class="loadbar-text tnum">
-        ${fmtMins(load)} of ~${fmtMins(dt.cap)} · brain power ${brain}
+        ${fmtMins(load)} of ~${fmtMins(dt.cap)} · brain power ${brain} · max ${dt.maxBp} per task
       </span>
       ${over ? `<span class="loadbar-warn">${icon("block", 12)} Heavy for this kind of day</span>` : ""}
     </div>
+
+    ${heavy.length ? `
+      <div class="setaside">
+        <div class="setaside-head">
+          ${icon("cloudSun", 13)}
+          <b>Set aside for a heavier day</b>
+          <span>too much head-space for ${esc(dt.label.toLowerCase())} — still picked, just not today</span>
+        </div>
+        ${heavy.map((t) => `
+          <div class="setaside-row">
+            <button class="setaside-main" data-open="${t.id}">
+              <span>${esc(t.title)}</span>
+              <span class="chip" style="background:var(--pri-p1-bg); color:var(--pri-p1)">
+                ${icon("bulb", 11)} ${t.bp} · over the ${dt.maxBp} ceiling
+              </span>
+            </button>
+            ${curating ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
+          </div>`).join("")}
+      </div>` : ""}
 
     <div class="focus-cols">
       <div>
@@ -3085,16 +3216,23 @@ function focusBoard(who) {
       ${curating ? `
         <div class="curate">
           <h4>Add to today</h4>
-          <p class="curate-hint">Everything else on ${esc(PEOPLE[who].name)}'s plate.</p>
+          <p class="curate-hint">
+            The rest of what's due today. Items over the ${dt.maxBp} ceiling are marked —
+            you can still add one, it just won't sit in today's plan.
+          </p>
           <div class="curate-list">
-            ${candidates.length ? candidates.map((t) => `
-              <button class="curate-row" data-pin="${who}:${t.id}">
+            ${candidates.length ? candidates.map((t) => {
+              const tooHeavy = (t.bp || 0) > dt.maxBp;
+              return `
+              <button class="curate-row${tooHeavy ? " is-heavy" : ""}" data-pin="${who}:${t.id}">
                 <span class="msrow-pri" style="background: var(${PRI[t.pri].v})"></span>
                 <span class="curate-title">${esc(t.title)}</span>
+                ${t.bp ? `<span class="curate-bp${tooHeavy ? " over" : ""}">${icon("bulb", 10)} ${t.bp}</span>` : ""}
                 <span class="curate-est tnum">${t.est || "—"}</span>
                 <span class="curate-plus">${icon("plus", 12)}</span>
-              </button>`).join("")
-              : `<p class="ms-empty">Nothing left to add.</p>`}
+              </button>`;
+            }).join("")
+              : `<p class="ms-empty">Nothing else due today.</p>`}
           </div>
         </div>` : ""}
     </div>`;
