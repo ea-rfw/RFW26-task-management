@@ -18,9 +18,27 @@ each person's view without signing in as them. It is not part of the real app.
 
 ### Reverting to this version
 
-This state is tagged `v1-demo`.
+V1 is frozen on the branch `claude/v1-demo`, which points at commit `8572172`
+and does not move. (A `v1-demo` tag would be the usual choice, but tag pushes
+are rejected by this repo's automation credentials, so a branch holds the
+pointer instead.)
 
 ```sh
-git show v1-demo:design/rfw-task-space-mockup.html > mockup-v1.html   # just the file
-git checkout v1-demo                                                  # the whole tree
+git fetch origin claude/v1-demo
+
+# just the mockup, dropped next to the current one
+git show claude/v1-demo:design/rfw-task-space-mockup.html > mockup-v1.html
+
+# or the whole tree at v1
+git checkout claude/v1-demo
+
+# see what changed since
+git diff claude/v1-demo -- design/rfw-task-space-mockup.html
+```
+
+To make v1 the current mockup again on your working branch:
+
+```sh
+git checkout claude/v1-demo -- design/rfw-task-space-mockup.html
+git commit -m "Revert mockup to v1"
 ```
