@@ -3,13 +3,13 @@ export type AvatarColor = "green" | "purple" | "blue" | "yellow" | "orange";
 /* Business lanes appear on the team board; personal and household never do. */
 export type TeamLane =
   | "admin" | "legal" | "compliance" | "financial"
-  | "practice" | "supplements" | "marketing" | "technical";
+  | "practice" | "supplements" | "marketing" | "technical" | "non_profit";
 export type PersonalLane = "personal" | "household";
 export type TaskLane = TeamLane | PersonalLane;
 
 export const TEAM_LANES: TeamLane[] = [
   "admin", "legal", "compliance", "financial",
-  "practice", "supplements", "marketing", "technical",
+  "practice", "supplements", "marketing", "technical", "non_profit",
 ];
 
 export type TaskStatus = "todo" | "in_progress" | "blocked" | "stuck" | "done";
@@ -59,6 +59,15 @@ export interface Task {
 }
 
 export interface TaskShare {
+  task_id: string;
+  user_id: string;
+  created_at: string;
+}
+
+/* A task can have several owners. `Task.assignee_id` remains the primary one —
+   it decides the single row a task occupies in the team distribution chart —
+   and this table holds the full set, including that primary owner. */
+export interface TaskAssignee {
   task_id: string;
   user_id: string;
   created_at: string;

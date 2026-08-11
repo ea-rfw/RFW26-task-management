@@ -68,6 +68,7 @@ export const LANE_STYLES: Record<
   supplements: { label: "Supplements", chip: "bg-lime-100 text-lime-700",     team: true },
   marketing:   { label: "Marketing",   chip: "bg-orange-100 text-orange-700", team: true },
   technical:   { label: "Technical",   chip: "bg-cyan-100 text-cyan-700",     team: true },
+  non_profit:  { label: "Non-profit",  chip: "bg-rose-100 text-rose-700",     team: true },
   personal:    { label: "Personal",    chip: "bg-fuchsia-100 text-fuchsia-700", team: false },
   household:   { label: "Household",   chip: "bg-amber-100 text-amber-800",   team: false },
 };
