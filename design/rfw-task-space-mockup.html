@@ -678,7 +678,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
             align-items: center; gap: 6px; }
 .ms-split {
   display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 14px; margin-bottom: 20px; align-items: start;
+  gap: 14px; margin-bottom: 20px; align-items: stretch;
 }
 @media (max-width: 900px) { .ms-split { grid-template-columns: 1fr; } }
 
@@ -929,7 +929,9 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .check-box { width: 19px; height: 19px; border-radius: 7px; border: 2px solid var(--line-strong);
              flex-shrink: 0; display: flex; align-items: center; justify-content: center;
              font-size: 10px; color: #fff; transition: background .15s, border-color .15s; }
-.check-box.done { background: var(--p-orange); border-color: var(--p-orange); }
+/* Ticked boxes take the person's own colour, set on the block as --cl-tone.
+   Falls back to green so the rule is never colourless. */
+.check-box.done { background: var(--cl-tone, var(--p-green)); border-color: var(--cl-tone, var(--p-green)); }
 .check-row.done span:not(.check-box) { text-decoration: line-through; opacity: .45; }
 .check-late { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--warn);
               background: var(--warn-bg); border-radius: 999px; padding: 1px 7px; }
@@ -1610,7 +1612,7 @@ const PEOPLE = {
              layout: "tabs",      tabs: ["Business", "Technical", "Personal"] },
   eulanne: { name: "Eulanne", color: "blue",   role: "Standard", layout: "workspace" },
   heather: { name: "Heather", color: "yellow", role: "Standard", layout: "workspace" },
-  arlene:  { name: "Arlene",  color: "orange", role: "Standard", layout: "checklists" },
+  arlene:  { name: "Arlene",  color: "orange", role: "Standard", layout: "workspace" },
 };
 
 /* ============================================================
@@ -1925,54 +1927,113 @@ const DAY_TYPES = {
 };
 const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arlene: "regular" };
 
-const CHECKLISTS = [
-  { title: "Daily", pct: 75, items: [
-    { t: "Water the front office plants", done: true },
-    { t: "Wipe down the waiting area", done: true },
-    { t: "Check and sort the mail", done: true },
-    { t: "Restock the coffee station", done: false },
-  ]},
-  { title: "Weekly", pct: 50, items: [
-    { t: "Take out recycling", done: true },
-    { t: "Run the laundry service pickup", done: true },
-    { t: "Vacuum all three rooms", done: false },
-    { t: "Wipe the breakroom fridge", done: false, late: "2d late" },
-  ]},
-  { title: "Monthly", pct: 33, items: [
-    { t: "Deep clean the fridge", done: true },
-    { t: "Replace the HVAC filter", done: false },
-    { t: "Inventory the supply closet", done: false },
-  ]},
-];
-
 /* ============================================================
-   RECURRING ITEMS DUE TODAY
-   Deliberately lighter than real tasks: they aren't ranked
-   against each other, so they carry a cadence tag and nothing else.
+   RECURRING CHECKLISTS — one per person.
+   This is the single source of truth for recurring work. The
+   dashboard's "Recurring today" list is derived from it rather
+   than kept separately, so the two can never disagree.
+
+   `due` marks a weekly/monthly item as landing today. Daily items
+   are due today by definition. `late` keeps a missed instance
+   visible and still checkable instead of silently dropping it.
    ============================================================ */
-const RECURRING = {
+const CHECKLISTS = {
   nataly: [
-    { id: "r-n1", text: "Breakfast cats and dog", cadence: "Daily", done: true },
-    { id: "r-n2", text: "Evening supplement round", cadence: "Daily", done: false },
-    { id: "r-n3", text: "Sign off on the week's charts", cadence: "Weekly", done: false },
+    { title: "Daily", items: [
+      { t: "Breakfast cats and dog", done: true },
+      { t: "Evening supplement round", done: false },
+      { t: "Skim the day's messages", done: true },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Sign off on the week's charts", done: false, due: true },
+      { t: "Look at next week's appointment days", done: false },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Review the P&L with Jean", done: false },
+      { t: "Check in on each team member", done: true },
+    ]},
   ],
   jean: [
-    { id: "r-j1", text: "Clear the shared inbox", cadence: "Daily", done: true },
-    { id: "r-j2", text: "Send Nataly the week-ahead summary", cadence: "Weekly", done: false },
+    { title: "Daily", items: [
+      { t: "Clear the shared inbox", done: true },
+      { t: "Check Nataly's calendar for tomorrow", done: false },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Send Nataly the week-ahead summary", done: false, due: true },
+      { t: "Run the payroll check", done: true },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Reconcile the software subscriptions", done: false },
+      { t: "Back up the shared drive", done: false },
+    ]},
   ],
   eulanne: [
-    { id: "r-e1", text: "Check the front-desk voicemail", cadence: "Daily", done: false },
-    { id: "r-e2", text: "Confirm tomorrow's appointments", cadence: "Daily", done: false },
+    { title: "Daily", items: [
+      { t: "Check the front-desk voicemail", done: false },
+      { t: "Confirm tomorrow's appointments", done: false },
+      { t: "Tidy the waiting area", done: true },
+      { t: "Process new intake forms", done: true },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Send the appointment reminder batch", done: true },
+      { t: "Restock front-desk supplies", done: false, due: true },
+      { t: "Update the schedule board", done: false },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Audit insurance verifications", done: false },
+      { t: "File the month's intake paperwork", done: false },
+    ]},
   ],
   heather: [
-    { id: "r-h1", text: "Restock the treatment rooms", cadence: "Daily", done: true },
+    { title: "Daily", items: [
+      { t: "Restock the treatment rooms", done: true },
+      { t: "Sanitise the equipment", done: true },
+      { t: "Check supplement stock levels", done: false },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Full inventory count", done: false, due: true },
+      { t: "Place the supply order", done: false },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Expiry-date audit on supplements", done: false },
+      { t: "Deep clean the storage room", done: false },
+    ]},
   ],
   arlene: [
-    { id: "r-a1", text: "Water the front office plants", cadence: "Daily", done: true },
-    { id: "r-a2", text: "Restock the coffee station", cadence: "Daily", done: false },
-    { id: "r-a3", text: "Wipe the breakroom fridge", cadence: "Weekly", done: false, late: "2d late" },
+    { title: "Daily", items: [
+      { t: "Water the front office plants", done: true },
+      { t: "Wipe down the waiting area", done: true },
+      { t: "Check and sort the mail", done: true },
+      { t: "Restock the coffee station", done: false },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Take out recycling", done: true },
+      { t: "Run the laundry service pickup", done: true },
+      { t: "Vacuum all three rooms", done: false },
+      { t: "Wipe the breakroom fridge", done: false, late: "2d late" },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Deep clean the fridge", done: true },
+      { t: "Replace the HVAC filter", done: false },
+      { t: "Inventory the supply closet", done: false },
+    ]},
   ],
 };
+
+/* What the dashboard shows under "Recurring today": every daily item, plus
+   any weekly or monthly item landing today or already late. Returns
+   references into CHECKLISTS, so ticking one place ticks the other. */
+function recurringToday(who) {
+  const out = [];
+  (CHECKLISTS[who] || []).forEach((group, gi) => {
+    group.items.forEach((item, ii) => {
+      if (group.title === "Daily" || item.due || item.late) {
+        out.push({ item, cadence: group.title, ref: `${gi}:${ii}` });
+      }
+    });
+  });
+  return out;
+}
 
 /* Quick-add items that never got a lane or priority — the "needs sorting" nudge. */
 const UNSORTED = { nataly: 3, jean: 1, eulanne: 2, heather: 0, arlene: 1 };
@@ -2120,18 +2181,18 @@ function renderDashboard() {
 /* Recurring items get the lightest treatment on the page: a checkbox and a
    cadence tag. No priority, no lane — they aren't ranked against real work. */
 function renderRecurring() {
-  const list = RECURRING[current] || [];
-  const left = list.filter((r) => !r.done).length;
+  const list = recurringToday(current);
+  const left = list.filter((r) => !r.item.done).length;
   $("#recurCount").textContent = left ? `${left} left` : "all done";
   $("#recurList").innerHTML = list.length
-    ? list.map((r) => `
-      <div class="lite-row${r.done ? " is-done" : ""}">
-        <button class="row-check sm${r.done ? " done" : ""}" data-recur="${r.id}"
-                aria-label="${r.done ? "Mark not done" : "Mark done"}" aria-pressed="${!!r.done}"
-        >${r.done ? icon("check", 10) : ""}</button>
-        <span class="lite-text">${esc(r.text)}</span>
-        <span class="cadence">${esc(r.cadence)}</span>
-        ${r.late ? `<span class="late-tag">${esc(r.late)}</span>` : ""}
+    ? list.map(({ item, cadence, ref }) => `
+      <div class="lite-row${item.done ? " is-done" : ""}">
+        <button class="row-check sm${item.done ? " done" : ""}" data-recur="${ref}"
+                aria-label="${item.done ? "Mark not done" : "Mark done"}" aria-pressed="${!!item.done}"
+        >${item.done ? icon("check", 10) : ""}</button>
+        <span class="lite-text">${esc(item.t)}</span>
+        <span class="cadence">${esc(cadence)}</span>
+        ${item.late ? `<span class="late-tag">${esc(item.late)}</span>` : ""}
       </div>`).join("")
     : `<p class="lite-empty">Nothing recurring today.</p>`;
 }
@@ -2893,47 +2954,64 @@ function notepad(who) {
     </div>`;
 }
 
-/* ---------- Arlene's recurring checklists ---------- */
-function checklistBlock() {
+/* ---------- Recurring checklists — everyone has a set ----------
+   Rings take the person's own colour, so the block reads as theirs rather
+   than as a shared office list. */
+function checklistBlock(who) {
+  const groups = CHECKLISTS[who] || [];
+  if (!groups.length) return "";
+  const tone = `var(--p-${PEOPLE[who].color})`;
+
   return `
     <div class="section-head">
       <h2>Recurring checklists</h2>
-      <span class="section-count">household + office</span>
+      <span class="section-count">${esc(CHECKLIST_NOTE[who] || "your routine")}</span>
       <div class="topbar-spacer"></div>
       <button class="btn btn-ghost" data-cledit aria-pressed="${checklistEdit}">
         ${icon("pencil", 12)} ${checklistEdit ? "Done editing" : "Edit"}
       </button>
     </div>
-    <div class="checklists">
-      ${CHECKLISTS.map((c, ci) => {
+    <div class="checklists" style="--cl-tone: ${tone}">
+      ${groups.map((c, ci) => {
         const done = c.items.filter((i) => i.done).length;
         const pct = c.items.length ? Math.round((done / c.items.length) * 100) : 0;
         return `
         <div class="card">
           <div class="checklist-head">
-            <div class="ring" style="background: conic-gradient(var(--p-orange) ${pct}%, var(--surface-2) 0)">
+            <div class="ring" style="background: conic-gradient(${tone} ${pct}%, var(--surface-2) 0)">
               <span class="tnum">${pct}%</span>
             </div>
             <h3>${c.title}</h3>
             <div class="topbar-spacer"></div>
-            <button class="cl-add" data-cladd="${ci}" aria-label="Add a ${c.title.toLowerCase()} item">
+            <button class="cl-add" data-cladd="${who}:${ci}" aria-label="Add a ${c.title.toLowerCase()} item">
               ${icon("plus", 13)}
             </button>
           </div>
-          ${c.items.map((i, ii) => `
+          ${c.items.length
+            ? c.items.map((i, ii) => `
             <div class="check-row${i.done ? " done" : ""}">
-              <button class="check-box${i.done ? " done" : ""}" data-cltoggle="${ci}:${ii}"
+              <button class="check-box${i.done ? " done" : ""}" data-cltoggle="${who}:${ci}:${ii}"
                       aria-label="Toggle ${esc(i.t)}">${i.done ? icon("check", 11) : ""}</button>
               <span>${esc(i.t)}</span>
               ${i.late ? `<span class="check-late">${i.late}</span>` : ""}
               ${checklistEdit
-                ? `<button class="cl-del" data-cldel="${ci}:${ii}" aria-label="Remove ${esc(i.t)}">${icon("close", 11)}</button>`
+                ? `<button class="cl-del" data-cldel="${who}:${ci}:${ii}" aria-label="Remove ${esc(i.t)}">${icon("close", 11)}</button>`
                 : ""}
-            </div>`).join("")}
+            </div>`).join("")
+            : `<p class="ms-empty" style="padding:6px 0">Nothing ${c.title.toLowerCase()} yet.</p>`}
         </div>`;
       }).join("")}
     </div>`;
 }
+
+/* What each person's routine is actually for — sits beside the heading. */
+const CHECKLIST_NOTE = {
+  nataly:  "personal + practice",
+  jean:    "admin routine",
+  eulanne: "front desk",
+  heather: "clinical + inventory",
+  arlene:  "household + office",
+};
 
 /* ---------- Nataly / Jean: the curated Overall board ---------- */
 function focusBoard(who) {
@@ -3027,27 +3105,20 @@ function renderMySpace() {
   const p = PEOPLE[current];
   const el = $("#msContent");
 
-  if (p.layout === "checklists") {
-    el.innerHTML = `
-      ${checklistBlock()}
-      <div class="ms-split">
-        ${todayPanel(current)}
-        ${miniCalendar(current)}
-      </div>
-      ${notepad(current)}
-      ${stickyBoard(current)}
-      ${taskSection(current, "My tasks")}`;
-    return;
-  }
-
+  /* One template for everyone: recurring checklists pinned above Today,
+     then the calendar, notepad, stickies and the person's task list.
+     Super admins get the focus board on top and lane tabs at the foot. */
   if (p.layout === "workspace") {
     el.innerHTML = `
+      ${checklistBlock(current)}
       <div class="ms-split">
-        ${todayPanel(current)}
+        <div class="ms-main-col">
+          ${todayPanel(current)}
+          ${notepad(current)}
+        </div>
         ${miniCalendar(current)}
       </div>
       ${stickyBoard(current)}
-      ${notepad(current)}
       ${taskSection(current, "My tasks")}`;
     return;
   }
@@ -3062,6 +3133,7 @@ function renderMySpace() {
   const sel = keys.includes(msTab[current]) ? msTab[current] : keys[0];
   el.innerHTML = `
     ${focusBoard(current)}
+    ${checklistBlock(current)}
     <div class="ms-rail-split">
       <div class="ms-main-col">
         ${todayPanel(current)}
@@ -3634,15 +3706,17 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  /* recurring item — same celebration, but it stays on the list */
+  /* Recurring item ticked from the dashboard. It writes straight into the
+     person's checklist, so My Space shows the same state. */
   const recur = e.target.closest("[data-recur]");
   if (recur) {
-    const list = RECURRING[current] || [];
-    const item = list.find((r) => r.id === recur.dataset.recur);
+    const [gi, ii] = recur.dataset.recur.split(":").map(Number);
+    const item = CHECKLISTS[current]?.[gi]?.items[ii];
     if (item) {
       item.done = !item.done;
       if (item.done) { celebrate(recur); item.late = null; }
       renderRecurring();
+      renderMySpace();
     }
     return;
   }
@@ -3704,27 +3778,39 @@ document.addEventListener("click", (e) => {
   /* checklists */
   if (e.target.closest("[data-cledit]")) { checklistEdit = !checklistEdit; renderMySpace(); return; }
 
+  /* Checklists are per-person now, so every handler carries whose list it is.
+     Each one also refreshes the dashboard, which reads the same data. */
   const clToggle = e.target.closest("[data-cltoggle]");
   if (clToggle) {
-    const [ci, ii] = clToggle.dataset.cltoggle.split(":").map(Number);
-    const item = CHECKLISTS[ci].items[ii];
-    item.done = !item.done;
-    if (item.done) { delete item.late; celebrate(clToggle); }
-    renderMySpace();
+    const [who, ci, ii] = clToggle.dataset.cltoggle.split(":");
+    const item = CHECKLISTS[who]?.[Number(ci)]?.items[Number(ii)];
+    if (item) {
+      item.done = !item.done;
+      if (item.done) { delete item.late; celebrate(clToggle); }
+      renderMySpace();
+      renderRecurring();
+    }
     return;
   }
   const clAdd = e.target.closest("[data-cladd]");
   if (clAdd) {
-    const ci = Number(clAdd.dataset.cladd);
-    const t = prompt(`New ${CHECKLISTS[ci].title.toLowerCase()} item:`);
-    if (t && t.trim()) { CHECKLISTS[ci].items.push({ t: t.trim(), done: false }); renderMySpace(); }
+    const [who, ci] = clAdd.dataset.cladd.split(":");
+    const group = CHECKLISTS[who]?.[Number(ci)];
+    if (!group) return;
+    const t = prompt(`New ${group.title.toLowerCase()} item:`);
+    if (t && t.trim()) {
+      group.items.push({ t: t.trim(), done: false });
+      renderMySpace();
+      renderRecurring();
+    }
     return;
   }
   const clDel = e.target.closest("[data-cldel]");
   if (clDel) {
-    const [ci, ii] = clDel.dataset.cldel.split(":").map(Number);
-    CHECKLISTS[ci].items.splice(ii, 1);
+    const [who, ci, ii] = clDel.dataset.cldel.split(":");
+    CHECKLISTS[who]?.[Number(ci)]?.items.splice(Number(ii), 1);
     renderMySpace();
+    renderRecurring();
     return;
   }
 
