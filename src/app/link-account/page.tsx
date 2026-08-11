@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { claimUser } from "./actions";
 import { AVATAR_COLORS } from "@/lib/colors";
+import type { AppUser } from "@/types/db";
 
 export default async function LinkAccountPage() {
   const supabase = await createClient();
@@ -21,7 +22,8 @@ export default async function LinkAccountPage() {
     .from("users")
     .select("*")
     .is("auth_user_id", null)
-    .order("name");
+    .order("name")
+    .returns<AppUser[]>();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-purple-100 via-pink-50 to-blue-100 px-4">

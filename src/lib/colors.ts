@@ -1,4 +1,4 @@
-import type { AvatarColor } from "@/types/db";
+import type { AvatarColor, TaskLane, TaskPriority } from "@/types/db";
 
 export const AVATAR_COLORS: Record<
   AvatarColor,
@@ -41,18 +41,35 @@ export const AVATAR_COLORS: Record<
   },
 };
 
-export const PRIORITY_STYLES: Record<string, { label: string; chip: string; dot: string }> = {
-  asap: { label: "ASAP", chip: "bg-rose-100 text-rose-700", dot: "bg-rose-500" },
-  high: { label: "High", chip: "bg-orange-100 text-orange-700", dot: "bg-orange-500" },
-  medium: { label: "Medium", chip: "bg-amber-100 text-amber-700", dot: "bg-amber-400" },
-  low: { label: "Low", chip: "bg-sky-100 text-sky-700", dot: "bg-sky-400" },
+/* Priority is a hot-to-cool ramp, so severity reads without reading the label.
+   `word` carries the second vocabulary from Nataly's sheet. */
+export const PRIORITY_STYLES: Record<
+  TaskPriority,
+  { label: string; word: string; chip: string; dot: string }
+> = {
+  p1: { label: "P1", word: "Urgent", chip: "bg-rose-100 text-rose-700", dot: "bg-rose-500" },
+  p2: { label: "P2", word: "High", chip: "bg-orange-100 text-orange-700", dot: "bg-orange-500" },
+  p3: { label: "P3", word: "Medium", chip: "bg-amber-100 text-amber-700", dot: "bg-amber-400" },
+  p4: { label: "P4", word: "Low", chip: "bg-sky-100 text-sky-700", dot: "bg-sky-400" },
 };
 
-export const CATEGORY_STYLES: Record<string, { label: string; chip: string }> = {
-  business: { label: "Business", chip: "bg-violet-100 text-violet-700" },
-  personal: { label: "Personal", chip: "bg-pink-100 text-pink-700" },
-  legal: { label: "Legal", chip: "bg-slate-200 text-slate-700" },
-  household: { label: "Household", chip: "bg-teal-100 text-teal-700" },
+/* Lanes are always a text chip with a tinted background — never a filled
+   circle, which is reserved for people. `team: false` never reaches the
+   team board. */
+export const LANE_STYLES: Record<
+  TaskLane,
+  { label: string; chip: string; team: boolean }
+> = {
+  admin:       { label: "Admin",       chip: "bg-violet-100 text-violet-700", team: true },
+  legal:       { label: "Legal",       chip: "bg-slate-200 text-slate-700",   team: true },
+  compliance:  { label: "Compliance",  chip: "bg-blue-100 text-blue-700",     team: true },
+  financial:   { label: "Financial",   chip: "bg-teal-100 text-teal-700",     team: true },
+  practice:    { label: "Practice",    chip: "bg-pink-100 text-pink-700",     team: true },
+  supplements: { label: "Supplements", chip: "bg-lime-100 text-lime-700",     team: true },
+  marketing:   { label: "Marketing",   chip: "bg-orange-100 text-orange-700", team: true },
+  technical:   { label: "Technical",   chip: "bg-cyan-100 text-cyan-700",     team: true },
+  personal:    { label: "Personal",    chip: "bg-fuchsia-100 text-fuchsia-700", team: false },
+  household:   { label: "Household",   chip: "bg-amber-100 text-amber-800",   team: false },
 };
 
 export const STATUS_STYLES: Record<string, { label: string; chip: string }> = {

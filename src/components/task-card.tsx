@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar } from "@/components/avatar";
-import { CATEGORY_STYLES, PRIORITY_STYLES } from "@/lib/colors";
+import { LANE_STYLES, PRIORITY_STYLES } from "@/lib/colors";
 import { useAppData } from "@/components/app-providers";
 import type { Task } from "@/types/db";
 import { format, isPast, isToday } from "date-fns";
@@ -17,7 +17,7 @@ export function TaskCard({
 }) {
   const { users } = useAppData();
   const assignee = users.find((u) => u.id === task.assignee_id) ?? null;
-  const cat = CATEGORY_STYLES[task.category];
+  const lane = LANE_STYLES[task.lane];
   const overdue = task.due_date && isPast(new Date(task.due_date)) && !isToday(new Date(task.due_date)) && task.status !== "done";
 
   return (
@@ -31,9 +31,17 @@ export function TaskCard({
         <Avatar user={assignee} size="sm" />
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${cat.chip}`}>
-          {cat.label}
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${lane.chip}`}>
+          {lane.label}
         </span>
+        {task.requires_license && (
+          <span
+            title="Requires an NP license"
+            className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700"
+          >
+            NP
+          </span>
+        )}
         {task.status === "blocked" && (
           <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">
             Blocked

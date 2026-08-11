@@ -1,8 +1,23 @@
 export type UserRole = "super_admin" | "standard";
 export type AvatarColor = "green" | "purple" | "blue" | "yellow" | "orange";
-export type TaskCategory = "business" | "personal" | "legal" | "household";
+/* Business lanes appear on the team board; personal and household never do. */
+export type TeamLane =
+  | "admin" | "legal" | "compliance" | "financial"
+  | "practice" | "supplements" | "marketing" | "technical";
+export type PersonalLane = "personal" | "household";
+export type TaskLane = TeamLane | PersonalLane;
+
+export const TEAM_LANES: TeamLane[] = [
+  "admin", "legal", "compliance", "financial",
+  "practice", "supplements", "marketing", "technical",
+];
+
 export type TaskStatus = "todo" | "in_progress" | "blocked" | "stuck" | "done";
-export type TaskPriority = "low" | "medium" | "high" | "asap";
+
+/* One scale carrying both vocabularies: P1 Urgent through P4 Low.
+   `order_index` ranks tasks *within* a level, which is what lets one P1
+   sit above another P1. */
+export type TaskPriority = "p1" | "p2" | "p3" | "p4";
 export type RecurringFrequency = "daily" | "weekly" | "monthly";
 
 export interface AppUser {
@@ -20,7 +35,7 @@ export interface Task {
   id: string;
   title: string;
   description: string | null;
-  category: TaskCategory;
+  lane: TaskLane;
   owner_id: string | null;
   assignee_id: string | null;
   status: TaskStatus;
@@ -29,7 +44,14 @@ export interface Task {
   brain_power: number | null;
   due_date: string | null;
   space: string | null;
+  /* Manual rank within a priority level. */
   order_index: number;
+  /* "Requires NP License?" from the business tasks sheet. */
+  requires_license: boolean;
+  /* Informal breakdown, one step per line. Steps carry no status of their own. */
+  steps: string | null;
+  /* Who to chase when this has stalled; shown only on blocked/stuck items. */
+  escalation_contact: string | null;
   is_template: boolean;
   recurring_rule_id: string | null;
   created_at: string;

@@ -3,12 +3,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAppUser } from "@/lib/data/current-user";
 import { revalidatePath } from "next/cache";
-import type { TaskCategory, TaskPriority, TaskStatus } from "@/types/db";
+import type { TaskLane, TaskPriority, TaskStatus } from "@/types/db";
 
 export interface CreateTaskInput {
   title: string;
   description?: string;
-  category: TaskCategory;
+  lane: TaskLane;
   assignee_id?: string | null;
   priority: TaskPriority;
   est_time_minutes?: number | null;
@@ -26,7 +26,7 @@ export async function createTask(input: CreateTaskInput) {
     .insert({
       title: input.title,
       description: input.description || null,
-      category: input.category,
+      lane: input.lane,
       assignee_id: input.assignee_id || null,
       owner_id: me.id,
       priority: input.priority,
@@ -51,14 +51,14 @@ const FIELD_LABELS: Record<string, string> = {
   assignee_id: "assignee",
   status: "status",
   priority: "priority",
-  category: "category",
+  lane: "lane",
   due_date: "due date",
   title: "title",
 };
 
 export async function updateTaskField(
   taskId: string,
-  field: "assignee_id" | "status" | "priority" | "category" | "due_date" | "title",
+  field: "assignee_id" | "status" | "priority" | "lane" | "due_date" | "title",
   value: string | null,
   displayValue?: string
 ) {
