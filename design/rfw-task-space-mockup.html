@@ -46,6 +46,7 @@
   --lane-supplements: #7d9440; --lane-supplements-bg: #eaf1da;
   --lane-marketing: #c2743f;   --lane-marketing-bg: #f8e8db;
   --lane-technical: #3f8fa8;   --lane-technical-bg: #ddeff4;
+  --lane-nonprofit: #a8517a;   --lane-nonprofit-bg: #f7dfea;
   --lane-personal: #b0609e;    --lane-personal-bg: #f6e3f2;
   --lane-household: #b07158;   --lane-household-bg: #f7e7e0;
 
@@ -1221,9 +1222,10 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
   <div class="banner-inner">
     <span class="banner-tag">Visual mockup</span>
     <span class="banner-text">
-      Static design study with sample data — not wired to the database. Lane names and the
-      P1–P4 scale are placeholders you can rename. Try the Team tabs, the lane filters, and
-      List vs Board.
+      Design study showing your <b>real</b> task list — 73 tasks and 38 recurring routines
+      from the RFW master sheet. Still not wired to the database, so anything you change
+      here resets on refresh. Most imported tasks have no due date, so Today and This week
+      are sparse until dates are filled in.
     </span>
   </div>
 </div>
@@ -1688,6 +1690,7 @@ const LANES = {
   supplements: { label: "Supplements", v: "--lane-supplements", team: true },
   marketing:   { label: "Marketing",   v: "--lane-marketing",   team: true },
   technical:   { label: "Technical",   v: "--lane-technical",   team: true },
+  non_profit:  { label: "Non-profit",  v: "--lane-nonprofit",   team: true },
   personal:    { label: "Personal",    v: "--lane-personal",    team: false },
   household:   { label: "Household",   v: "--lane-household",   team: false },
 };
@@ -1726,8 +1729,8 @@ const STATUS = {
    CHAINS — related tasks that read as one thread
    ============================================================ */
 const CHAINS = {
-  paper:   { label: "Exam-table paper switch", steps: [3, 4, 5] },
-  payroll: { label: "Payroll provider switch", steps: [17, 18, 19] },
+  biote:   { label: "Biote to Nutrapack switch", steps: [12, 11] },
+  headstrong: { label: "HeadStrong/Ripley reconciliation", steps: [48, 19] },
 };
 
 /* ============================================================
@@ -1736,152 +1739,79 @@ const CHAINS = {
    rank  = manual order within its priority level.
    ============================================================ */
 const TASKS = [
-  { id: 1, title: "Renew massage therapy liability insurance", lane: "legal", pri: "p1", rank: 1,
-    who: "jean", co: ["nataly"], created: "Aug 4, 2026",
-    due: "Aug 12", bp: 3, est: "45m", status: "progress", s: 10, e: 12,
-    desc: "Policy lapses Aug 15. Hanover quote is in the shared drive — needs Nataly's signature before we can bind it." },
-
-  { id: 2, title: "Q3 tax packet to the accountant", lane: "financial", pri: "p1", rank: 2,
-    who: "jean", due: "Aug 14", bp: 4, est: "2h", status: "todo", s: 11, e: 14,
-    desc: "She needs it by the 15th to file on time." },
-
-  { id: 3, title: "Get pricing from 3 exam-table-paper suppliers", lane: "admin", pri: "p2", rank: 1,
-    who: "heather", due: "Aug 13", bp: 2, est: "1h", status: "progress", s: 10, e: 13,
-    chain: "paper",
-    desc: "Comparing against what we pay MedSupply now. Two quotes in, waiting on the third." },
-
-  { id: 4, title: "Pick a replacement supplier", lane: "admin", pri: "p2", rank: 2,
-    who: "nataly", co: ["eulanne"], due: "Aug 15", bp: 3, est: "30m", status: "todo", s: 13, e: 15,
-    chain: "paper", blockedBy: "Get pricing from 3 exam-table-paper suppliers",
-    desc: "Nataly's call once the quotes are in — Eulanne handles the switchover paperwork after." },
-
-  { id: 5, title: "Cancel the MedSupply contract", lane: "admin", pri: "p3", rank: 1,
-    who: "heather", due: "Aug 22", bp: 3, est: "20m", status: "blocked", s: 15, e: 16,
-    chain: "paper", blockedBy: "Pick a replacement supplier",
-    desc: "60-day notice required — can't send until the replacement is locked in." },
-
-  { id: 6, title: "Renew the business license", license: true, lane: "compliance", pri: "p1", rank: 3,
-    who: "nataly", due: "Aug 11", bp: 4, est: "40m", status: "todo", s: 11, e: 12,
-    desc: "State portal renewal. Needs the updated LLC address." },
-
-  /* Nataly's actual today: a mix of light and heavy work, so the day-type
-     ceiling has something to sort and Today is genuinely longer than Focus. */
-  { id: 43, title: "Sign the Hanover insurance binder", lane: "legal", pri: "p1", rank: 4,
-    who: "nataly", due: "Aug 11", bp: 1, est: "10m", status: "todo", s: 11, e: 11,
-    desc: "Jean has it ready — it just needs a signature." },
-
-  { id: 44, title: "Call back the supplement supplier rep", lane: "supplements", pri: "p2", rank: 7,
-    who: "nataly", due: "Aug 11", bp: 2, est: "20m", status: "todo", s: 11, e: 11 },
-
-  { id: 45, title: "Approve Eulanne's updated intake wording", lane: "practice", pri: "p2", rank: 8,
-    who: "nataly", due: "Aug 10", bp: 2, est: "15m", status: "todo", s: 10, e: 10,
-    desc: "A day late — Eulanne is waiting on this to reprint the forms." },
-
-  { id: 46, title: "Read through the Q3 numbers before the accountant call", lane: "financial", pri: "p2", rank: 9,
-    who: "nataly", due: "Aug 11", bp: 5, est: "1h 30m", status: "todo", s: 11, e: 11,
-    desc: "Heavy reading — better on a day without back-to-back clients." },
-
-  { id: 7, title: "Reconcile July card statements", lane: "financial", pri: "p2", rank: 3,
-    who: "jean", due: "Aug 11", bp: 4, est: "1h 30m", status: "progress", s: 10, e: 11,
-    desc: "Two receipts still missing from the June batch — check the glovebox folder." },
-
-  { id: 8, title: "Q4 planning meeting — book the room + send agenda", lane: "admin", pri: "p2", rank: 4,
-    who: "eulanne", due: "Aug 14", bp: 2, est: "30m", status: "progress", s: 12, e: 14 },
-
-  { id: 9, title: "Supplement label compliance review", license: true, lane: "compliance", pri: "p2", rank: 5,
-    who: "nataly", due: "Aug 14", bp: 5, est: "2h", status: "todo", s: 11, e: 14,
-    desc: "Claims language on the new labels needs a second read before the print run.",
-    subs: "pull the current claims list\ncheck each against the FDA wording\nflag anything that needs the disclaimer\nsend back to the printer" },
-
-  { id: 10, title: "Reorder supplement inventory", lane: "supplements", pri: "p2", rank: 6,
-    who: "heather", due: "Aug 12", bp: 2, est: "40m", status: "todo", s: 11, e: 12 },
-
-  { id: 11, title: "Review the updated LLC operating agreement", lane: "legal", pri: "p3", rank: 2,
-    who: "nataly", due: "Sep 2", bp: 5, est: "2h", status: "todo", s: 13, e: 16 },
-
-  { id: 12, title: "Fix the front-desk scanner", lane: "admin", pri: "p3", rank: 3,
-    who: "arlene", due: "Aug 13", bp: 2, est: "45m", status: "stuck", s: 12, e: 13,
-    desc: "Jams on double-sided. Household-type work, but it's office equipment — so it's a business task, not one for Arlene's own space." },
-
-  { id: 13, title: "Set up autopay for the electric bill", lane: "admin", pri: "p3", rank: 4,
-    who: "arlene", due: "Aug 18", bp: 2, est: "15m", status: "todo", s: 12, e: 13 },
-
-  { id: 14, title: "Front desk scheduling script refresh", lane: "practice", pri: "p3", rank: 5,
-    who: "eulanne", due: "Aug 20", bp: 3, est: "1h", status: "todo", s: 13, e: 15 },
-
-  { id: 15, title: "Update Google Business hours for Labor Day", lane: "marketing", pri: "p4", rank: 1,
-    who: "eulanne", due: "Aug 28", bp: 1, est: "10m", status: "todo", s: 15, e: 16 },
-
-  { id: 16, title: "Order new scrubs for the team", lane: "practice", pri: "p4", rank: 2,
-    who: "arlene", due: "Sep 5", bp: 1, est: "25m", status: "todo", s: 15, e: 16 },
-
-  /* payroll chain */
-  { id: 17, title: "Pick a payroll provider to replace the current one", lane: "financial", pri: "p2", rank: 7,
-    who: null, bp: 3, est: "2h", status: "todo", chain: "payroll",
-    desc: "Nobody owns this yet. Three candidates shortlisted in the shared drive." },
-
-  { id: 18, title: "Migrate payroll data to the new provider", lane: "financial", pri: "p3", rank: 6,
-    who: "jean", bp: 4, est: "3h", status: "todo", chain: "payroll",
-    blockedBy: "Pick a payroll provider to replace the current one" },
-
-  { id: 19, title: "Cancel the current payroll contract", lane: "financial", pri: "p3", rank: 7,
-    who: "jean", bp: 2, est: "20m", status: "todo", chain: "payroll",
-    blockedBy: "Migrate payroll data to the new provider" },
-
-  /* unassigned */
-  { id: 20, title: "Find a new landscaping service for the office", lane: "admin", pri: "p4", rank: 3,
-    who: null, bp: 2, est: "1h", status: "todo",
-    desc: "Current one keeps missing weeks. Needs an owner." },
-
-  { id: 21, title: "Redo the intake-paperwork folder system", lane: "practice", pri: "p3", rank: 8,
-    who: null, bp: 3, est: "2h", status: "todo",
-    desc: "Front desk says the current folders are a mess." },
-
-  { id: 22, title: "Refresh the supplement product photos", lane: "marketing", pri: "p4", rank: 4,
-    who: null, bp: 3, est: "3h", status: "todo" },
-
-  /* done this week */
-  { id: 23, title: "Renew the fire extinguisher inspection", lane: "compliance", pri: "p2", rank: 8,
-    who: "arlene", due: "Aug 10", bp: 1, est: "30m", status: "done", s: 10, e: 10 },
-
-  { id: 24, title: "Send the August newsletter", lane: "marketing", pri: "p3", rank: 9,
-    who: "eulanne", due: "Aug 10", bp: 2, est: "1h", status: "done", s: 10, e: 10 },
-
-  /* space-only — never appear in Team */
-  { id: 30, title: "Book dentist — the 6-month one", lane: "personal", pri: "p4", rank: 5,
-    who: "nataly", due: "Aug 30", bp: 1, est: "10m", status: "todo", space: "nataly" },
-
-  { id: 31, title: "Renew the car registration", lane: "personal", pri: "p3", rank: 10,
-    who: "nataly", due: "Aug 25", bp: 2, est: "30m", status: "todo", space: "nataly" },
-
-  { id: 32, title: "Schedule the house deep-clean", lane: "household", pri: "p4", rank: 6,
-    who: "arlene", due: "Aug 19", bp: 1, est: "15m", status: "todo", space: "arlene" },
-
-  { id: 33, title: "Sort out the family calendar for September", lane: "personal", pri: "p3", rank: 11,
-    who: "jean", due: "Aug 24", bp: 2, est: "45m", status: "todo", space: "jean" },
-
-  /* Jean's technical lane */
-  { id: 40, title: "Wire the intake form to the CRM", lane: "technical", pri: "p2", rank: 9,
-    who: "jean", due: "Aug 18", bp: 4, est: "3h", status: "progress", s: 12, e: 16,
-    desc: "Zapier is flaky. Moving it to a direct webhook." },
-  { id: 41, title: "Draft the AI assistant prompt for front-desk FAQs", lane: "technical", pri: "p3", rank: 12,
-    who: "jean", due: "Aug 21", bp: 5, est: "2h", status: "todo", space: "jean" },
-  { id: 42, title: "Test the booking reminder automation", lane: "technical", pri: "p3", rank: 13,
-    who: "jean", bp: 3, est: "1h", status: "todo", space: "jean" },
-
-  /* self-added support tasks — live in each person's own space */
-  { id: 43, title: "Build a cheat-sheet for the new phone system", lane: "admin", pri: "p4", rank: 7,
-    who: "eulanne", bp: 2, est: "45m", status: "todo", space: "eulanne" },
-  { id: 44, title: "Tidy the shared drive folder names", lane: "admin", pri: "p4", rank: 8,
-    who: "eulanne", bp: 1, est: "30m", status: "todo", space: "eulanne" },
-  { id: 45, title: "Photograph the new supplement display", lane: "marketing", pri: "p4", rank: 9,
-    who: "heather", bp: 2, est: "40m", status: "todo", space: "heather" },
-  { id: 46, title: "Write up the supplier comparison notes", lane: "admin", pri: "p3", rank: 14,
-    who: "heather", bp: 3, est: "1h", status: "todo", space: "heather" },
-  { id: 47, title: "Re-label the supply closet shelves", lane: "household", pri: "p4", rank: 10,
-    who: "arlene", bp: 1, est: "45m", status: "todo", space: "arlene" },
-  { id: 48, title: "Ask about the annual carpet cleaning quote", lane: "admin", pri: "p4", rank: 11,
-    who: "arlene", bp: 2, est: "20m", status: "todo", space: "arlene" },
+  { id: 1, title: "Complete OSBN Oregon CE requirements", lane: "compliance", pri: "p2", rank: 1, who: "nataly", due: "Aug 30", status: "done", desc: "Completed 1-hr pain & 2-hr cultural competency courses. Unblocks Heather for renewal payment. [Trigger]" },
+  { id: 2, title: "Execute operating agreement with Dr. Ursani", lane: "legal", pri: "p1", rank: 1, who: "nataly", status: "todo", s: 10, e: 11, desc: "WW management fee runs at $12k/mo without written agreement." },
+  { id: 3, title: "Execute WW-RFW services contract", lane: "legal", pri: "p1", rank: 2, who: "nataly", status: "todo", s: 11, e: 13, desc: "Companion document to Dr. Ursani operating agreement." },
+  { id: 4, title: "Finalize Kerie's termination letter", lane: "legal", pri: "p1", rank: 3, who: "nataly", status: "todo", s: 12, e: 15, desc: "Use template if needed." },
+  { id: 5, title: "Finalize Shara's contract terms", lane: "legal", pri: "p1", rank: 4, who: "nataly", status: "todo", s: 13, e: 14, desc: "Nick drafts once terms are set." },
+  { id: 6, title: "VA Nexus letter workflow", lane: "admin", pri: "p2", rank: 2, who: "nataly", due: "May 20", status: "done", desc: "Completed." },
+  { id: 7, title: "Remove Sarah's access across systems", lane: "admin", pri: "p1", rank: 5, who: "nataly", status: "todo", s: 14, e: 16, desc: "Delegated to Heather to verify complete revocation across accounts." },
+  { id: 8, title: "DRAN email access", lane: "non_profit", pri: "p4", rank: 1, who: "nataly", status: "blocked", desc: "Blocked by IT/Eric." },
+  { id: 9, title: "Add retatrutide language to weight loss consent", lane: "legal", pri: "p1", rank: 6, who: "nataly", status: "done", desc: "Verified added in IntakeQ." },
+  { id: 10, title: "Spravato REMS certification", lane: "compliance", pri: "p1", rank: 7, who: "nataly", status: "todo", s: 10, e: 13, desc: "Clinical setup." },
+  { id: 11, title: "Cancel Biote contract", chain: "biote", lane: "legal", pri: "p1", rank: 8, who: "nataly", status: "todo", s: 11, e: 12, blockedBy: "Switch Fullscript for nutrapack", desc: "Task split from Fullscript. Active thread." },
+  { id: 12, title: "Switch Fullscript for nutrapack", chain: "biote", lane: "supplements", pri: "p3", rank: 1, who: "nataly", status: "todo", desc: "Task split from Biote cancellation." },
+  { id: 13, title: "Call Ameriprise re: Vanguard $20k balance", lane: "financial", pri: "p1", rank: 9, who: "nataly", status: "done", desc: "Completed." },
+  { id: 14, title: "Transfer Augusta Rule accounting to Eulanne", lane: "financial", pri: "p1", rank: 10, who: "nataly", status: "done", desc: "Agenda item sent for Eulanne meeting." },
+  { id: 15, title: "Project Headstrong balance repayment / verification", lane: "financial", pri: "p1", rank: 11, who: "nataly", status: "done", desc: "Linked in Post x2." },
+  { id: 16, title: "Take possession of 530-796-1570 line review backlog", lane: "admin", pri: "p1", rank: 12, who: "heather", status: "todo", s: 12, e: 14, desc: "~700 voicemails. Touches OR licensing, DEA, ENA, refills, consults. [Trigger]" },
+  { id: 17, title: "Get liability insurance rewrite quote", lane: "financial", pri: "p1", rank: 13, who: "heather", status: "todo", s: 13, e: 16, desc: "Remove Kerie effective 6/26. Compare rewrite vs leave as-is. [Trigger]" },
+  { id: 18, title: "Complete OSBN survey and pay renewal", lane: "compliance", pri: "p2", rank: 3, who: "heather", due: "Aug 30", status: "todo", desc: "Unblocked now that Nataly completed CEs. Execute payment. [Trigger] (Unblocked by: Complete OSBN Oregon CE requirements, already done)" },
+  { id: 19, title: "Verify HeadStrong/Ripley payments against bank deposits", chain: "headstrong", lane: "financial", pri: "p2", rank: 4, who: "heather", status: "todo", blockedBy: "Pull HeadStrong/Ripley payment history", desc: "Do not remove entries from outstanding sheet until bank confirms." },
+  { id: 20, title: "State tax filings RFN and WWW", lane: "financial", pri: "p2", rank: 5, who: "heather", status: "progress", s: 14, e: 15, desc: "Tax compliance." },
+  { id: 21, title: "Reconcile bank deposits against outstanding balances", lane: "financial", pri: "p2", rank: 6, who: "eulanne", status: "todo", desc: "Search date & dollar amount within 2-wk window. Feeds financial model." },
+  { id: 22, title: "Resolve Facebook suspicious activity flag", lane: "marketing", pri: "p1", rank: 14, who: "eulanne", status: "blocked", s: 10, e: 12, desc: "Blocks EMS ad and page rebuild. [Trigger]" },
+  { id: 23, title: "Log third ketamine bottle", lane: "compliance", pri: "p1", rank: 15, who: "eulanne", status: "progress", s: 11, e: 14, desc: "Confirm backdated paperwork matches call documentation. [Trigger]" },
+  { id: 24, title: "Review standing supplement orders", lane: "supplements", pri: "p1", rank: 16, who: "eulanne", status: "todo", s: 12, e: 13, desc: "Prevent product expiring before use." },
+  { id: 25, title: "Personal Budget Review", lane: "financial", pri: "p1", rank: 17, who: "nataly", space: "nataly", status: "done", desc: "Reviewed and updated." },
+  { id: 26, title: "Subpoena records for divorce", lane: "legal", pri: "p1", rank: 18, who: "nataly", space: "nataly", status: "progress", s: 13, e: 15, desc: "Legal documentation." },
+  { id: 27, title: "Audit credit card bank fee ($800 $664 $1880 - Ogia ins?)", lane: "financial", pri: "p1", rank: 19, who: "nataly", space: "nataly", status: "blocked", s: 14, e: 16, desc: "Identify credit card charge origin. [Stuck]" },
+  { id: 28, title: "Shift from personal calendar to master task sheet", lane: "admin", pri: "p4", rank: 2, who: "nataly", status: "progress", s: 10, e: 11, desc: "Operational integration. [Ongoing]" },
+  { id: 29, title: "Transfer Mercury Mustang policy/reg to Wonder Women", lane: "admin", pri: "p4", rank: 3, who: "nataly", status: "todo", desc: "Corrected from Tesla." },
+  { id: 30, title: "QuickBooks test / explanation", lane: "financial", pri: "p4", rank: 4, who: "nataly", status: "todo", desc: "Accounting system test." },
+  { id: 31, title: "Submit 7/22 Lani vet bill for reimbursement", lane: "personal", pri: "p4", rank: 5, who: "nataly", status: "todo", desc: "Reimbursement claim." },
+  { id: 32, title: "Gym ads follow-up", lane: "marketing", pri: "p4", rank: 6, who: "heather", status: "progress", s: 11, e: 13, desc: "Marketing outreach. [Ongoing]" },
+  { id: 33, title: "Media appearances x3", lane: "marketing", pri: "p4", rank: 7, who: "heather", status: "todo", desc: "PR / Marketing." },
+  { id: 34, title: "Verify Nate-era HR contracts", lane: "legal", pri: "p4", rank: 8, who: "eulanne", status: "done", desc: "Recovered from Drive during call. Completeness check done." },
+  { id: 35, title: "Weekly LinkedIn posting and engagement", lane: "marketing", pri: "p4", rank: 9, who: "eulanne", status: "progress", s: 12, e: 15, desc: "Social presence." },
+  { id: 36, title: "DirectTV & mobile internet home setup (Xfinity)", lane: "household", pri: "p4", rank: 10, who: "nataly", space: "nataly", status: "todo", desc: "Home utilities." },
+  { id: 37, title: "Front yard landscaping", lane: "household", pri: "p4", rank: 11, who: "nataly", space: "nataly", status: "todo", desc: "Home project." },
+  { id: 38, title: "Nordstrom return", lane: "personal", pri: "p4", rank: 12, who: "nataly", space: "nataly", status: "done", desc: "Completed." },
+  { id: 39, title: "Amazon return", lane: "personal", pri: "p4", rank: 13, who: "nataly", space: "nataly", status: "todo", desc: "Pending return." },
+  { id: 40, title: "Mustang cover & emergency ring button", lane: "personal", pri: "p4", rank: 14, who: "nataly", space: "nataly", status: "todo", desc: "Order/replace." },
+  { id: 41, title: "Move Dr. Parsa consults to Spruce", lane: "practice", pri: "p3", rank: 2, who: "nataly", status: "todo", desc: "Noted \"Not going to happen\". Pending workflow adjustment. [Trigger]" },
+  { id: 42, title: "Confirm Hawaii license status", lane: "compliance", pri: "p3", rank: 3, who: "heather", status: "todo", desc: "Delegated to Heather to check credential file." },
+  { id: 43, title: "Follow up on FOP IACP IFF verification applications", lane: "marketing", pri: "p3", rank: 4, who: "eulanne", status: "progress", s: 13, e: 14, desc: "Assigned to Eulanne to report status and open items." },
+  { id: 44, title: "Pellet DEA paperwork", lane: "compliance", pri: "p3", rank: 5, who: "nataly", status: "todo", desc: "Hormone pellet registration." },
+  { id: 45, title: "Get solar repair quote and timeline", lane: "admin", pri: "p3", rank: 6, who: "heather", status: "todo", desc: "Local vendor list identified." },
+  { id: 46, title: "Confirm outstanding items with Nick's office / Frances", lane: "legal", pri: "p3", rank: 7, who: "heather", status: "todo", desc: "Bookkeeper has direct doc access. Heather no longer relay for tax docs." },
+  { id: 47, title: "Move WW registered address to 833 Franklin", lane: "legal", pri: "p3", rank: 8, who: "heather", status: "todo", desc: "Confirm Secretary of State filing requirements." },
+  { id: 48, title: "Pull HeadStrong/Ripley payment history", chain: "headstrong", lane: "financial", pri: "p3", rank: 9, who: "eulanne", status: "todo", desc: "Hand dates and amounts to Heather for bank verification." },
+  { id: 49, title: "Set up 1Password as a shared vault", lane: "technical", pri: "p3", rank: 10, who: "eulanne", status: "todo", desc: "Password security management." },
+  { id: 50, title: "Follow up Colorado law firm contacts", lane: "marketing", pri: "p3", rank: 11, who: "eulanne", status: "todo", desc: "Legal / Referral growth." },
+  { id: 51, title: "Connect temp sensors", lane: "household", pri: "p4", rank: 15, who: "arlene", status: "todo", desc: "Household setup." },
+  { id: 52, title: "Pilates studio", lane: "personal", pri: "p3", rank: 12, who: "nataly", space: "nataly", status: "todo", desc: "Fitness scheduling." },
+  { id: 53, title: "Pet insurance setup", lane: "personal", pri: "p3", rank: 13, who: "nataly", space: "nataly", status: "progress", s: 14, e: 16, desc: "Coverage finalization." },
+  { id: 54, title: "Create SOP for workflow of scanned mail", lane: "admin", pri: "p3", rank: 14, who: "eulanne", status: "todo" },
+  { id: 55, title: "create inventory spread sheet", lane: "compliance", pri: "p2", rank: 7, who: "nataly", co: ["arlene"], space: "nataly", status: "todo", desc: "Physical stock in office" },
+  { id: 56, title: "Get boxes for inventory in office 9", lane: "admin", pri: "p2", rank: 8, who: "arlene", status: "todo" },
+  { id: 57, title: "Inventory check every monday am", lane: "admin", pri: "p3", rank: 15, who: "arlene", status: "todo" },
+  { id: 58, title: "assign task of ordering inventory every monday and create sop", lane: "admin", pri: "p2", rank: 9, who: "heather", status: "todo" },
+  { id: 59, title: "Review AI Instructions for CT charts", lane: "practice", pri: "p2", rank: 10, who: "nataly", est: "4h", status: "todo" },
+  { id: 60, title: "Redo RFW paperwork", lane: "practice", pri: "p3", rank: 16, who: "nataly", status: "todo", desc: "(est. 1 week)" },
+  { id: 61, title: "Redo intake paperwork", lane: "practice", pri: "p2", rank: 11, who: "nataly", est: "2h", status: "todo" },
+  { id: 62, title: "Create price for Kristina's ketamine", lane: "practice", pri: "p2", rank: 12, who: "nataly", est: "15m", status: "done", desc: "Monday" },
+  { id: 63, title: "Apply a credit card for Wonder Women", lane: "financial", pri: "p1", rank: 20, who: "nataly", status: "done", desc: "Because business debit card is connected to Upwork" },
+  { id: 64, title: "Check with DA on embezzlement charges", lane: "legal", pri: "p1", rank: 21, who: "nataly", space: "nataly", status: "todo", s: 10, e: 13 },
+  { id: 65, title: "Flag tasks from Nick", lane: "legal", pri: "p2", rank: 13, who: "nataly", space: "nataly", status: "todo", desc: "[Ongoing]" },
+  { id: 66, title: "Make office REMS compliant", lane: "compliance", pri: "p2", rank: 14, who: "nataly", status: "todo" },
+  { id: 67, title: "Talk to Dr. Parsa about REMS compliance", lane: "compliance", pri: "p2", rank: 15, who: "nataly", status: "todo" },
+  { id: 68, title: "Review hormone charts", lane: "practice", pri: "p2", rank: 16, who: "nataly", bp: 5, status: "todo" },
+  { id: 69, title: "Submit franchise tax", lane: "legal", pri: "p2", rank: 17, who: "nataly", bp: 5, status: "todo" },
+  { id: 70, title: "AI for website set up", lane: "technical", pri: "p2", rank: 18, who: "jean", bp: 5, status: "todo" },
+  { id: 71, title: "Executive coaching for survivors", lane: "marketing", pri: "p4", rank: 16, who: "nataly", bp: 5, status: "todo", desc: "Low priority since it's a new idea" },
+  { id: 72, title: "Update Upwork payment when cc is available", lane: "admin", pri: "p4", rank: 17, who: "jean", bp: 5, status: "todo", desc: "Ask on Wednesday" },
+  { id: 73, title: "Update ketamine waste sheet", lane: "compliance", pri: "p2", rank: 19, who: "nataly", bp: 5, status: "todo" },
 ];
 
 /* ============================================================
@@ -1909,77 +1839,60 @@ const ALERT_TYPES = {
 
 const ALERTS = {
   nataly: [
-    { type: "mention", who: "jean", text: "tagged you on <b>Renew massage therapy liability insurance</b> — needs your signature", time: "2 hours ago", unread: true },
-    { type: "done", who: "arlene", text: "finished <b>Renew the fire extinguisher inspection</b>", time: "Yesterday, 4:12 PM", unread: true },
-    { type: "assigned", who: "jean", text: "moved <b>Review the updated LLC operating agreement</b> into your Legal board", time: "Yesterday, 9:30 AM", unread: true },
-    { type: "blocked", who: "heather", text: "marked <b>Cancel the MedSupply contract</b> blocked", time: "Aug 9", unread: false },
-    { type: "due", who: null, text: "<b>Renew the business license</b> is due tomorrow", time: "Aug 9", unread: false },
+    { type: "mention", who: "heather", text: "asked about <b>Complete OSBN survey and pay renewal</b> — your CEs cleared it", time: "2 hours ago", unread: true },
+    { type: "blocked", who: null, text: "<b>DRAN email access</b> is still blocked on Eric", time: "Yesterday, 4:12 PM", unread: true },
+    { type: "comment", who: "eulanne", text: "commented on <b>Log third ketamine bottle</b>", time: "Yesterday, 9:30 AM", unread: true },
+    { type: "done", who: "eulanne", text: "finished <b>Verify Nate-era HR contracts</b>", time: "Aug 9", unread: false },
   ],
   jean: [
-    { type: "comment", who: "nataly", text: "replied on <b>Renew massage therapy liability insurance</b>: “Go with Hanover.”", time: "Yesterday, 7:41 PM", unread: true },
-    { type: "assigned", who: "eulanne", text: "reassigned <b>Reconcile July card statements</b> to you", time: "Aug 9", unread: true },
-    { type: "blocked", who: null, text: "<b>Migrate payroll data</b> is waiting on an unassigned task", time: "Aug 9", unread: false },
+    { type: "assigned", who: "nataly", text: "assigned you <b>AI for website set up</b>", time: "Yesterday, 7:41 PM", unread: true },
+    { type: "mention", who: "nataly", text: "tagged you on <b>Update Upwork payment when cc is available</b>", time: "Aug 9", unread: true },
   ],
   eulanne: [
-    { type: "mention", who: "heather", text: "tagged you on <b>Q4 planning meeting</b> about the room booking", time: "3 hours ago", unread: true },
-    { type: "done", who: null, text: "You finished <b>Send the August newsletter</b>", time: "Yesterday", unread: false },
+    { type: "blocked", who: null, text: "<b>Resolve Facebook suspicious activity flag</b> is blocking the EMS ad rebuild", time: "3 hours ago", unread: true },
+    { type: "mention", who: "heather", text: "is waiting on <b>Pull HeadStrong/Ripley payment history</b>", time: "Yesterday", unread: true },
   ],
   heather: [
-    { type: "blocked", who: null, text: "<b>Pick a replacement supplier</b> is waiting on your pricing task", time: "1 hour ago", unread: true },
-    { type: "comment", who: "jean", text: "commented on <b>Get pricing from 3 exam-table-paper suppliers</b>", time: "Yesterday", unread: true },
+    { type: "done", who: "nataly", text: "finished <b>Complete OSBN Oregon CE requirements</b> — your renewal is unblocked", time: "1 hour ago", unread: true },
+    { type: "comment", who: "eulanne", text: "commented on <b>Verify HeadStrong/Ripley payments against bank deposits</b>", time: "Yesterday", unread: true },
   ],
   arlene: [
-    { type: "due", who: null, text: "<b>Wipe the breakroom fridge</b> is 2 days late — still checkable", time: "Today", unread: true },
-    { type: "assigned", who: "nataly", text: "assigned you <b>Fix the front-desk scanner</b>", time: "Aug 9", unread: false },
+    { type: "assigned", who: "heather", text: "handed you <b>Communicating with vendors</b> as a daily routine", time: "Today", unread: true },
+    { type: "assigned", who: "nataly", text: "handed you <b>Mailing labs out</b>", time: "Aug 9", unread: false },
   ],
 };
 
 const COMMENTS = {
-  1: [
-    { who: "jean", text: "Hanover came back cheapest — $1,240/yr, same coverage.", time: "Aug 8, 2:14 PM" },
-    { sys: true, text: "Jean changed priority to “P1 · Urgent”.", time: "Aug 9, 9:02 AM" },
-    { who: "nataly", text: "Go with Hanover. I'll sign tomorrow morning.", time: "Aug 9, 7:41 PM" },
+  11: [
+    { who: "nataly", text: "Holding until Nutrapack is actually live — I don't want a gap in supply.", time: "Aug 8, 2:14 PM" },
+    { sys: true, text: "Nataly changed priority to “P1 · Urgent”.", time: "Aug 9, 9:02 AM" },
   ],
-  3: [
-    { sys: true, text: "Eulanne changed assignee to “Heather”.", time: "Aug 5, 11:20 AM" },
-    { who: "heather", text: "Two quotes in. Third vendor is slow — I'll call instead of emailing.", time: "Aug 8, 4:05 PM" },
-  ],
-  5: [
-    { sys: true, text: "Heather changed status to “Blocked”.", time: "Aug 8, 4:06 PM" },
-    { who: "heather", text: "Holding until we choose the new supplier.", time: "Aug 8, 4:07 PM" },
-  ],
-  12: [
-    { sys: true, text: "Nataly changed assignee to “Arlene”.", time: "Aug 9, 8:02 AM" },
-    { who: "arlene", text: "Tried the roller cleaning — no luck. Might need a service call.", time: "Aug 10, 1:15 PM" },
-    { sys: true, text: "Arlene changed status to “Stuck”.", time: "Aug 10, 1:16 PM" },
-  ],
-  17: [
-    { who: "jean", text: "Shortlist is in the drive. Someone needs to own the decision.", time: "Aug 7, 10:00 AM" },
+  19: [
+    { who: "eulanne", text: "Payment history is pulled — dates and amounts are in the shared sheet.", time: "Aug 9, 11:20 AM" },
+    { who: "heather", text: "Thanks — I'll reconcile against the bank this week.", time: "Aug 9, 4:05 PM" },
   ],
 };
 
 /* Sticky notes — freeform capture. Pull one off the board when it's handled. */
 const STICKIES = {
-  eulanne: [
-    { id: "e1", text: "Front desk phone rings to voicemail after 4pm — is that on purpose?", when: "Yesterday", tone: "blue" },
-    { id: "e2", text: "Vendor fair is Sept 12. Worth going? Registration closes end of month.", when: "Aug 6", tone: "purple" },
-    { id: "e3", text: "Printer jams on cardstock — feed one sheet at a time from the back tray.", when: "Aug 2", tone: "yellow" },
-  ],
-  heather: [
-    { id: "h1", text: "Third paper supplier finally picked up — quote coming Thursday.", when: "Today", tone: "yellow" },
-    { id: "h2", text: "Down to one box of gloves in the back closet.", when: "Yesterday", tone: "orange" },
-    { id: "h3", text: "Idea: a standing 15-min Monday huddle instead of the long Friday one.", when: "Aug 4", tone: "purple" },
+  nataly: [
+    { id: "n1", text: "Ask Nick where the Shara contract terms stand.", when: "Today", tone: "green" },
+    { id: "n2", text: "Decide whether we keep Biote running while Nutrapack spins up.", when: "Aug 7", tone: "pink" },
   ],
   jean: [
-    { id: "j1", text: "Ask Nataly which days in Sept are appointment days so I can plan her load.", when: "Today", tone: "green" },
-    { id: "j2", text: "The webhook needs a retry — it drops if the CRM is slow.", when: "Yesterday", tone: "blue" },
+    { id: "j1", text: "Chase the Upwork credit card so the payment can go through.", when: "Today", tone: "purple" },
+    { id: "j2", text: "Website AI — draft the front-desk FAQ list first.", when: "Yesterday", tone: "blue" },
   ],
-  nataly: [
-    { id: "n1", text: "Ask Jean to move the Thursday calls — I want that morning clear.", when: "Today", tone: "green" },
-    { id: "n2", text: "Think about whether we keep the Saturday hours through fall.", when: "Aug 7", tone: "pink" },
+  eulanne: [
+    { id: "e1", text: "Meta support ticket for the Facebook flag — follow up Thursday.", when: "Yesterday", tone: "blue" },
+    { id: "e2", text: "1Password vault: who needs access besides the five of us?", when: "Aug 6", tone: "purple" },
+  ],
+  heather: [
+    { id: "h1", text: "Solar repair — two quotes in, waiting on the third.", when: "Today", tone: "yellow" },
+    { id: "h2", text: "OSBN survey done? Check before the renewal deadline.", when: "Yesterday", tone: "orange" },
   ],
   arlene: [
-    { id: "a1", text: "Back door lock sticks in the heat — mention at the next meeting.", when: "Yesterday", tone: "orange" },
+    { id: "a1", text: "Need more boxes before the office inventory count.", when: "Yesterday", tone: "orange" },
   ],
 };
 
@@ -1995,9 +1908,11 @@ const NOTEPADS = {
    superset. Nataly's picks deliberately include one heavy item so the
    appointment-day ceiling has something to set aside. */
 const FOCUS = {
-  nataly: [43, 45, 44, 46],
-  jean: [7, 42, 19],
-  eulanne: [8], heather: [3], arlene: [12],
+  nataly: [2, 10, 68, 11],
+  jean: [70, 72],
+  eulanne: [23],
+  heather: [16],
+  arlene: [56],
 };
 
 /* Appointment days get a lighter load than open days. */
@@ -2026,84 +1941,75 @@ const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", he
    visible and still checkable instead of silently dropping it.
    ============================================================ */
 const CHECKLISTS = {
-  nataly: [
-    { title: "Daily", items: [
-      { t: "Breakfast cats and dog", done: true },
-      { t: "Evening supplement round", done: false },
-      { t: "Skim the day's messages", done: true },
-    ]},
-    { title: "Weekly", items: [
-      { t: "Sign off on the week's charts", done: false, due: true },
-      { t: "Look at next week's appointment days", done: false },
-    ]},
-    { title: "Monthly", items: [
-      { t: "Review the P&L with Jean", done: false },
-      { t: "Check in on each team member", done: true },
-    ]},
-  ],
-  jean: [
-    { title: "Daily", items: [
-      { t: "Clear the shared inbox", done: true },
-      { t: "Check Nataly's calendar for tomorrow", done: false },
-    ]},
-    { title: "Weekly", items: [
-      { t: "Send Nataly the week-ahead summary", done: false, due: true },
-      { t: "Run the payroll check", done: true },
-    ]},
-    { title: "Monthly", items: [
-      { t: "Reconcile the software subscriptions", done: false },
-      { t: "Back up the shared drive", done: false },
-    ]},
-  ],
-  eulanne: [
-    { title: "Daily", items: [
-      { t: "Check the front-desk voicemail", done: false },
-      { t: "Confirm tomorrow's appointments", done: false },
-      { t: "Tidy the waiting area", done: true },
-      { t: "Process new intake forms", done: true },
-    ]},
-    { title: "Weekly", items: [
-      { t: "Send the appointment reminder batch", done: true },
-      { t: "Restock front-desk supplies", done: false, due: true },
-      { t: "Update the schedule board", done: false },
-    ]},
-    { title: "Monthly", items: [
-      { t: "Audit insurance verifications", done: false },
-      { t: "File the month's intake paperwork", done: false },
-    ]},
-  ],
   heather: [
     { title: "Daily", items: [
-      { t: "Restock the treatment rooms", done: true },
-      { t: "Sanitise the equipment", done: true },
-      { t: "Check supplement stock levels", done: false },
+
     ]},
     { title: "Weekly", items: [
-      { t: "Full inventory count", done: false, due: true },
-      { t: "Place the supply order", done: false },
+      { t: "Offload shipped in stock", done: true },
     ]},
     { title: "Monthly", items: [
-      { t: "Expiry-date audit on supplements", done: false },
-      { t: "Deep clean the storage room", done: false },
+
+    ]},
+  ],
+  nataly: [
+    { title: "Daily", items: [
+      { t: "Opening mail", done: true },
+      { t: "Depositing checks", done: false },
+      { t: "Depositing electronic payments", done: false },
+      { t: "Breakfast cats and dog", done: true },
+      { t: "Take our cat poop from auto litter box", done: false },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Revieweing appeals of workers comp", done: true },
+      { t: "Do and put away laundry", done: false },
+      { t: "Change bed sheets", done: false, note: "every other week" },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Communicating with bank", done: true },
     ]},
   ],
   arlene: [
     { title: "Daily", items: [
-      { t: "Water the front office plants", done: true },
-      { t: "Wipe down the waiting area", done: true },
-      { t: "Check and sort the mail", done: true },
-      { t: "Restock the coffee station", done: false },
+      { t: "Scanning mail", done: true },
+      { t: "Communicating with vendors", done: false },
+      { t: "Mailing labs out", done: false },
+      { t: "Vacuum", done: true },
+      { t: "Clean kitchen", done: false },
+      { t: "Take out garbage", done: false },
+      { t: "Clean coffee pot", done: true },
+      { t: "Dinner cats and dogs", done: false },
+      { t: "Refill animals water", done: false },
+      { t: "Empty trash cans in rooms", done: true },
+      { t: "Open home mail", done: false },
+      { t: "Bring mail and packages", done: false },
+      { t: "Water the garden", done: true, note: "every other day" },
     ]},
     { title: "Weekly", items: [
-      { t: "Take out recycling", done: true },
-      { t: "Run the laundry service pickup", done: true },
-      { t: "Vacuum all three rooms", done: false },
-      { t: "Wipe the breakroom fridge", done: false, late: "2d late" },
+      { t: "Open gate for gardner", done: true, dow: "Tuesday" },
+      { t: "Water plants in-house", done: false },
+      { t: "Refill toilet paper in both bathrooms", done: false },
+      { t: "Take out garbage cans to the street", done: true, dow: "Sunday" },
     ]},
     { title: "Monthly", items: [
-      { t: "Deep clean the fridge", done: true },
-      { t: "Replace the HVAC filter", done: false },
-      { t: "Inventory the supply closet", done: false },
+      { t: "Reviewing physical cds for content from mail", done: true },
+      { t: "Accept and log testosterone pellets", done: false },
+      { t: "Put stickers on bags for clietns", done: false },
+      { t: "Wash carpets", done: true },
+      { t: "Refill oil scent", done: false },
+    ]},
+  ],
+  eulanne: [
+    { title: "Daily", items: [
+      { t: "Uploading scans of mail to charts", done: true },
+      { t: "Providing info to law firms from scans", done: false },
+      { t: "Checking spruce and following up on tasks", done: false },
+    ]},
+    { title: "Weekly", items: [
+      { t: "Communicating with labs", done: true },
+    ]},
+    { title: "Monthly", items: [
+      { t: "Communicating with law firms", done: true },
     ]},
   ],
 };
@@ -2124,22 +2030,22 @@ function recurringToday(who) {
 }
 
 /* Quick-add items that never got a lane or priority — the "needs sorting" nudge. */
-const UNSORTED = { nataly: 3, jean: 1, eulanne: 2, heather: 0, arlene: 1 };
+const UNSORTED = { nataly: 4, jean: 1, eulanne: 2, heather: 0, arlene: 0 };
 
 /* Finished today — the strikethrough recap that feeds the streak. */
 const DONE_TODAY = {
-  nataly: ["Approve the new intake form wording", "Call back the insurance broker"],
-  jean:   ["Send the Hanover quote to Nataly", "Reschedule Thursday's 2pm"],
-  eulanne:["Send the August newsletter"],
-  heather:["Chase the third paper supplier"],
-  arlene: ["Water the front office plants", "Sort the morning mail"],
+  nataly: ["Apply a credit card for Wonder Women", "Create price for Kristina's ketamine"],
+  jean:   [],
+  eulanne:["Verify Nate-era HR contracts"],
+  heather:[],
+  arlene: [],
 };
 
 /* Who to escalate to when something is blocked or stuck. */
 const ESCALATION = {
-  5:  { name: "Nick",       what: "MedSupply account rep" },
-  12: { name: "Eric",       what: "office IT contractor" },
-  18: { name: "Chase Bank", what: "business banking line" },
+  8: { name: "Eric", what: "IT contractor" },
+  27: { name: "Nick", what: "attorney" },
+  22: { name: "Meta support", what: "business account team" },
 };
 
 /* ============================================================
@@ -3015,9 +2921,13 @@ function miniCalendar(who) {
    This is the obligation list — it is not curated and not capped, and it is
    deliberately allowed to be longer than anyone will actually get through.
    Today's Focus is the subset of it she plans to tackle. */
+/* Only dated work counts as due. Treating undated tasks as "due today" was
+   fine when almost everything had a date, but the real list is mostly
+   undated — it would put a person's entire backlog in Today. Undated work
+   lives on the boards until someone gives it a date. */
 function todayDue(who) {
   return TASKS.filter((t) => owners(t).includes(who) && t.status !== "done" &&
-    (dueValue(t) === null || dueValue(t) <= TODAY_VALUE));
+    dueValue(t) !== null && dueValue(t) <= TODAY_VALUE);
 }
 
 function todayPanel(who) {
@@ -3059,7 +2969,11 @@ function todayPanel(who) {
               </div>
             </div>
           </div>`).join("")
-        : `<p class="ms-empty">All clear. ${icon("leaf", 14)}</p>`}
+        : `<p class="ms-empty">
+             Nothing here has a due date for today. ${icon("calendar", 14)}
+             <br><span style="color:var(--ink-soft)">Tasks appear here once they're given a due date —
+             most of the imported list doesn't have one yet.</span>
+           </p>`}
     </div>`;
 }
 
