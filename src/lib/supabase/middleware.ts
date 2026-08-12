@@ -28,7 +28,13 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPublic = path.startsWith("/login") || path.startsWith("/auth");
+  /* The landing page and the static walkthrough are public: the walkthrough
+     holds no real data, and the landing has to be reachable to reach it. */
+  const isPublic =
+    path === "/" ||
+    path.startsWith("/demo") ||
+    path.startsWith("/login") ||
+    path.startsWith("/auth");
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
