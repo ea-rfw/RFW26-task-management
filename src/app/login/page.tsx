@@ -2,10 +2,15 @@
 
 import { createClient } from "@/lib/supabase/client";
 
-export default function LoginPage() {
-  const supabase = createClient();
+/* Not prerendered. The Supabase client throws at build time when the env vars
+   are missing, which would fail the whole deploy — including the landing page
+   and the walkthrough, neither of which needs Supabase at all. Building the
+   client on demand keeps a misconfigured environment contained to this page. */
+export const dynamic = "force-dynamic";
 
+export default function LoginPage() {
   async function signIn() {
+    const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
