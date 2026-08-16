@@ -1007,6 +1007,126 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
               background: var(--warn-bg); border-radius: 999px; padding: 1px 7px; }
 
 /* ============================================================
+   KPI PAGE
+   ============================================================ */
+.kpi-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.kpi-h { font-size: 19px; }
+.kpi-sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+.kpi-tablewrap { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow-x: auto; }
+.kpi-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+.kpi-table th {
+  text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 800;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft);
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.kpi-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.kpi-table tr:last-child td { border-bottom: 0; }
+.kpi-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.kpi-badge {
+  font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--lane-technical-bg); color: var(--lane-technical);
+  border-radius: 999px; padding: 1px 7px;
+}
+.kpi-src { font-size: 11px; color: var(--ink-soft); margin-top: 3px; max-width: 46ch; line-height: 1.45; }
+.kpi-tbd, .kpi-note {
+  display: flex; align-items: flex-start; gap: 5px; margin-top: 5px;
+  font-size: 11px; border-radius: 8px; padding: 4px 7px; max-width: 46ch; line-height: 1.4;
+}
+.kpi-tbd { background: var(--warn-bg); color: var(--warn); }
+.kpi-note { background: var(--surface-2); color: var(--ink-muted); }
+.kpi-val { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.kpi-goal { color: var(--ink-muted); font-weight: 700; white-space: nowrap; }
+.kpi-owner { color: var(--ink-muted); white-space: nowrap; }
+.kpi-trend { font-weight: 800; font-size: 12px; white-space: nowrap; }
+.kpi-trend.good { color: var(--st-done); }
+.kpi-trend.bad  { color: var(--pri-p1); }
+.kpi-trend.flat { color: var(--ink-soft); }
+
+.kpi-entry {
+  background: var(--surface); border-radius: 20px; padding: 16px 18px;
+  box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.kpi-entry-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }
+.kpi-entry-head span { font-size: 11.5px; color: var(--ink-soft); }
+.kpi-entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+.kpi-field { display: flex; flex-direction: column; gap: 4px; }
+.kpi-field > span { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.kpi-field input {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-2);
+  border: 1.5px solid var(--line); border-radius: 11px; padding: 7px 10px; width: 100%;
+}
+.kpi-field input:focus { outline: none; border-color: var(--lane-admin); background: #fff; }
+.kpi-noteinput { font-size: 11.5px !important; }
+.kpi-foot {
+  display: flex; align-items: flex-start; gap: 6px; margin-top: 12px;
+  font-size: 11.5px; color: var(--ink-muted); background: var(--warn-bg);
+  border-radius: 12px; padding: 9px 12px; line-height: 1.5;
+}
+
+/* ============================================================
+   ARCHIVE PAGE
+   ============================================================ */
+.arc-intro { font-size: 12.5px; color: var(--ink-muted); margin: -4px 0 16px; max-width: 70ch; }
+.arc-day { margin-bottom: 18px; }
+.arc-day h3 {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ink-soft); margin-bottom: 8px;
+}
+.arc-row {
+  display: flex; align-items: center; gap: 11px;
+  background: var(--surface); border-radius: 15px; padding: 11px 13px;
+  box-shadow: var(--shadow);
+}
+.arc-row + .arc-row { margin-top: 7px; }
+.arc-ico { width: 27px; height: 27px; border-radius: 999px; display: grid; place-items: center; flex-shrink: 0; }
+.arc-body { flex: 1; min-width: 0; }
+.arc-text { font-size: 13px; }
+.arc-meta { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+.arc-when { font-size: 10.5px; color: var(--ink-soft); white-space: nowrap; }
+.arc-act {
+  width: 26px; height: 26px; border-radius: 9px; color: var(--ink-soft);
+  display: grid; place-items: center; flex-shrink: 0; opacity: 0; transition: opacity .12s;
+}
+.arc-row:hover .arc-act { opacity: 1; }
+.arc-act:hover { background: var(--surface-2); color: var(--lane-admin); }
+.arc-act.danger:hover { background: var(--warn-bg); color: var(--warn); }
+
+/* ---- edit / delete affordances ---- */
+.sticky-edit, .sticky-del {
+  position: absolute; top: 8px;
+  width: 21px; height: 21px; border-radius: 999px;
+  background: rgba(255,255,255,.6); color: inherit;
+  display: grid; place-items: center; opacity: 0; transition: opacity .15s;
+}
+.sticky-edit { right: 58px; }
+.sticky-del  { right: 83px; }
+.sticky:hover .sticky-edit, .sticky:hover .sticky-del { opacity: .85; }
+.sticky-edit:hover { opacity: 1; background: #fff; }
+.sticky-del:hover  { opacity: 1; background: #fff; color: var(--warn); }
+
+.act { position: relative; }
+.act-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .12s; flex-shrink: 0; }
+.act:hover .act-acts { opacity: 1; }
+.act-acts button {
+  width: 22px; height: 22px; border-radius: 7px; color: var(--ink-soft);
+  display: grid; place-items: center;
+}
+.act-acts button:hover { background: var(--surface-2); color: var(--lane-admin); }
+.act-acts button.danger:hover { background: var(--warn-bg); color: var(--warn); }
+.act-edited { font-size: 9.5px; color: var(--ink-soft); margin-left: 6px; font-style: italic; }
+
+.modal-del {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+  border-radius: 9px; padding: 5px 9px; margin-right: 4px;
+}
+.modal-del:hover { background: var(--warn-bg); color: var(--warn); }
+
+/* Any author `display` rule beats the browser's [hidden] default, which
+   silently made hidden elements visible again. */
+[hidden] { display: none !important; }
+
+/* ============================================================
    MODAL
    ============================================================ */
 .backdrop {
@@ -1260,6 +1380,12 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
       </button>
       <button class="rail-link" data-page="myspace">
         <span class="rail-ico"><svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="7.4" r="2.5"/><circle cx="16.4" cy="10.6" r="2.5"/><circle cx="14.7" cy="15.8" r="2.5"/><circle cx="9.3" cy="15.8" r="2.5"/><circle cx="7.6" cy="10.6" r="2.5"/></svg></span> My Space
+      </button>
+      <button class="rail-link" data-page="archive">
+        <span class="rail-ico"><svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="4.6" width="16.8" height="4.2" rx="1.6"/><path d="M5.4 8.8V18a1.6 1.6 0 0 0 1.6 1.6h10a1.6 1.6 0 0 0 1.6-1.6V8.8"/><path d="M10 12.4h4"/></svg></span> Archive
+      </button>
+      <button class="rail-link" data-page="kpi" id="navKpi">
+        <span class="rail-ico"><svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 19.4h15.2"/><rect x="6" y="11" width="3.2" height="6" rx="1"/><rect x="10.4" y="7.4" width="3.2" height="9.6" rx="1"/><rect x="14.8" y="9.4" width="3.2" height="7.6" rx="1"/></svg></span> KPI
       </button>
     </nav>
 
@@ -1519,6 +1645,16 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
     <section id="page-myspace" hidden>
       <div id="msContent"></div>
     </section>
+
+    <!-- ---------- ARCHIVE ---------- -->
+    <section id="page-archive" hidden>
+      <div id="archiveContent"></div>
+    </section>
+
+    <!-- ---------- KPI ---------- -->
+    <section id="page-kpi" hidden>
+      <div id="kpiContent"></div>
+    </section>
   </main>
 </div>
 
@@ -1530,6 +1666,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         <input class="modal-title-input" id="modalTitle" aria-label="Task title">
         <div class="modal-sub" id="modalSub"></div>
       </div>
+      <button class="modal-del" id="modalDel" aria-label="Delete this task"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 7.4h12.8"/><path d="M9.4 7.4V5.8a1.2 1.2 0 0 1 1.2-1.2h2.8a1.2 1.2 0 0 1 1.2 1.2v1.6"/><path d="M7.2 7.4 8 18.6a1.4 1.4 0 0 0 1.4 1.2h5.2a1.4 1.4 0 0 0 1.4-1.2l.8-11.2"/></svg> Delete</button>
       <button class="modal-close" id="modalClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2"/></svg></button>
     </div>
 
@@ -2053,6 +2190,76 @@ const ESCALATION = {
   27: { name: "Nick", what: "attorney" },
   22: { name: "Meta support", what: "business account team" },
 };
+
+/* ============================================================
+   KPI DASHBOARD
+   Jean enters the week's numbers in one sitting; Nataly reads them.
+   Two of the eleven are computed and never appear on the entry form.
+   ============================================================ */
+const KPIS = [
+  { id: "patients",   name: "Patients Seen",              goal: "25",  dir: "higher", owner: "Nataly",  agg: "sum",
+    src: "Calendar count — 30+ minute appointments only, excluding no-shows." },
+  { id: "newpat",     name: "New Patients Scheduled",     goal: "5",   dir: "higher", owner: "Heather", agg: "sum",
+    src: "One-hour, distinctly coloured intake blocks on the calendar." },
+  { id: "refcontact", name: "Referral Sources Contacted", goal: "5",   dir: "higher", owner: "Nataly",  agg: "sum",
+    src: "Manual log — not consistently tracked yet." },
+  { id: "reffollow",  name: "Referral Follow-ups",        goal: "10",  dir: "higher", owner: "Heather", agg: "sum",
+    src: "Manual." },
+  { id: "refconv",    name: "Referral Conversion %",      goal: "60%", dir: "higher", owner: "Heather", agg: "average",
+    unit: "%", tbd: "Formula not confirmed — entered by hand until the raw inputs are agreed.",
+    src: "Reported by Heather on Mondays; the calculation behind it was never written down." },
+  { id: "gross",      name: "Gross Collections",          goal: null,  dir: "higher", owner: "Francis", agg: "sum",
+    unit: "$", src: "Charting system weekly Income report plus the RFW Finance sheet. Cash basis, not accrual." },
+  { id: "claims",     name: "Outstanding Claims >30 Days", goal: "<20", dir: "lower", owner: "Asia",    agg: "latest",
+    src: "Point-in-time snapshot from the biller — never summed across weeks." },
+  { id: "noshows",    name: "No-Shows",                   goal: null,  dir: "lower",  owner: "Eulanne", agg: "sum",
+    raw: true, src: "Raw count from the same calendar as Patients Seen. Feeds the rate below." },
+  { id: "noshowrate", name: "Patient No-Show Rate",       goal: "<5%", dir: "lower",  owner: "Eulanne", agg: "computed",
+    unit: "%", src: "No-Shows ÷ (Patients Seen + No-Shows) × 100, recomputed from summed raw counts — never an average of weekly percentages." },
+  { id: "daystoappt", name: "Avg Days to New Patient Appt", goal: "<14", dir: "lower", owner: "Heather", agg: "average",
+    tbd: "No counting method established yet.", src: "Undefined — needs a definition before the number means anything." },
+  { id: "reviews",    name: "Google Reviews",             goal: "2",   dir: "higher", owner: "Heather", agg: "sum",
+    tbd: "No counting method established yet; running total vs per-period delta is undecided.",
+    src: "Undefined — needs a definition before the number means anything." },
+];
+
+/* Weekly entries — a real time series, so a period selector has something to
+   aggregate. Weeks are Mondays. */
+const KPI_WEEKS = ["Jul 14", "Jul 21", "Jul 28", "Aug 4", "Aug 11"];
+const KPI_ENTRIES = {
+  patients:   [21, 24, 19, 26, 23],
+  newpat:     [4, 6, 3, 5, 5],
+  refcontact: [3, 5, 2, 4, 5],
+  reffollow:  [8, 11, 6, 9, 10],
+  refconv:    [52, 58, 47, 61, 55],
+  gross:      [11200, 13800, 9600, 14500, 13900],
+  claims:     [26, 24, 22, 21, 18],
+  noshows:    [3, 2, 4, 2, 2],
+  daystoappt: [16, 15, 18, 13, 12],
+  reviews:    [1, 0, 2, 1, 2],
+};
+const KPI_NOTES = {
+  noshows: "Two of these were the same client rescheduling twice.",
+  claims: "Asia cleared the oldest batch this week.",
+};
+let kpiPeriod = "week";     // week | month | d30 | d60
+let kpiEntryOpen = false;
+
+/* ============================================================
+   ARCHIVE — everything finished, kept rather than deleted
+   ============================================================ */
+const ARCHIVE = {
+  nataly: [], jean: [], eulanne: [], heather: [], arlene: [],
+};
+let archiveFilter = "all";  // all | task | sticky | note | routine
+
+function archivePush(who, kind, text, meta) {
+  if (!who || !ARCHIVE[who]) return;
+  ARCHIVE[who].unshift({
+    id: "a" + Date.now() + Math.random().toString(36).slice(2, 6),
+    kind, text, meta: meta || null, when: stamp(),
+  });
+}
 
 /* ============================================================
    HELPERS
@@ -2871,6 +3078,10 @@ function stickyBoard(who) {
             <button class="sticky-pull" data-pull="${who}:${n.id}" title="Pull it off the board">${icon("check", 12)}</button>
             <button class="sticky-promote" data-promote="${who}:${n.id}"
                     title="Turn this into a real task">${icon("rocket", 12)}</button>
+            <button class="sticky-edit" data-editsticky="${who}:${n.id}"
+                    title="Edit this note">${icon("pencil", 11)}</button>
+            <button class="sticky-del" data-delsticky="${who}:${n.id}"
+                    title="Delete without archiving">${icon("close", 11)}</button>
             <div class="sticky-text">${esc(n.text)}</div>
             <span class="sticky-when">${esc(n.when)}</span>
           </div>`).join("")
@@ -3016,6 +3227,11 @@ function notepad(who) {
       <div class="section-head">
         <h2>Notepad</h2>
         <span class="section-count">longer thoughts live here</span>
+        <div class="topbar-spacer"></div>
+        <button class="btn btn-ghost" data-filenote="${who}"
+                title="Save this entry to the archive and clear the pad">
+          ${icon("check", 12)} File entry
+        </button>
       </div>
       <textarea class="notepad" data-notepad="${who}"
         placeholder="Anything that doesn't fit on a sticky…">${esc(NOTEPADS[who] || "")}</textarea>
@@ -3312,6 +3528,202 @@ function renderMySpace() {
 }
 
 /* ============================================================
+   KPI PAGE
+   ============================================================ */
+const KPI_PERIODS = {
+  week:  { label: "This week",    weeks: 1 },
+  month: { label: "This month",   weeks: 4 },
+  d30:   { label: "Last 30 days", weeks: 4 },
+  d60:   { label: "Last 60 days", weeks: 8 },
+};
+
+/* Aggregation is per-KPI and the differences matter: summing a point-in-time
+   snapshot, or averaging weekly percentages, both produce quietly wrong
+   numbers over multi-week windows. */
+function kpiValue(k, weeks, entries = KPI_ENTRIES) {
+  /* Computed KPIs are derived from other series and have no series of their
+     own, so they're handled before the empty-series check. */
+  if (k.agg === "computed" && k.id === "noshowrate") {
+    /* Re-derived from summed raw counts, never from averaged weekly rates. */
+    const ns = (entries.noshows || []).slice(-weeks).reduce((a, b) => a + b, 0);
+    const pt = (entries.patients || []).slice(-weeks).reduce((a, b) => a + b, 0);
+    return ns + pt ? (ns / (ns + pt)) * 100 : null;
+  }
+  const series = (entries[k.id] || []).slice(-weeks);
+  if (!series.length) return null;
+  if (k.agg === "latest")  return series[series.length - 1];
+  if (k.agg === "sum")     return series.reduce((a, b) => a + b, 0);
+  if (k.agg === "average") return series.reduce((a, b) => a + b, 0) / series.length;
+  return null;
+}
+
+/* The same length of window, one period earlier, so "trend" has a definition
+   rather than just meaning "versus last week". */
+function kpiPrev(k, weeks) {
+  const trimmed = {};
+  for (const id of Object.keys(KPI_ENTRIES)) {
+    const full = KPI_ENTRIES[id];
+    if (full.length < weeks * 2) return null;
+    trimmed[id] = full.slice(0, full.length - weeks);
+  }
+  return kpiValue(k, weeks, trimmed);
+}
+
+const kpiFmt = (k, v) => v === null || v === undefined ? "—"
+  : k.unit === "$" ? "$" + Math.round(v).toLocaleString()
+  : k.unit === "%" ? v.toFixed(1) + "%"
+  : Number.isInteger(v) ? String(v) : v.toFixed(1);
+
+function renderKpi() {
+  const el = $("#kpiContent");
+  if (!el) return;
+  const weeks = KPI_PERIODS[kpiPeriod].weeks;
+  const canEnter = PEOPLE[current].role === "Super Admin";
+
+  const rows = KPIS.filter((k) => !k.raw).map((k) => {
+    const v = kpiValue(k, weeks);
+    const p = kpiPrev(k, weeks);
+    let cls = "flat", arrow = "—", delta = "";
+    if (v !== null && p !== null && p !== 0 && Math.abs(v - p) > 1e-9) {
+      const up = v > p;
+      cls = (k.dir === "higher" ? up : !up) ? "good" : "bad";
+      arrow = up ? "▲" : "▼";
+      delta = Math.abs(((v - p) / p) * 100).toFixed(0) + "%";
+    }
+    return `
+      <tr>
+        <td>
+          <div class="kpi-name">${esc(k.name)}${k.agg === "computed" ? `<span class="kpi-badge">computed</span>` : ""}</div>
+          <div class="kpi-src">${esc(k.src)}</div>
+          ${k.tbd ? `<div class="kpi-tbd">${icon("block", 11)} ${esc(k.tbd)}</div>` : ""}
+          ${KPI_NOTES[k.id] ? `<div class="kpi-note">${icon("chat", 11)} ${esc(KPI_NOTES[k.id])}</div>` : ""}
+        </td>
+        <td class="kpi-val tnum">${kpiFmt(k, v)}</td>
+        <td class="kpi-goal tnum">${k.goal ? esc(k.goal) : "—"}</td>
+        <td class="kpi-trend ${cls}">${arrow} ${delta}</td>
+        <td class="kpi-owner">${esc(k.owner)}</td>
+      </tr>`;
+  }).join("");
+
+  const pv = kpiValue(KPIS.find((k) => k.id === "patients"), weeks);
+  const gv = kpiValue(KPIS.find((k) => k.id === "gross"), weeks);
+  const nv = kpiValue(KPIS.find((k) => k.id === "noshowrate"), weeks);
+
+  el.innerHTML = `
+    <div class="kpi-top">
+      <div>
+        <h2 class="kpi-h">Practice KPIs</h2>
+        <p class="kpi-sub">
+          ${esc(KPI_PERIODS[kpiPeriod].label)} &middot; ${pv ?? "—"} patients &middot;
+          $${gv ? Math.round(gv).toLocaleString() : "—"} collected &middot;
+          ${nv !== null ? nv.toFixed(1) : "—"}% no-show
+        </p>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="seg">
+        ${Object.keys(KPI_PERIODS).map((p) => `
+          <button data-kpiperiod="${p}" aria-pressed="${kpiPeriod === p}">${KPI_PERIODS[p].label}</button>`).join("")}
+      </div>
+      ${canEnter ? `<button class="btn ${kpiEntryOpen ? "btn-primary" : "btn-ghost"}" data-kpientry aria-pressed="${kpiEntryOpen}">
+        ${icon("pencil", 12)} ${kpiEntryOpen ? "Close" : "Enter this week"}
+      </button>` : ""}
+    </div>
+
+    ${kpiEntryOpen ? `
+      <div class="kpi-entry">
+        <div class="kpi-entry-head">
+          <b>Week of ${esc(KPI_WEEKS[KPI_WEEKS.length - 1])}</b>
+          <span>Nine numbers in one sitting. The two computed KPIs aren't here — they derive from these.</span>
+        </div>
+        <div class="kpi-entry-grid">
+          ${KPIS.filter((k) => k.agg !== "computed").map((k) => `
+            <label class="kpi-field">
+              <span>${esc(k.name)}${k.unit === "$" ? " ($)" : k.unit === "%" ? " (%)" : ""}</span>
+              <input type="number" data-kpiinput="${k.id}"
+                     value="${(KPI_ENTRIES[k.id] || []).slice(-1)[0] ?? ""}">
+              <input class="kpi-noteinput" type="text" placeholder="note (optional)"
+                     data-kpinote="${k.id}" value="${esc(KPI_NOTES[k.id] || "")}">
+            </label>`).join("")}
+        </div>
+      </div>` : ""}
+
+    <div class="kpi-tablewrap">
+      <table class="kpi-table">
+        <thead>
+          <tr><th>KPI</th><th>${esc(KPI_PERIODS[kpiPeriod].label)}</th><th>Goal</th><th>Trend</th><th>Owner</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+
+    <p class="kpi-foot">
+      ${icon("block", 12)} Three KPIs still need a definition before their numbers mean anything:
+      Referral Conversion % has no agreed formula, and Avg Days to New Patient Appt and Google
+      Reviews have no counting method. They are shown as entered, not computed.
+    </p>`;
+}
+
+/* ============================================================
+   ARCHIVE PAGE
+   ============================================================ */
+const ARCHIVE_KINDS = {
+  task:    { label: "Tasks",    ico: "checkCir", v: "--st-done" },
+  sticky:  { label: "Notes",    ico: "note",     v: "--lane-practice" },
+  note:    { label: "Notepad",  ico: "pencil",   v: "--lane-admin" },
+  routine: { label: "Routines", ico: "flower",   v: "--p-orange" },
+};
+
+function renderArchive() {
+  const el = $("#archiveContent");
+  if (!el) return;
+  const all = ARCHIVE[current] || [];
+  const items = archiveFilter === "all" ? all : all.filter((a) => a.kind === archiveFilter);
+
+  /* Grouped by day, so it reads as a diary rather than a flat log. */
+  const byDay = {};
+  items.forEach((a) => { (byDay[a.when.replace(/,.*/, "")] ||= []).push(a); });
+
+  el.innerHTML = `
+    <div class="section-head">
+      <h2>Archive</h2>
+      <span class="section-count">${all.length} kept</span>
+      <div class="topbar-spacer"></div>
+      <div class="seg">
+        <button data-arcfilter="all" aria-pressed="${archiveFilter === "all"}">All</button>
+        ${Object.keys(ARCHIVE_KINDS).map((k) => `
+          <button data-arcfilter="${k}" aria-pressed="${archiveFilter === k}">
+            ${ARCHIVE_KINDS[k].label} <b class="tnum">${all.filter((a) => a.kind === k).length}</b>
+          </button>`).join("")}
+      </div>
+    </div>
+    <p class="arc-intro">
+      Everything you finish lands here instead of disappearing — completed tasks, notes
+      pulled off the board, filed notepad entries and ticked routines.
+    </p>
+
+    ${items.length ? Object.keys(byDay).map((day) => `
+      <div class="arc-day">
+        <h3>${esc(day)}</h3>
+        ${byDay[day].map((a) => {
+          const kind = ARCHIVE_KINDS[a.kind];
+          return `
+          <div class="arc-row">
+            <span class="arc-ico" style="background: var(${kind.v}-bg); color: var(${kind.v})">${icon(kind.ico, 13)}</span>
+            <div class="arc-body">
+              <div class="arc-text">${esc(a.text)}</div>
+              ${a.meta ? `<div class="arc-meta">${esc(a.meta)}</div>` : ""}
+            </div>
+            <span class="arc-when">${esc(a.when.replace(/^[^,]*,\s*/, ""))}</span>
+            ${a.kind === "task" || a.kind === "sticky"
+              ? `<button class="arc-act" data-arcrestore="${a.id}" title="Put this back">${icon("rocket", 12)}</button>` : ""}
+            <button class="arc-act danger" data-arcdel="${a.id}" title="Delete for good">${icon("close", 12)}</button>
+          </div>`;
+        }).join("")}
+      </div>`).join("")
+      : `<p class="ms-empty">Nothing archived yet. ${icon("leaf", 14)}</p>`}`;
+}
+
+/* ============================================================
    MODAL
    ============================================================ */
 let openTaskId = null;
@@ -3390,7 +3802,13 @@ function renderActivity(t) {
   ];
 
   $("#actCount").textContent = `${entries.length}`;
-  $("#modalActivity").innerHTML = entries.map((c) => c.sys
+  /* `ci` indexes into COMMENTS[t.id]; the created-by line is generated and has
+     no stored counterpart, so it is not editable. */
+  let ci = -1;
+  $("#modalActivity").innerHTML = entries.map((c) => {
+    if (!c.isCreate) ci++;
+    const idx = ci;
+    return c.sys
     ? `<div class="act sys${c.fresh ? " act-new" : ""}">
          <span class="act-ico">${c.isCreate ? icon("sparkle",12) : icon("gear",12)}</span>
          <div class="act-body">
@@ -3400,10 +3818,15 @@ function renderActivity(t) {
     : `<div class="act${c.fresh ? " act-new" : ""}">
          ${avatar(c.who, "sm")}
          <div class="act-body">
-           <div class="act-who">${esc(PEOPLE[c.who].name)}<span class="act-time">${esc(c.time)}</span></div>
+           <div class="act-who">${esc(PEOPLE[c.who].name)}<span class="act-time">${esc(c.time)}</span>${c.edited ? `<span class="act-edited">edited</span>` : ""}</div>
            <div class="act-text">${esc(c.text)}</div>
          </div>
-       </div>`).join("");
+         <span class="act-acts">
+           <button data-editcom="${t.id}:${idx}" aria-label="Edit comment">${icon("pencil", 11)}</button>
+           <button class="danger" data-delcom="${t.id}:${idx}" aria-label="Delete comment">${icon("close", 11)}</button>
+         </span>
+       </div>`;
+  }).join("");
 
   const feed = $("#modalActivity");
   feed.scrollTop = feed.scrollHeight;
@@ -3644,6 +4067,11 @@ function renderAll() {
   renderOverview();
   renderTasks();
   renderMySpace();
+  renderArchive();
+  renderKpi();
+  /* KPI is between Jean and Nataly: she needs the visibility, Jean enters the
+     numbers. Nobody else has a reason to see the practice's finances. */
+  $("#navKpi").hidden = PEOPLE[current].role !== "Super Admin";
 }
 
 /* Switching pages happens from the rail and from inline links, so it lives
@@ -3653,13 +4081,111 @@ function showPage(page) {
     if (b.dataset.page === page) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
-  ["dashboard", "team", "myspace"].forEach((p) => { $("#page-" + p).hidden = p !== page; });
-  $("#pageTitle").textContent =
+  ["dashboard", "team", "myspace", "archive", "kpi"].forEach((p) => { $("#page-" + p).hidden = p !== page; });
+  $("#pageTitle").textContent = { archive: "Archive", kpi: "KPI" }[page] ||
     { dashboard: "Dashboard", team: "Team", myspace: "My Space" }[page];
   if (page === "team" && teamTab === "overview") requestAnimationFrame(drawGanttLinks);
 }
 
 document.addEventListener("click", (e) => {
+  /* ---------- KPI ---------- */
+  const kper = e.target.closest("[data-kpiperiod]");
+  if (kper) { kpiPeriod = kper.dataset.kpiperiod; renderKpi(); return; }
+  if (e.target.closest("[data-kpientry]")) { kpiEntryOpen = !kpiEntryOpen; renderKpi(); return; }
+
+  /* ---------- Archive ---------- */
+  const af = e.target.closest("[data-arcfilter]");
+  if (af) { archiveFilter = af.dataset.arcfilter; renderArchive(); return; }
+
+  const arcRestore = e.target.closest("[data-arcrestore]");
+  if (arcRestore) {
+    const list = ARCHIVE[current] || [];
+    const i = list.findIndex((a) => a.id === arcRestore.dataset.arcrestore);
+    if (i > -1) {
+      const a = list[i];
+      if (a.kind === "task" && a.taskId) {
+        const t = TASKS.find((x) => x.id === a.taskId);
+        if (t) { t.status = "todo"; delete t.completed; }
+      }
+      if (a.kind === "sticky") {
+        (STICKIES[current] ||= []).unshift({ id: "s" + Date.now(), text: a.text, when: "Restored", tone: a.meta || "blue" });
+      }
+      list.splice(i, 1);
+      renderAll();
+    }
+    return;
+  }
+
+  const arcDel = e.target.closest("[data-arcdel]");
+  if (arcDel) {
+    if (!confirm("Delete this permanently? It won't be recoverable.")) return;
+    ARCHIVE[current] = (ARCHIVE[current] || []).filter((a) => a.id !== arcDel.dataset.arcdel);
+    renderArchive();
+    return;
+  }
+
+  /* ---------- Delete / edit controls ---------- */
+  const delTask = e.target.closest("[data-deltask]");
+  if (delTask) {
+    const t = TASKS.find((x) => x.id === Number(delTask.dataset.deltask));
+    if (!t) return;
+    if (!confirm(`Delete "${t.title}"? This removes it entirely — archive it instead if you just finished it.`)) return;
+    TASKS.splice(TASKS.indexOf(t), 1);
+    delete COMMENTS[t.id];
+    closeModal();
+    renderAll();
+    return;
+  }
+
+  const editSticky = e.target.closest("[data-editsticky]");
+  if (editSticky) {
+    const [who, nid] = editSticky.dataset.editsticky.split(":");
+    const note = (STICKIES[who] || []).find((n) => n.id === nid);
+    if (!note) return;
+    const next = prompt("Edit this note:", note.text);
+    if (next !== null && next.trim()) { note.text = next.trim(); renderMySpace(); }
+    return;
+  }
+
+  const delSticky = e.target.closest("[data-delsticky]");
+  if (delSticky) {
+    const [who, nid] = delSticky.dataset.delsticky.split(":");
+    if (!confirm("Delete this note? Pulling it off the board archives it instead.")) return;
+    STICKIES[who] = (STICKIES[who] || []).filter((n) => n.id !== nid);
+    renderMySpace();
+    return;
+  }
+
+  const editCom = e.target.closest("[data-editcom]");
+  if (editCom) {
+    const [id, i] = editCom.dataset.editcom.split(":").map(Number);
+    const c = (COMMENTS[id] || [])[i];
+    if (!c) return;
+    const next = prompt("Edit your comment:", c.text);
+    if (next !== null && next.trim()) { c.text = next.trim(); c.edited = true; renderModal(); }
+    return;
+  }
+
+  const delCom = e.target.closest("[data-delcom]");
+  if (delCom) {
+    const [id, i] = delCom.dataset.delcom.split(":").map(Number);
+    if (!confirm("Delete this comment?")) return;
+    (COMMENTS[id] || []).splice(i, 1);
+    renderModal();
+    return;
+  }
+
+  const fileNote = e.target.closest("[data-filenote]");
+  if (fileNote) {
+    const who = fileNote.dataset.filenote;
+    const text = (NOTEPADS[who] || "").trim();
+    if (!text) return;
+    archivePush(who, "note", text, "Filed from the notepad");
+    NOTEPADS[who] = "";
+    renderAll();
+    return;
+  }
+
   /* page nav */
   const nav = e.target.closest("[data-page]");
   if (nav) { showPage(nav.dataset.page); return; }
@@ -3821,6 +4347,16 @@ document.addEventListener("click", (e) => {
     chk.innerHTML = nowDone ? icon("check", 11) : "";
     row.classList.toggle("done", nowDone);
     if (nowDone) {
+      /* Finishing a task files it rather than just greying it out. */
+      const t = TASKS.find((x) => x.id === Number(chk.dataset.check));
+      if (t) {
+        t.status = "done";
+        const e2 = ARCHIVE[current] || [];
+        if (!e2.some((a) => a.taskId === t.id)) {
+          archivePush(current, "task", t.title, LANES[t.lane].label);
+          (ARCHIVE[current][0] || {}).taskId = t.id;
+        }
+      }
       celebrate(chk);
       streak++;
       const n = $("#streakNum");
@@ -3864,10 +4400,14 @@ document.addEventListener("click", (e) => {
   if (pull) {
     const [who, nid] = pull.dataset.pull.split(":");
     const note = pull.closest(".sticky");
+    const data = (STICKIES[who] || []).find((n) => n.id === nid);
     note.classList.add("sticky-leaving");
     setTimeout(() => {
+      /* Pulled, not deleted — it goes to the archive with its date so the
+         board doubles as a diary of what was handled. */
+      if (data) archivePush(who, "sticky", data.text, data.tone);
       STICKIES[who] = (STICKIES[who] || []).filter((n) => n.id !== nid);
-      renderMySpace();
+      renderAll();
     }, 300);
     return;
   }
@@ -3908,12 +4448,20 @@ document.addEventListener("click", (e) => {
   const clToggle = e.target.closest("[data-cltoggle]");
   if (clToggle) {
     const [who, ci, ii] = clToggle.dataset.cltoggle.split(":");
-    const item = CHECKLISTS[who]?.[Number(ci)]?.items[Number(ii)];
+    const group = CHECKLISTS[who]?.[Number(ci)];
+    const item = group?.items[Number(ii)];
     if (item) {
       item.done = !item.done;
-      if (item.done) { delete item.late; celebrate(clToggle); }
+      if (item.done) {
+        delete item.late;
+        celebrate(clToggle);
+        /* Each completed instance is logged, so a missed week stays visible
+           as a gap rather than vanishing. */
+        archivePush(who, "routine", item.t, `${group.title} routine`);
+      }
       renderMySpace();
       renderRecurring();
+      renderArchive();
     }
     return;
   }
@@ -4055,6 +4603,16 @@ document.addEventListener("click", (e) => {
   const open = e.target.closest("[data-open]");
   if (open) { openTask(open.dataset.open); return; }
 
+  if (e.target.closest("#modalDel") && openTaskId) {
+    const t = TASKS.find((x) => x.id === openTaskId);
+    if (t && confirm(`Delete "${t.title}"? This removes it entirely — tick it off instead if you've just finished it.`)) {
+      TASKS.splice(TASKS.indexOf(t), 1);
+      delete COMMENTS[t.id];
+      closeModal();
+      renderAll();
+    }
+    return;
+  }
   if (e.target.closest("#modalClose") || e.target.id === "backdrop") closeModal();
 });
 
@@ -4173,6 +4731,24 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("input", (e) => {
   const np = e.target.closest("[data-notepad]");
   if (np) { NOTEPADS[np.dataset.notepad] = np.value; return; }
+
+  /* KPI entry writes into the latest week of the series, so the table and the
+     computed rows update as Jean types. */
+  const kin = e.target.closest("[data-kpiinput]");
+  if (kin) {
+    const id = kin.dataset.kpiinput;
+    const series = KPI_ENTRIES[id];
+    if (series) series[series.length - 1] = kin.value === "" ? 0 : Number(kin.value);
+    const table = $(".kpi-tablewrap");
+    if (table) {
+      const scrolled = kpiEntryOpen;
+      renderKpi();
+      if (scrolled) $(`[data-kpiinput="${id}"]`)?.focus();
+    }
+    return;
+  }
+  const knote = e.target.closest("[data-kpinote]");
+  if (knote) { KPI_NOTES[knote.dataset.kpinote] = knote.value; return; }
   if (e.target.id === "cboxInput") {
     e.target.style.height = "auto";
     e.target.style.height = Math.min(e.target.scrollHeight, 110) + "px";
