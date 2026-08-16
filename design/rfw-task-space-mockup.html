@@ -879,6 +879,15 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 }
 .cal-day:hover { background: var(--lane-admin-bg); color: var(--lane-admin); }
 .cal-day.is-today { background: var(--lane-admin); color: #fff; }
+/* A picked day gets a ring rather than a fill, so it can't be confused with
+   today — which keeps its solid fill even when another day is selected. */
+.cal-day.is-picked { box-shadow: inset 0 0 0 2px var(--lane-admin); }
+.cal-day[data-calempty] { color: var(--ink-soft); }
+.cal-clear {
+  float: right; font-size: 9.5px; font-weight: 700; color: var(--ink-soft);
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.cal-clear:hover { color: var(--lane-admin); }
 .cal-pad { aspect-ratio: 1; }
 .cal-dots { display: flex; gap: 2px; height: 4px; }
 .cal-dots i { width: 4px; height: 4px; border-radius: 999px; display: block; }
@@ -2029,9 +2038,6 @@ function recurringToday(who) {
   return out;
 }
 
-/* Quick-add items that never got a lane or priority — the "needs sorting" nudge. */
-const UNSORTED = { nataly: 4, jean: 1, eulanne: 2, heather: 0, arlene: 0 };
-
 /* Finished today — the strikethrough recap that feeds the streak. */
 const DONE_TODAY = {
   nataly: ["Apply a credit card for Wonder Women", "Create price for Kristina's ketamine"],
@@ -2223,7 +2229,9 @@ function renderQuickWins(mine, shown = []) {
 
 /* A nudge, not a list — one line, links into My Space. */
 function renderNeedsSorting() {
-  const n = UNSORTED[current] || 0;
+  /* Counted from the tasks themselves rather than a fixed number, so jotting
+     something down and then sorting it actually moves this line. */
+  const n = TASKS.filter((t) => t.unsorted && owners(t).includes(current)).length;
   const el = $("#needsSorting");
   el.hidden = n === 0;
   if (!n) { el.innerHTML = ""; return; }
@@ -2781,6 +2789,7 @@ const msTab = {};                 // selected tab per person
 let msView = "gallery";           // gallery | list
 let msSource = "all";             // all | team | own
 let calMonth = 7, calYear = 2026; // August 2026
+let calPick = null;               // day selected in the mini calendar
 let curating = false;
 let checklistEdit = false;
 
@@ -2882,7 +2891,9 @@ function miniCalendar(who) {
     const on = mine.filter((t) => dueDay(t) === d && calMonth === 7);
     const isToday = d === TODAY && calMonth === 7;
     cells += `
-      <button class="cal-day${isToday ? " is-today" : ""}" data-calday="${d}">
+      <button class="cal-day${isToday ? " is-today" : ""}${calPick === d && calMonth === 7 ? " is-picked" : ""}"
+              data-calday="${d}" aria-pressed="${calPick === d && calMonth === 7}"
+              ${on.length ? "" : "data-calempty=\"1\""}>
         <span class="tnum">${d}</span>
         <span class="cal-dots">${on.slice(0, 3).map((t) =>
           `<i style="background: var(${PRI[t.pri].v})"></i>`).join("")}</span>
@@ -2892,6 +2903,12 @@ function miniCalendar(who) {
   const upcoming = mine
     .filter((t) => dueDay(t) && dueDay(t) >= TODAY && t.status !== "done")
     .sort((a, b) => dueDay(a) - dueDay(b)).slice(0, 3);
+
+  /* A picked day replaces "Coming up" with that day's work, so the calendar
+     answers "what's on the 14th?" instead of only ever showing the next three. */
+  const picked = calPick && calMonth === 7
+    ? mine.filter((t) => dueDay(t) === calPick)
+    : null;
 
   return `
     <div class="card cal-card">
@@ -2904,15 +2921,30 @@ function miniCalendar(who) {
       <div class="cal-head">${["S","M","T","W","T","F","S"].map((d) => `<span>${d}</span>`).join("")}</div>
       <div class="cal-grid">${cells}</div>
       <div class="cal-next">
-        <h4>Coming up</h4>
-        ${upcoming.length
-          ? upcoming.map((t) => `
-            <button class="cal-next-row" data-open="${t.id}">
-              <span class="msrow-pri" style="background: var(${PRI[t.pri].v})"></span>
-              <span>${esc(t.title)}</span>
-              <span class="cal-next-due">${esc(t.due)}</span>
-            </button>`).join("")
-          : `<p class="ms-empty" style="padding:4px 0">Nothing scheduled. ${icon("leaf", 13)}</p>`}
+        ${picked
+          ? `<h4>
+               ${monthName} ${calPick}
+               <button class="cal-clear" data-calclear aria-label="Back to what's coming up">
+                 ${icon("close", 10)} clear
+               </button>
+             </h4>
+             ${picked.length
+               ? picked.map((t) => `
+                 <button class="cal-next-row" data-open="${t.id}">
+                   <span class="msrow-pri" style="background: var(${PRI[t.pri].v})"></span>
+                   <span>${esc(t.title)}</span>
+                   <span class="cal-next-due">${esc(STATUS[t.status].label)}</span>
+                 </button>`).join("")
+               : `<p class="ms-empty" style="padding:4px 0">Nothing due this day.</p>`}`
+          : `<h4>Coming up</h4>
+             ${upcoming.length
+               ? upcoming.map((t) => `
+                 <button class="cal-next-row" data-open="${t.id}">
+                   <span class="msrow-pri" style="background: var(${PRI[t.pri].v})"></span>
+                   <span>${esc(t.title)}</span>
+                   <span class="cal-next-due">${esc(t.due)}</span>
+                 </button>`).join("")
+               : `<p class="ms-empty" style="padding:4px 0">Nothing scheduled. ${icon("leaf", 13)}</p>`}`}
       </div>
     </div>`;
 }
@@ -2954,7 +2986,8 @@ function todayPanel(who) {
       </div>
       <div class="quickadd" style="margin-bottom:11px">
         ${icon("plus", 15)}
-        <input placeholder="Add something for today…" aria-label="Add a task for today">
+        <input placeholder="Add something for today…" aria-label="Add a task for today"
+               data-quickadd="${who}" data-qa-lane="personal" data-qa-today="1">
         <span class="quickadd-hint">press ⏎</span>
       </div>
       ${items.length
@@ -3255,7 +3288,8 @@ function renderMySpace() {
     body.innerHTML = `
       <div class="quickadd">
         ${icon("pencil", 15)}
-        <input placeholder="Jot something down — you can fill in the details later…" aria-label="Quick add a task">
+        <input placeholder="Jot something down — you can fill in the details later…" aria-label="Quick add a task"
+               data-quickadd="${current}" data-qa-lane="${lanes[0] || "personal"}">
         <span class="quickadd-hint">press ⏎ · saved to your ${esc(sel)} board</span>
       </div>
       <div class="section-head">
@@ -3905,6 +3939,16 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  /* calendar day — pick one to see that day's work, click again to clear */
+  const calDay = e.target.closest("[data-calday]");
+  if (calDay) {
+    const d = Number(calDay.dataset.calday);
+    calPick = calPick === d ? null : d;
+    renderMySpace();
+    return;
+  }
+  if (e.target.closest("[data-calclear]")) { calPick = null; renderMySpace(); return; }
+
   /* calendar */
   const calNav = e.target.closest("[data-cal]");
   if (calNav) {
@@ -4029,6 +4073,9 @@ document.addEventListener("change", (e) => {
   const label = spec ? spec.label : (key === "due" ? "Due date" : "Timeline");
   const shown = spec ? spec.text(t[key]) : (t[key] || "none");
   if (before !== t[key]) {
+    /* Giving a jotted task a lane or a priority is what "sorting" means, so
+       the nudge stops counting it once either is set deliberately. */
+    if (t.unsorted && (key === "lane" || key === "pri")) delete t.unsorted;
     logChange(t.id, `${PEOPLE[current].name} changed ${label} to “${shown}”.`);
     renderModal();
     renderAll();
@@ -4079,7 +4126,39 @@ function postComment() {
 }
 
 /* Enter posts, Shift+Enter makes a new line */
+/* Quick add: the whole point is capturing a thought without stopping to
+   categorise it, so the task is created deliberately unsorted — no priority
+   decision, no lane decision — and the dashboard's "needs sorting" nudge
+   picks it up until someone fills the rest in. */
+function quickAdd(input) {
+  const title = input.value.trim();
+  if (!title) return;
+  const who = input.dataset.quickadd;
+  const id = Math.max(0, ...TASKS.map((t) => t.id)) + 1;
+
+  TASKS.push({
+    id, title,
+    lane: input.dataset.qaLane || "personal",
+    pri: "p3", rank: Math.max(0, ...TASKS.filter((t) => t.pri === "p3").map((t) => t.rank || 0)) + 1,
+    who, co: [], space: who,
+    due: input.dataset.qaToday ? `Aug ${TODAY}` : null,
+    est: null, bp: null, status: "todo",
+    unsorted: true,
+    created: stamp().replace(/,.*/, "") + ", 2026",
+  });
+  logChange(id, `${PEOPLE[current].name} jotted this down.`);
+
+  input.value = "";
+  renderAll();
+}
+
 document.addEventListener("keydown", (e) => {
+  const qa = e.target.closest("[data-quickadd]");
+  if (qa && e.key === "Enter") {
+    e.preventDefault();
+    quickAdd(qa);
+    return;
+  }
   if (e.target.id === "cboxInput" && e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     postComment();
