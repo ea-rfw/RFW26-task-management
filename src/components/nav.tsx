@@ -1,65 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Avatar } from "@/components/avatar";
-import { useAppData } from "@/components/app-providers";
-import { createClient } from "@/lib/supabase/client";
+import { usePathname } from "next/navigation";
+import { Avatar } from "@/components/ui";
+import type { AppUser } from "@/types/db";
 
 const LINKS = [
-  { href: "/", label: "Dashboard", icon: "🏠" },
-  { href: "/team", label: "Team View", icon: "🧺" },
-  { href: "/my-space", label: "My Space", icon: "🌸" },
+  { href: "/", label: "Dashboard" },
+  { href: "/team", label: "Team" },
+  { href: "/my-space", label: "My Space" },
+  { href: "/archive", label: "Archive" },
+  /* KPI is between Jean and Nataly: she needs the visibility, Jean enters the
+     numbers, and nobody else has a reason to see the practice's finances. */
+  { href: "/kpi", label: "KPI", superAdminOnly: true },
 ];
 
-export function Nav() {
+export function Nav({ me }: { me: AppUser }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { currentUser } = useAppData();
-  const supabase = createClient();
-
-  async function signOut() {
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
-  }
+  const links = LINKS.filter((l) => !l.superAdminOnly || me.role === "super_admin");
 
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col rounded-3xl bg-gradient-to-b from-purple-200/70 to-purple-100/70 p-5">
-      <div className="mb-8 flex items-center gap-3 px-1">
-        <Avatar user={currentUser} size="lg" />
-        <div>
-          <p className="text-xs text-purple-500">Hi,</p>
-          <p className="font-semibold text-purple-900">{currentUser.name} 👋</p>
+    <aside className="flex w-56 shrink-0 flex-col rounded-3xl bg-gradient-to-b from-[#cdb9f2] to-[#e6dbfa] p-5">
+      <div className="mb-7 flex items-center gap-3">
+        <Avatar user={me} size={38} />
+        <div className="min-w-0">
+          <div className="text-[11px] text-[#4a3a68]/70">Hi,</div>
+          <div className="truncate text-[15px] font-bold text-[#4a3a68]">{me.name}</div>
+          <div className="text-[10.5px] text-[#4a3a68]/70">
+            {me.role === "super_admin" ? "Super Admin" : "Standard"}
+          </div>
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1">
-        {LINKS.map((link) => {
-          const active = pathname === link.href;
+      <nav className="flex flex-col gap-1">
+        {links.map((l) => {
+          const active = pathname === l.href;
           return (
             <Link
-              key={link.href}
-              href={link.href}
-              className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                active
-                  ? "bg-white text-purple-700 shadow-sm"
-                  : "text-purple-700/70 hover:bg-white/60"
+              key={l.href}
+              href={l.href}
+              className={`rounded-2xl px-4 py-2.5 text-[13.5px] font-semibold transition ${
+                active ? "bg-white text-[#4a3a68] shadow-sm" : "text-[#4a3a68]/80 hover:bg-white/40"
               }`}
             >
-              <span>{link.icon}</span>
-              {link.label}
+              {l.label}
             </Link>
           );
         })}
       </nav>
-
-      <button
-        onClick={signOut}
-        className="mt-4 rounded-2xl px-4 py-2 text-left text-sm text-purple-500/80 hover:bg-white/50"
-      >
-        ⏻ Sign out
-      </button>
     </aside>
   );
 }
