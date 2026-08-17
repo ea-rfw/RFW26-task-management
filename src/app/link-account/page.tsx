@@ -1,9 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { claimUser } from "./actions";
-import { AVATAR_COLORS } from "@/lib/colors";
-import type { AppUser } from "@/types/db";
+import Link from "next/link";
 
+/* Reached only when someone is signed in but has no team profile. Linking now
+   happens automatically in the auth callback by matching the verified Google
+   email, so there is nothing to choose here — offering a list of profiles to
+   claim would let any signed-in account take any unclaimed one. */
 export default async function LinkAccountPage() {
   const supabase = await createClient();
   const {
@@ -11,53 +13,32 @@ export default async function LinkAccountPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: alreadyLinked } = await supabase
+  const { data: linked } = await supabase
     .from("users")
     .select("id")
     .eq("auth_user_id", user.id)
     .maybeSingle();
-  if (alreadyLinked) redirect("/");
-
-  const { data: unclaimed } = await supabase
-    .from("users")
-    .select("*")
-    .is("auth_user_id", null)
-    .order("name")
-    .returns<AppUser[]>();
+  if (linked) redirect("/");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-purple-100 via-pink-50 to-blue-100 px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white/90 p-8 shadow-xl backdrop-blur">
-        <h1 className="text-lg font-semibold text-purple-900">Who are you?</h1>
-        <p className="mt-1 text-sm text-purple-500">
-          Signed in as {user.email}. This is a one-time step to link your Google
-          account to your placeholder profile.
+    <div className="flex min-h-screen items-center justify-center bg-[#f5f1fb] px-6">
+      <main className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5">
+        <h1 className="text-xl font-bold text-[#3f3355]">This account isn&apos;t on the team</h1>
+        <p className="mt-3 text-sm text-[#6f6389]">
+          You signed in as <b className="text-[#3f3355]">{user.email}</b>, which
+          doesn&apos;t match any RFW Task Space profile.
         </p>
-        <div className="mt-6 space-y-2">
-          {unclaimed && unclaimed.length > 0 ? (
-            unclaimed.map((u) => (
-              <form key={u.id} action={claimUser.bind(null, u.id)}>
-                <button
-                  type="submit"
-                  className="flex w-full items-center gap-3 rounded-2xl border border-purple-100 bg-white px-4 py-3 text-left shadow-sm transition hover:border-purple-300 hover:shadow-md"
-                >
-                  <span
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white"
-                    style={{ background: AVATAR_COLORS[u.avatar_color]?.solid ?? "#a78bfa" }}
-                  >
-                    {u.name.charAt(0)}
-                  </span>
-                  <span className="font-medium text-gray-700">{u.name}</span>
-                </button>
-              </form>
-            ))
-          ) : (
-            <p className="rounded-2xl bg-purple-50 px-4 py-3 text-sm text-purple-600">
-              No unclaimed profiles left. Ask a Super Admin to add you.
-            </p>
-          )}
-        </div>
-      </div>
+        <p className="mt-3 text-sm text-[#6f6389]">
+          Ask Jean or Nataly to add this address, then sign in again. If you have a
+          second Google account, check you used the right one.
+        </p>
+        <Link
+          href="/login"
+          className="mt-6 inline-block rounded-full bg-[#7c5fd3] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#6b4fc0]"
+        >
+          Try a different account
+        </Link>
+      </main>
     </div>
   );
 }

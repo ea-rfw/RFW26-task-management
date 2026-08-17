@@ -1,6 +1,26 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+
+/* The callback redirects here with a reason when sign-in can't complete.
+   Without this the page just silently reappeared, which reads as a bug. */
+const ERRORS: Record<string, string> = {
+  auth_failed: "That sign-in didn't complete. Please try again.",
+  not_a_member: "That Google account isn't on the team. Ask Jean or Nataly to add it.",
+  already_linked: "That profile is already linked to a different Google account.",
+};
+
+function LoginError() {
+  const reason = useSearchParams().get("error");
+  if (!reason) return null;
+  return (
+    <p className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+      {ERRORS[reason] ?? "Something went wrong signing in."}
+    </p>
+  );
+}
 
 /* Not prerendered. The Supabase client throws at build time when the env vars
    are missing, which would fail the whole deploy — including the landing page
@@ -33,6 +53,9 @@ export default function LoginPage() {
         >
           Continue with Google
         </button>
+        <Suspense fallback={null}>
+          <LoginError />
+        </Suspense>
       </div>
     </div>
   );
