@@ -1341,6 +1341,23 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 }
 
 .confetti { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 100; }
+/* ---- save state ----
+   A shared task list that silently fails to save is worse than one that
+   admits it, so every write reports itself. */
+.save-state {
+  position: fixed; right: 18px; bottom: 18px; z-index: 90;
+  padding: 8px 14px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700;
+  background: var(--surface); color: var(--ink-muted);
+  box-shadow: var(--shadow-lift);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+.save-state.is-visible { opacity: 1; transform: none; }
+.save-state[data-state="error"] { background: var(--pri-p1-bg); color: var(--pri-p1); }
+.save-state[data-state="saved"] { color: var(--st-done, #4f9d68); }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

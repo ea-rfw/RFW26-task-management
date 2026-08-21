@@ -123,6 +123,99 @@ function computeStats(tasks: { status: string; completed_at: string | null }[], 
   return { doneWeek, doneDelta: hasHistory ? doneWeek - prior : null, overdue: 0, streak };
 }
 
+/** Relative wording for the archive and comment threads, as the design writes
+    it: recent entries read as "Today"/"Yesterday", older ones as a date. */
+function fmtWhen(iso: string, now: Date): string {
+  const d = new Date(iso);
+  const days = Math.round(
+    (new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5
+  );
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+/* The KPI definitions the design ships, by id. Kept here so a KPI that has
+   never been recorded still gets an empty series to type into. */
+const KPI_IDS = [
+  "patients", "newpat", "refcontact", "reffollow", "refconv", "gross",
+  "claims", "noshows", "noshowrate", "daystoappt", "reviews",
+];
+
+/** The five most recent Mondays, oldest first. */
+function recentWeeks(now: Date, count = 5): Date[] {
+  const out: Date[] = [];
+  const m = weekStart(now);
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(m);
+    d.setDate(m.getDate() - i * 7);
+    out.push(d);
+  }
+  return out;
+}
+
+/* The weekly KPI series, and the three figures the Team pulse bar shows.
+   Both were fixed numbers in the design; an invented revenue figure on a
+   clinic dashboard is worse than a blank one. */
+function buildKpi(board: Board, now: Date) {
+  const weeks = recentWeeks(now);
+  const keys = weeks.map((d) => d.toISOString().slice(0, 10));
+
+  const byKey = new Map<string, Map<string, number | null>>();
+  board.kpiEntries.forEach((e) => {
+    const row = byKey.get(e.kpi_key) ?? new Map();
+    row.set(e.week_start, e.value);
+    byKey.set(e.kpi_key, row);
+  });
+
+  /* Every KPI gets a series, even one nobody has entered yet: the design's
+     entry field writes into an existing series and silently does nothing when
+     there isn't one, so a fresh database would have an unusable KPI page. */
+  const KPI_ENTRIES: Record<string, (number | null)[]> = {};
+  KPI_IDS.forEach((id) => {
+    const row = byKey.get(id);
+    KPI_ENTRIES[id] = keys.map((k) => (row?.has(k) ? row.get(k)! : null));
+  });
+
+  const KPI_NOTES: Record<string, string> = {};
+  board.kpiNotes.forEach((n) => { KPI_NOTES[n.kpi_key] = n.note; });
+
+  const at = (key: string, back = 0) => {
+    const series = KPI_ENTRIES[key];
+    const v = series?.[series.length - 1 - back];
+    return typeof v === "number" ? v : null;
+  };
+
+  /* An em dash reads as "not recorded", which is the truth until someone
+     enters the week's numbers. */
+  const money = (v: number | null) =>
+    v === null ? "—" : v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v}`;
+  const rate = (back: number) => {
+    const seen = at("patients", back);
+    const no = at("noshows", back);
+    if (seen === null || no === null || seen + no === 0) return "—";
+    return `${((no / (seen + no)) * 100).toFixed(1)}%`;
+  };
+
+  const PULSE = {
+    patients: at("patients") ?? "—",
+    revenue: money(at("gross")),
+    noshow: rate(0),
+    prev: {
+      patients: at("patients", 1) ?? "—",
+      revenue: money(at("gross", 1)),
+      noshow: rate(1),
+    },
+  };
+
+  return {
+    KPI_WEEKS: weeks.map((d) => `${MONTHS[d.getMonth()]} ${d.getDate()}`),
+    KPI_ENTRIES,
+    KPI_NOTES,
+    PULSE,
+  };
+}
+
 export interface EngineData {
   PEOPLE: Record<string, unknown>;
   TASKS: unknown[];
@@ -131,6 +224,10 @@ export interface EngineData {
   STATS: unknown;
   MONTH_LABEL: string;
   MONTH_NUM: number;
+  KPI_WEEKS: string[];
+  KPI_ENTRIES: Record<string, (number | null)[]>;
+  KPI_NOTES: Record<string, string>;
+  PULSE: unknown;
   CHECKLISTS: Record<string, unknown>;
   FOCUS: Record<string, number[]>;
   STICKIES: Record<string, unknown[]>;
@@ -152,12 +249,14 @@ export async function loadEngineData(): Promise<EngineData | null> {
 /* Kept pure and separate from the fetch so it can be exercised against a
    snapshot of the real rows without a database connection. */
 export function buildEngineData(
-  { users, tasks, cadence }: Board,
+  board: Board,
   now: Date = new Date()
 ): EngineData | null {
+  const { users, tasks, cadence } = board;
   if (!users.length) return null;      // database unreachable or empty
 
   const slugs = new Map(users.map((u) => [u.id, slugOf(u)]));
+  const kpi = buildKpi(board, now);
 
   const PEOPLE: Record<string, unknown> = {};
   const userIds: Record<string, string> = {};
@@ -206,7 +305,9 @@ export function buildEngineData(
   });
 
   /* Recurring templates become each person's checklists, grouped by the
-     cadence recorded on the template. */
+     cadence recorded on the template. Completion is a tick dated today, not a
+     flag on the template — otherwise yesterday's tick hides today's work. */
+  const ticked = new Set(board.ticks);
   const CHECKLISTS: Record<string, unknown> = {};
   const CADENCES: [string, string][] = [
     ["Daily", "daily"], ["Weekly", "weekly"], ["Monthly", "monthly"],
@@ -221,14 +322,69 @@ export function buildEngineData(
         /* Anything without a rule is treated as weekly, which is where the
            design puts work whose cadence nobody has pinned down. */
         .filter((t) => (cadence[t.id] ?? "weekly") === freq)
-        .map((t) => ({ t: t.title, done: t.status === "done", dbId: t.id })),
+        .map((t) => ({ t: t.title, done: ticked.has(t.id), dbId: t.id })),
     }));
   });
 
-  /* These have no tables yet, so they start empty rather than showing the
-     mockup's sample content as though it were real. */
   const perPerson = <T,>(make: () => T) =>
     Object.fromEntries(Object.keys(userIds).map((s) => [s, make()]));
+
+  /* ---- the collections that now have tables behind them ---- */
+  const STICKIES = perPerson<unknown[]>(() => []);
+  board.stickies.forEach((n, i) => {
+    const who = slugs.get(n.user_id);
+    if (who && STICKIES[who]) {
+      STICKIES[who].push({ id: "s" + i, text: n.body, when: n.when_label ?? "", tone: n.tone });
+    }
+  });
+
+  const NOTEPADS = perPerson<string>(() => "");
+  board.notepads.forEach((n) => {
+    const who = slugs.get(n.user_id);
+    if (who) NOTEPADS[who] = n.body;
+  });
+
+  const FOCUS = perPerson<number[]>(() => []);
+  board.focus.forEach((p) => {
+    const who = slugs.get(p.user_id);
+    const id = idOf.get(p.task_id);
+    /* A pick whose task was deleted is simply gone, not an error. */
+    if (who && id && FOCUS[who]) FOCUS[who].push(id);
+  });
+
+  const ARCHIVE = perPerson<unknown[]>(() => []);
+  board.archive.forEach((a) => {
+    const who = slugs.get(a.user_id);
+    if (who && ARCHIVE[who]) {
+      ARCHIVE[who].push({
+        id: a.client_id ?? "a" + a.created_at, kind: a.kind, text: a.body,
+        meta: a.meta, when: fmtWhen(a.created_at, now),
+      });
+    }
+  });
+
+  /* Comments are keyed by the engine's integer task id. */
+  const COMMENTS: Record<string, unknown[]> = {};
+  board.comments.forEach((c) => {
+    const id = idOf.get(c.task_id);
+    if (!id) return;
+    (COMMENTS[id] ||= []).push({
+      ...(c.is_system ? { sys: true } : { who: slugs.get(c.user_id ?? "") }),
+      text: c.body,
+      time: fmtWhen(c.created_at, now),
+    });
+  });
+
+  /* Finished today, which is what the design's recap and streak read. */
+  const DONE_TODAY = perPerson<unknown[]>(() => []);
+  real.forEach((t) => {
+    if (t.status !== "done" || !t.completed_at) return;
+    if (new Date(t.completed_at).toDateString() !== now.toDateString()) return;
+    t.assignees.forEach((uidv) => {
+      const who = slugs.get(uidv);
+      if (who && DONE_TODAY[who]) DONE_TODAY[who].push({ t: t.title, lane: t.lane });
+    });
+  });
 
   return {
     PEOPLE,
@@ -239,15 +395,16 @@ export function buildEngineData(
     MONTH_LABEL: MONTHS[now.getMonth()],
     MONTH_NUM: now.getMonth() + 1,
     CHECKLISTS,
-    FOCUS: perPerson<number[]>(() => []),
-    STICKIES: perPerson<unknown[]>(() => []),
-    NOTEPADS: perPerson<string>(() => ""),
-    COMMENTS: {},
-    DONE_TODAY: perPerson<unknown[]>(() => []),
+    FOCUS,
+    STICKIES,
+    NOTEPADS,
+    COMMENTS,
+    DONE_TODAY,
     ESCALATION: {},
-    ARCHIVE: perPerson<unknown[]>(() => []),
+    ARCHIVE,
     CHAINS: {},
     ALERTS: perPerson<unknown[]>(() => []),
+    ...kpi,
     userIds,
   };
 }

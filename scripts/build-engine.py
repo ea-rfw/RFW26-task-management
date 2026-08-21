@@ -25,6 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MOCKUP = ROOT / "design" / "rfw-task-space-mockup.html"
 CSS_OUT = ROOT / "src" / "styles" / "rfw.css"
 JS_OUT = ROOT / "src" / "app" / "rfw-engine.js"
+# App-only persistence, appended inside bootRfw(); not part of the design.
+BRIDGE = ROOT / "scripts" / "sync-bridge.js"
 
 # The blocks are located by marker rather than by line number: editing the
 # mockup shifts every line, and a silent mis-split produces a file that fails
@@ -55,7 +57,7 @@ def slice_between(text, open_marker, close_marker, what):
 LIVE = [
     "PEOPLE", "TASKS", "CHECKLISTS", "FOCUS", "STICKIES", "NOTEPADS",
     "COMMENTS", "DONE_TODAY", "ESCALATION", "ARCHIVE", "CHAINS", "ALERTS",
-    "TODAY", "WEEK", "STATS", "MONTH_LABEL", "MONTH_NUM", "KPI_ENTRIES", "KPI_NOTES",
+    "TODAY", "WEEK", "STATS", "MONTH_LABEL", "MONTH_NUM", "KPI_WEEKS", "KPI_ENTRIES", "KPI_NOTES", "PULSE",
 ]
 
 
@@ -139,6 +141,8 @@ def main():
         + "".join(f"  if (live.{n} !== undefined) {n} = live.{n};\n" for n in LIVE)
         + "}\n\n"
         + logic
+        + "\n"
+        + BRIDGE.read_text()
         + "\n}\n"
     )
 

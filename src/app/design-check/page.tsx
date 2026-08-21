@@ -1,5 +1,5 @@
 import "@/styles/rfw.css";
-import { RfwApp } from "@/components/rfw-app";
+import { DesignCheck } from "@/components/design-check";
 import { notFound } from "next/navigation";
 import { readFileSync } from "node:fs";
 
@@ -15,5 +15,5 @@ export const dynamic = "force-dynamic";
 export default function VerifyPage() {
   const path = process.env.RFW_FIXTURE;
   if (!path) notFound();
-  return <RfwApp data={JSON.parse(readFileSync(path, "utf8"))} />;
+  return <DesignCheck data={JSON.parse(readFileSync(path, "utf8"))} />;
 }

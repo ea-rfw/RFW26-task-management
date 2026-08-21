@@ -12,6 +12,15 @@ export interface Board {
   tasks: TaskRow[];
   /** Template task id -> "daily" | "weekly" | "monthly". */
   cadence: Record<string, string>;
+  stickies: { user_id: string; body: string; tone: string; when_label: string | null }[];
+  notepads: { user_id: string; body: string }[];
+  focus: { user_id: string; task_id: string }[];
+  archive: { user_id: string; client_id: string | null; kind: string; body: string; meta: string | null; created_at: string }[];
+  /** Template ids ticked today. */
+  ticks: string[];
+  kpiEntries: { kpi_key: string; week_start: string; value: number | null }[];
+  kpiNotes: { kpi_key: string; note: string }[];
+  comments: { task_id: string; user_id: string | null; body: string; is_system: boolean; created_at: string }[];
 }
 
 /* One round trip for the whole board. Every page needs the same shape, and the
@@ -29,6 +38,24 @@ export async function loadBoard(): Promise<Board> {
       /* The rule points at its template, not the other way round. */
       supabase.from("recurring_rules").select("task_template_id, frequency"),
     ]);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const [
+    { data: stickies }, { data: notepads }, { data: focus }, { data: archive },
+    { data: ticks }, { data: kpiEntries }, { data: kpiNotes }, { data: comments },
+  ] = await Promise.all([
+    supabase.from("stickies").select("user_id, body, tone, when_label").order("position"),
+    supabase.from("notepads").select("user_id, body"),
+    supabase.from("focus_picks").select("user_id, task_id").order("position"),
+    supabase.from("archive_entries").select("user_id, client_id, kind, body, meta, created_at")
+      .order("created_at", { ascending: false }),
+    /* Only today's ticks: a daily routine ticked yesterday is due again. */
+    supabase.from("checklist_ticks").select("template_id").eq("on_date", today),
+    supabase.from("kpi_entries").select("kpi_key, week_start, value").order("week_start"),
+    supabase.from("kpi_notes").select("kpi_key, note"),
+    supabase.from("comments").select("task_id, user_id, body, is_system, created_at")
+      .order("created_at"),
+  ]);
 
   const cadence: Record<string, string> = {};
   (rules ?? []).forEach((r) => { cadence[r.task_template_id] = r.frequency; });
@@ -62,7 +89,19 @@ export async function loadBoard(): Promise<Board> {
     };
   });
 
-  return { users: (users ?? []) as AppUser[], tasks: rows, cadence };
+  return {
+    users: (users ?? []) as AppUser[],
+    tasks: rows,
+    cadence,
+    stickies: stickies ?? [],
+    notepads: notepads ?? [],
+    focus: focus ?? [],
+    archive: archive ?? [],
+    ticks: (ticks ?? []).map((t) => t.template_id),
+    kpiEntries: kpiEntries ?? [],
+    kpiNotes: kpiNotes ?? [],
+    comments: comments ?? [],
+  };
 }
 
 export async function loadComments(taskId: string) {

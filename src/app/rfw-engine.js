@@ -449,7 +449,7 @@ const KPIS = [
 
 /* Weekly entries — a real time series, so a period selector has something to
    aggregate. Weeks are Mondays. */
-const KPI_WEEKS = ["Jul 14", "Jul 21", "Jul 28", "Aug 4", "Aug 11"];
+let KPI_WEEKS = ["Jul 14", "Jul 21", "Jul 28", "Aug 4", "Aug 11"];
 let KPI_ENTRIES = {
   patients:   [21, 24, 19, 26, 23],
   newpat:     [4, 6, 3, 5, 5],
@@ -472,6 +472,15 @@ let kpiEntryOpen = false;
 /* ============================================================
    ARCHIVE — everything finished, kept rather than deleted
    ============================================================ */
+/* Headline clinic numbers for the Team pulse bar. Derived from the KPI
+   entries by the app; the values here are the design's placeholders. */
+/* The Friday CEO-dashboard numbers, as one collapsed line. Aggregate counts
+   only — no patient-level detail ever enters this tool. */
+let PULSE = {
+  patients: 23, revenue: "$6.4k", noshow: "8.7%",
+  prev: { patients: 19, revenue: "$5.8k", noshow: "11.2%" },
+};
+
 let ARCHIVE = {
   nataly: [], jean: [], eulanne: [], heather: [], arlene: [],
 };
@@ -498,8 +507,10 @@ if (live) {
   if (live.STATS !== undefined) STATS = live.STATS;
   if (live.MONTH_LABEL !== undefined) MONTH_LABEL = live.MONTH_LABEL;
   if (live.MONTH_NUM !== undefined) MONTH_NUM = live.MONTH_NUM;
+  if (live.KPI_WEEKS !== undefined) KPI_WEEKS = live.KPI_WEEKS;
   if (live.KPI_ENTRIES !== undefined) KPI_ENTRIES = live.KPI_ENTRIES;
   if (live.KPI_NOTES !== undefined) KPI_NOTES = live.KPI_NOTES;
+  if (live.PULSE !== undefined) PULSE = live.PULSE;
 }
 
 function archivePush(who, kind, text, meta) {
@@ -824,12 +835,6 @@ function workloadRow(tt) {
       </div>`).join("")}`;
 }
 
-/* The Friday CEO-dashboard numbers, as one collapsed line. Aggregate counts
-   only — no patient-level detail ever enters this tool. */
-const PULSE = {
-  patients: 23, revenue: "$6.4k", noshow: "8.7%",
-  prev: { patients: 19, revenue: "$5.8k", noshow: "11.2%" },
-};
 let pulseOpen = false;
 
 function renderPulse() {
@@ -3027,5 +3032,223 @@ document.addEventListener("input", (e) => {
 window.addEventListener("resize", () => requestAnimationFrame(drawGanttLinks));
 
 renderAll();
+
+/* ============================================================
+   PERSISTENCE BRIDGE
+
+   Appended inside bootRfw() by scripts/build-engine.py. It is app
+   infrastructure rather than design, which is why it lives here and not in
+   the mockup: opened on its own, the mockup gets no `persist` and behaves
+   exactly as before, resetting on refresh.
+
+   The engine mutates its own arrays and re-renders, as the design wrote it.
+   Calling out from each of the thirty-odd mutation sites would mean editing
+   the carried-over logic in thirty places and missing one the moment the
+   design changes. Instead the state is snapshotted after every interaction
+   and diffed against the last saved copy, so only entities that actually
+   changed are sent. That also keeps five people editing at once from
+   clobbering each other: nobody writes a row they did not touch.
+   ============================================================ */
+const persist = live && live.persist;
+
+if (persist) {
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+
+  /* Tasks are keyed by database id. A task created in the browser has no id
+     yet, so it is keyed by its temporary integer until the server returns
+     one. */
+  const keyOf = (t) => t.dbId || "new:" + t.id;
+
+  const TASK_FIELDS = [
+    "title", "lane", "pri", "status", "due", "who", "rank",
+    "desc", "est", "brain", "space", "license",
+  ];
+
+  function snapTasks() {
+    const out = {};
+    TASKS.forEach((t) => {
+      const row = { id: t.id, co: (t.co || []).join(",") };
+      TASK_FIELDS.forEach((f) => { row[f] = t[f] === undefined ? null : t[f]; });
+      out[keyOf(t)] = row;
+    });
+    return out;
+  }
+
+  /* Comments are held under the engine's integer task id, which means nothing
+     to the database — re-key them by database id while snapshotting. */
+  function snapComments() {
+    const byDb = {};
+    Object.keys(COMMENTS).forEach((engineId) => {
+      const t = TASKS.find((x) => String(x.id) === String(engineId));
+      if (t && t.dbId) byDb[t.dbId] = COMMENTS[engineId];
+    });
+    return byDb;
+  }
+
+  const snapshot = () => clone({
+    tasks: snapTasks(),
+    comments: snapComments(),
+    stickies: STICKIES,
+    notepads: NOTEPADS,
+    focus: FOCUS,
+    archive: ARCHIVE,
+    checklists: CHECKLISTS,
+    kpiEntries: KPI_ENTRIES,
+    kpiNotes: KPI_NOTES,
+  });
+
+  let saved = snapshot();
+
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  function diff(prev, next) {
+    const ops = [];
+
+    /* ---- tasks ---- */
+    Object.keys(next.tasks).forEach((key) => {
+      const now = next.tasks[key];
+      const was = prev.tasks[key];
+      if (!was) {
+        ops.push({ op: "task.create", tempKey: key, fields: now });
+        return;
+      }
+      const changed = {};
+      Object.keys(now).forEach((f) => {
+        if (f !== "id" && !same(now[f], was[f])) changed[f] = now[f];
+      });
+      if (Object.keys(changed).length) {
+        ops.push({ op: "task.update", id: key, fields: changed });
+      }
+    });
+    Object.keys(prev.tasks).forEach((key) => {
+      if (!next.tasks[key] && !key.startsWith("new:")) {
+        ops.push({ op: "task.delete", id: key });
+      }
+    });
+
+    /* ---- comments, per task ---- */
+    Object.keys(next.comments).forEach((taskId) => {
+      if (!same(next.comments[taskId], prev.comments[taskId])) {
+        ops.push({ op: "comments.set", taskId, list: next.comments[taskId] });
+      }
+    });
+
+    /* ---- per-person collections ----
+       Small enough to replace wholesale, and scoped to one person, so a
+       replacement can't disturb anyone else's rows. */
+    [["stickies", "stickies.set"],
+     ["archive", "archive.set"], ["checklists", "checklists.set"]]
+      .forEach(([bucket, op]) => {
+        Object.keys(next[bucket]).forEach((who) => {
+          if (!same(next[bucket][who], prev[bucket][who])) {
+            ops.push({ op, who, list: next[bucket][who] });
+          }
+        });
+      });
+
+    /* Today's Focus holds the engine's integer ids, which mean nothing to the
+       database — resolve them to real rows before sending. */
+    Object.keys(next.focus).forEach((who) => {
+      if (!same(next.focus[who], prev.focus[who])) {
+        const taskIds = (next.focus[who] || [])
+          .map((n) => (TASKS.find((t) => t.id === n) || {}).dbId)
+          .filter(Boolean);
+        ops.push({ op: "focus.set", who, taskIds });
+      }
+    });
+
+    Object.keys(next.notepads).forEach((who) => {
+      if (next.notepads[who] !== prev.notepads[who]) {
+        ops.push({ op: "notepad.set", who, body: next.notepads[who] });
+      }
+    });
+
+    /* ---- KPI ---- */
+    Object.keys(next.kpiEntries).forEach((k) => {
+      if (!same(next.kpiEntries[k], prev.kpiEntries[k])) {
+        ops.push({ op: "kpi.set", key: k, series: next.kpiEntries[k] });
+      }
+    });
+    Object.keys(next.kpiNotes).forEach((k) => {
+      if (next.kpiNotes[k] !== prev.kpiNotes[k]) {
+        ops.push({ op: "kpiNote.set", key: k, note: next.kpiNotes[k] });
+      }
+    });
+
+    return ops;
+  }
+
+  let timer = null;
+  let inFlight = false;
+  let dirtyAgain = false;
+
+  async function flush() {
+    if (inFlight) { dirtyAgain = true; return; }
+    const next = snapshot();
+    const ops = diff(saved, next);
+    if (!ops.length) return;
+
+    inFlight = true;
+    setSaving("saving");
+    try {
+      const result = await persist(ops);
+      /* Adopt the ids the server assigned, so the next diff sees these as
+         existing rows rather than creating them again. */
+      if (result && result.created) {
+        Object.keys(result.created).forEach((tempKey) => {
+          const engineId = Number(tempKey.slice(4));
+          const t = TASKS.find((x) => x.id === engineId);
+          if (t) t.dbId = result.created[tempKey];
+        });
+      }
+      saved = snapshot();
+      setSaving(result && result.error ? "error" : "saved");
+      if (result && result.error) console.error("save failed:", result.error);
+    } catch (err) {
+      /* Leave `saved` alone so the same change is retried on the next edit
+         rather than being silently dropped. */
+      setSaving("error");
+      console.error("save failed:", err);
+    } finally {
+      inFlight = false;
+      if (dirtyAgain) { dirtyAgain = false; schedule(); }
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(flush, 600);
+  }
+
+  /* A visible save state, because silent failure on a shared task list is
+     worse than an ugly badge. */
+  function setSaving(state) {
+    let el = document.getElementById("saveState");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "saveState";
+      el.className = "save-state";
+      document.body.appendChild(el);
+    }
+    el.dataset.state = state;
+    el.textContent = state === "saving" ? "Saving…"
+      : state === "error" ? "Not saved — check your connection"
+      : "Saved";
+    el.classList.toggle("is-visible", state !== "saved");
+    if (state === "saved") {
+      el.classList.add("is-visible");
+      clearTimeout(el._hide);
+      el._hide = setTimeout(() => el.classList.remove("is-visible"), 1400);
+    }
+  }
+
+  ["click", "input", "change", "keyup", "drop"].forEach((evt) =>
+    document.addEventListener(evt, schedule, true)
+  );
+  /* Don't lose an edit that is still inside the debounce window. */
+  window.addEventListener("beforeunload", () => {
+    if (timer) { clearTimeout(timer); flush(); }
+  });
+}
 
 }
