@@ -1421,14 +1421,14 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         <div class="stat" style="background: var(--p-purple-bg); color: var(--p-purple)">
           <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12.2 10.9 14.7 15.7 9.6"/></svg></div>
           <div class="stat-label">Done this week</div>
-          <div class="stat-value tnum">14</div>
-          <div class="stat-delta">+4 vs last week</div>
+          <div class="stat-value tnum" id="statDone">14</div>
+          <div class="stat-delta" id="statDoneDelta">+4 vs last week</div>
         </div>
         <div class="stat" style="background: var(--pri-p1-bg); color: var(--pri-p1)">
           <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z"/><path d="M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z"/></svg></div>
           <div class="stat-label">Needs you today</div>
           <div class="stat-value tnum" id="statToday">3</div>
-          <div class="stat-delta">1 overdue</div>
+          <div class="stat-delta" id="statOverdue">1 overdue</div>
         </div>
         <div class="stat" style="background: var(--p-yellow-bg); color: var(--p-yellow)">
           <div class="stat-ico"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/></svg></div>
@@ -1572,7 +1572,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         <div class="card" style="margin-bottom:14px">
           <div class="section-head">
             <h2>Task distribution</h2>
-            <span class="section-count">Aug 10 – 16</span>
+            <span class="section-count" id="distRange">Aug 10 – 16</span>
             <div class="topbar-spacer"></div>
             <span style="font-size:11.5px; color:var(--ink-soft)">
               Dashed arrows = one task waiting on another
@@ -1974,6 +1974,18 @@ const WEEK = [
 ];
 const TODAY = 11;
 
+/* Headline numbers for the dashboard tiles and the streak. These were baked
+   into the markup, which meant the app showed invented figures once it ran
+   on real rows. The values here are the design's placeholders; the app
+   supplies real ones. */
+/* The design was written against a fixed August. These carry the current
+   month so the week strip, the distribution chart and every date label keep
+   working after the month rolls over. */
+const MONTH_LABEL = "Aug";
+const MONTH_NUM = 8;
+
+const STATS = { doneWeek: 14, doneDelta: 4, overdue: 1, streak: 7 };
+
 const ALERT_TYPES = {
   mention:  { ico: "chat", v: "--lane-admin" },
   done:     { ico: "checkCir", v: "--p-green" },
@@ -2279,12 +2291,13 @@ const flags = { blocked: false, lowbrain: false, hidedone: true, license: false 
 let groupBy = "priority";         // priority | lane | assignee
 let selectMode = false;           // bulk actions inside the Unassigned lane
 const selected = new Set();
-let streak = 7;
+let streak = STATS.streak;
 
 const teamTasks = () => TASKS.filter((t) => !t.space && LANES[t.lane].team);
 /* Day-of-month within August, for the week strip and the distribution chart.
    Null for anything outside August — those simply aren't in this week. */
-const dueDay = (t) => { const m = t.due && t.due.match(/^Aug (\d+)$/); return m ? Number(m[1]) : null; };
+const DUE_RE = new RegExp("^" + MONTH_LABEL + " (\\d+)$");
+const dueDay = (t) => { const m = t.due && t.due.match(DUE_RE); return m ? Number(m[1]) : null; };
 
 /* A comparable date value across months, so "Sep 2" sorts after "Aug 30"
    instead of parsing as null and being mistaken for an undated task. */
@@ -2294,7 +2307,7 @@ function dueValue(t) {
   const m = t.due && t.due.match(/^([A-Za-z]{3}) (\d+)$/);
   return m && MONTHS[m[1]] ? MONTHS[m[1]] * 100 + Number(m[2]) : null;
 }
-const TODAY_VALUE = 800 + TODAY;   // Aug 11
+const TODAY_VALUE = MONTH_NUM * 100 + TODAY;
 
 /* A task can have several owners. `who` stays the primary (it drives the
    distribution chart's row); `co` holds any co-owners. */
@@ -2303,7 +2316,7 @@ const ownerNames = (t) => owners(t).map((o) => PEOPLE[o].name).join(", ") || "Un
 
 /* Deterministic stand-in creation date, so every task shows a real
    "created on" line without hand-authoring 28 of them. */
-const createdOn = (t) => t.created || `Aug ${Math.max(1, (t.s || 10) - 4)}, 2026`;
+const createdOn = (t) => t.created || `${MONTH_LABEL} ${Math.max(1, (t.s || 10) - 4)}`;
 
 /* Tasks held up by this one. Dependencies point backwards by title,
    so being the holdup means reading the chain the other way. */
@@ -2353,6 +2366,25 @@ function renderDashboard() {
   $("#todayCount").textContent = `${today.length} task${today.length === 1 ? "" : "s"}`;
   $("#statToday").textContent = today.length;
   /* #statLow is set by renderQuickWins, so the tile and the list can't disagree */
+
+  /* Headline numbers come from STATS so they reflect real completions rather
+     than figures baked into the markup. */
+  $("#statDone").textContent = STATS.doneWeek;
+  $("#statDoneDelta").textContent = STATS.doneDelta === null
+    ? "no history yet"
+    : `${STATS.doneDelta >= 0 ? "+" : ""}${STATS.doneDelta} vs last week`;
+  const overdue = today.filter((t) => {
+    const v = dueValue(t);
+    return v !== null && v < TODAY_VALUE;
+  }).length;
+  $("#statOverdue").textContent = overdue === 1 ? "1 overdue" : `${overdue} overdue`;
+  $("#streakNum").textContent = streak;
+
+  /* The distribution columns follow the real week, so its label has to as well. */
+  const range = $("#distRange");
+  if (range && WEEK.length) {
+    range.textContent = `${MONTH_LABEL} ${WEEK[0].num} \u2013 ${WEEK[WEEK.length - 1].num}`;
+  }
 
   $("#todayList").innerHTML = today.length
     ? today.map((t) => {
@@ -2482,7 +2514,7 @@ function renderDayPanel() {
   const onDay = TASKS.filter((t) => dueDay(t) === selectedDay);
   const mineCount = onDay.filter((t) => owners(t).includes(current)).length;
 
-  $("#dayPanelTitle").textContent = `${d.full}, Aug ${d.num}${d.today ? " · today" : ""}`;
+  $("#dayPanelTitle").textContent = `${d.full}, ${MONTH_LABEL} ${d.num}${d.today ? " · today" : ""}`;
   $("#dayPanelSub").textContent = onDay.length
     ? `${onDay.length} task${onDay.length === 1 ? "" : "s"} across the team · ${mineCount} yours`
     : "";
@@ -2645,7 +2677,7 @@ function renderOverview() {
 
   /* today, per person */
   const d = WEEK.find((x) => x.num === TODAY);
-  $("#minisDate").textContent = `${d.full}, Aug ${d.num}`;
+  $("#minisDate").textContent = `${d.full}, ${MONTH_LABEL} ${d.num}`;
 
   $("#minis").innerHTML = Object.keys(PEOPLE).map((k) => {
     const items = tt.filter((t) => owners(t).includes(k) && t.s && t.s <= TODAY && t.e >= TODAY && t.status !== "done");
@@ -3775,7 +3807,7 @@ function renderModalFields(t) {
   return `
     ${selects}
     <div class="flabel">Due date</div>
-    <div class="fvalue"><input class="finput" data-field="due" value="${t.due ? esc(t.due) : ""}" placeholder="e.g. Aug 12"></div>
+    <div class="fvalue"><input class="finput" data-field="due" value="${t.due ? esc(t.due) : ""}" placeholder="e.g. ${MONTH_LABEL} 12"></div>
 
     <div class="flabel">Timeline</div>
     <div class="fvalue"><input class="finput" data-field="est" value="${t.est ? esc(t.est) : ""}" placeholder="e.g. 45m"></div>
@@ -4699,7 +4731,7 @@ function quickAdd(input) {
     lane: input.dataset.qaLane || "personal",
     pri: "p3", rank: Math.max(0, ...TASKS.filter((t) => t.pri === "p3").map((t) => t.rank || 0)) + 1,
     who, co: [], space: who,
-    due: input.dataset.qaToday ? `Aug ${TODAY}` : null,
+    due: input.dataset.qaToday ? `${MONTH_LABEL} ${TODAY}` : null,
     est: null, bp: null, status: "todo",
     unsorted: true,
     created: stamp().replace(/,.*/, "") + ", 2026",

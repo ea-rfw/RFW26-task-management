@@ -17,6 +17,7 @@ Run from the repo root:  python3 scripts/build-engine.py
 
 import json
 import pathlib
+import re
 
 import sys
 
@@ -25,16 +26,37 @@ MOCKUP = ROOT / "design" / "rfw-task-space-mockup.html"
 CSS_OUT = ROOT / "src" / "styles" / "rfw.css"
 JS_OUT = ROOT / "src" / "app" / "rfw-engine.js"
 
-# Block boundaries within the mockup, 1-indexed and inclusive.
-CSS_RANGE = (3, 1347)
-# Starts at <div class="app">, which is line 1362 — deliberately skipping the
-# mockup's "Visual mockup / not wired to the database" banner on lines
-# 1349-1360, which is false once the engine runs on real rows. Matching that
-# banner with a regex is not safe: its lazy match runs past the banner and eats
-# the opening of the app shell.
-SHELL_RANGE = (1362, 1799)
-DATA_RANGE = (1804, 2254)
-LOGIC_RANGE = (2255, 4760)
+# The blocks are located by marker rather than by line number: editing the
+# mockup shifts every line, and a silent mis-split produces a file that fails
+# at runtime instead of at build time.
+CSS_OPEN, CSS_CLOSE = "<style>", "</style>"
+SHELL_OPEN = '<div class="app">'
+SCRIPT_OPEN, SCRIPT_CLOSE = "<script>", "</script>"
+DATA_OPEN = "const ICONS"
+# Everything from the first function declaration onward is render logic.
+LOGIC_OPEN = "function archivePush("
+
+
+def slice_between(text, open_marker, close_marker, what):
+    i = text.find(open_marker)
+    if i < 0:
+        sys.exit(f"could not find {open_marker!r} while locating the {what}")
+    i += len(open_marker)
+    j = text.find(close_marker, i)
+    if j < 0:
+        sys.exit(f"could not find {close_marker!r} while locating the {what}")
+    return text[i:j]
+
+
+# Data the app should read from Supabase rather than from the mockup. Each is
+# rewritten from `const` to `let` so the boot call can replace it. Everything
+# else in the data block — LANES, PRI, STATUS, DAY_TYPES, ICONS, KPI
+# definitions — is configuration and stays exactly as the design defines it.
+LIVE = [
+    "PEOPLE", "TASKS", "CHECKLISTS", "FOCUS", "STICKIES", "NOTEPADS",
+    "COMMENTS", "DONE_TODAY", "ESCALATION", "ARCHIVE", "CHAINS", "ALERTS",
+    "TODAY", "WEEK", "STATS", "MONTH_LABEL", "MONTH_NUM", "KPI_ENTRIES", "KPI_NOTES",
+]
 
 
 def block(lines, span):
@@ -42,16 +64,38 @@ def block(lines, span):
     return "".join(lines[start - 1 : end])
 
 
+def make_overridable(data):
+    """Turn `const NAME =` into `let NAME =` for every live dataset."""
+    for name in LIVE:
+        pattern = re.compile(r"^const %s( *)=" % re.escape(name), re.M)
+        data, n = pattern.subn(r"let %s\1=" % name, data)
+        if n != 1:
+            sys.exit(f"expected one `const {name} =` in the data block, found {n}")
+    return data
+
+
 def main():
     if not MOCKUP.exists():
         sys.exit(f"mockup not found: {MOCKUP}")
 
-    lines = MOCKUP.read_text().splitlines(keepends=True)
+    text = MOCKUP.read_text()
 
-    css = block(lines, CSS_RANGE)
-    shell = block(lines, SHELL_RANGE)
-    data = block(lines, DATA_RANGE)
-    logic = block(lines, LOGIC_RANGE)
+    css = slice_between(text, CSS_OPEN, CSS_CLOSE, "stylesheet")
+    script = slice_between(text, SCRIPT_OPEN, SCRIPT_CLOSE, "script")
+
+    # The shell runs from the app root to the end of the body markup. The
+    # mockup's "Visual mockup / not wired to the database" banner sits above it
+    # and is deliberately left out — it is false once this runs on real rows.
+    shell_start = text.find(SHELL_OPEN)
+    if shell_start < 0:
+        sys.exit("could not find the app root while locating the shell")
+    shell = text[shell_start:text.find(SCRIPT_OPEN, shell_start)].rstrip() + "\n"
+
+    logic_start = script.find(LOGIC_OPEN)
+    if logic_start < 0:
+        sys.exit(f"could not find {LOGIC_OPEN!r} while splitting data from logic")
+    data = script[script.find(DATA_OPEN):logic_start]
+    logic = script[logic_start:]
 
     # Sanity-check the boundaries rather than trusting line numbers blindly —
     # editing the mockup shifts them, and a silent mis-split would produce a
@@ -83,12 +127,17 @@ def main():
         "export const SHELL = " + json.dumps(shell) + ";\n\n"
         "/* The logic installs document-level listeners, so it must run once. */\n"
         "let booted = false;\n\n"
-        "export function bootRfw(root) {\n"
+        "export function bootRfw(root, live) {\n"
         "  if (booted) return;\n"
         "  booted = true;\n"
         "  root.innerHTML = SHELL;\n\n"
-        + data
+        + make_overridable(data)
         + "\n"
+        + "/* Real rows replace the mockup's sample data. Left unset, the design's\n"
+        "   own data still renders, which keeps the mockup usable for design work. */\n"
+        + "if (live) {\n"
+        + "".join(f"  if (live.{n} !== undefined) {n} = live.{n};\n" for n in LIVE)
+        + "}\n\n"
         + logic
         + "\n}\n"
     )

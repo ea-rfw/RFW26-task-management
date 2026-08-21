@@ -10,6 +10,8 @@ export interface TaskRow extends Task {
 export interface Board {
   users: AppUser[];
   tasks: TaskRow[];
+  /** Template task id -> "daily" | "weekly" | "monthly". */
+  cadence: Record<string, string>;
 }
 
 /* One round trip for the whole board. Every page needs the same shape, and the
@@ -18,13 +20,18 @@ export interface Board {
 export async function loadBoard(): Promise<Board> {
   const supabase = await createClient();
 
-  const [{ data: users }, { data: tasks }, { data: links }, { data: deps }] =
+  const [{ data: users }, { data: tasks }, { data: links }, { data: deps }, { data: rules }] =
     await Promise.all([
       supabase.from("users").select("*").order("name"),
       supabase.from("tasks").select("*").order("order_index"),
       supabase.from("task_assignees").select("task_id, user_id"),
       supabase.from("task_dependencies").select("task_id, blocked_by_task_id"),
+      /* The rule points at its template, not the other way round. */
+      supabase.from("recurring_rules").select("task_template_id, frequency"),
     ]);
+
+  const cadence: Record<string, string> = {};
+  (rules ?? []).forEach((r) => { cadence[r.task_template_id] = r.frequency; });
 
   const byTask = new Map<string, string[]>();
   (links ?? []).forEach((l) => {
@@ -55,7 +62,7 @@ export async function loadBoard(): Promise<Board> {
     };
   });
 
-  return { users: (users ?? []) as AppUser[], tasks: rows };
+  return { users: (users ?? []) as AppUser[], tasks: rows, cadence };
 }
 
 export async function loadComments(taskId: string) {
