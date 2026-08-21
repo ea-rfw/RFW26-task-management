@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/globals.css";
 import { createClient } from "@/lib/supabase/client";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
