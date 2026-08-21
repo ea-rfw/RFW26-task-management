@@ -1,4 +1,5 @@
 import { loadBoard, type Board } from "@/lib/data/queries";
+import { getSignedInUser } from "@/lib/data/acting-user";
 import type { AppUser } from "@/types/db";
 
 /* Shapes Supabase rows into the exact structures the v3 engine reads.
@@ -221,6 +222,7 @@ export interface EngineData {
   TASKS: unknown[];
   TODAY: number;
   WEEK: unknown[];
+  ME: string;
   STATS: unknown;
   MONTH_LABEL: string;
   MONTH_NUM: number;
@@ -243,14 +245,20 @@ export interface EngineData {
 }
 
 export async function loadEngineData(): Promise<EngineData | null> {
-  return buildEngineData(await loadBoard());
+  const board = await loadBoard();
+  const me = await getSignedInUser(board.users);
+  if (!me) return null;
+  return buildEngineData(board, new Date(), me);
 }
 
 /* Kept pure and separate from the fetch so it can be exercised against a
    snapshot of the real rows without a database connection. */
 export function buildEngineData(
   board: Board,
-  now: Date = new Date()
+  now: Date = new Date(),
+  /* Who is signed in. Defaults to a Super Admin so the design-check route can
+     render without a session. */
+  me?: AppUser
 ): EngineData | null {
   const { users, tasks, cadence } = board;
   if (!users.length) return null;      // database unreachable or empty
@@ -389,6 +397,7 @@ export function buildEngineData(
   return {
     PEOPLE,
     TASKS,
+    ME: me ? slugOf(me) : (users.find((u) => u.role === "super_admin") ?? users[0]).name.trim().toLowerCase().split(/\s+/)[0],
     TODAY: now.getDate(),
     WEEK: weekAround(now),
     STATS: computeStats(real, now),

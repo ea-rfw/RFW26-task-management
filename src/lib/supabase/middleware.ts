@@ -29,13 +29,16 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  /* The landing page and the static walkthrough are public: the walkthrough
-     holds no real data, and the landing has to be reachable to reach it. */
+  /* Only the sign-in flow itself is public. The app root holds real task data,
+     so it is behind the wall along with everything else.
+
+     /design-check renders the design from a JSON fixture instead of the
+     database and exists only when RFW_FIXTURE points at one, which is never
+     the case in production -- without it the route does not resolve at all. */
   const isPublic =
-    path === "/" ||
-    path.startsWith("/demo") ||
     path.startsWith("/login") ||
-    path.startsWith("/auth");
+    path.startsWith("/auth") ||
+    (path.startsWith("/design-check") && !!process.env.RFW_FIXTURE);
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

@@ -1342,6 +1342,23 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 }
 
 .confetti { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 100; }
+/* ---- week ahead ----
+   A day heading plus its tasks. Days with nothing due are omitted rather than
+   shown empty, so the list stays short enough to read at a glance. */
+.weekahead-range { font-size: 11.5px; color: var(--ink-soft); }
+.weekahead-day + .weekahead-day { margin-top: 10px; }
+.weekahead-daylabel {
+  display: flex; align-items: baseline; gap: 7px;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink-muted);
+  padding: 2px 2px 5px;
+}
+.weekahead-daylabel .tnum {
+  font-size: 10.5px; font-weight: 700; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 1px 6px;
+}
+.weekahead-day.is-today .weekahead-daylabel { color: var(--lane-admin); }
+
 /* ---- save state ----
    A shared task list that silently fails to save is worse than one that
    admits it, so every write reports itself. */
@@ -1418,7 +1435,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
     <div class="topbar">
       <h1 class="page-title" id="pageTitle">Dashboard</h1>
       <div class="topbar-spacer"></div>
-      <div class="viewas">
+      <div class="viewas" id="viewas" hidden>
         <span class="viewas-label">View as</span>
         <div class="viewas-faces" id="viewasFaces"></div>
       </div>
@@ -1523,9 +1540,11 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         </div>
       </div>
 
+      <div id="dashWeek" style="margin-top:14px"></div>
+
       <div class="card" style="margin-top:14px">
         <div class="section-head">
-          <h2>This week</h2>
+          <h2>Across the team</h2>
           <div class="topbar-spacer"></div>
           <span style="font-size:11.5px; color:var(--ink-soft)">Pick a day to look ahead</span>
         </div>
@@ -1998,6 +2017,11 @@ const TODAY = 11;
 /* The design was written against a fixed August. These carry the current
    month so the week strip, the distribution chart and every date label keep
    working after the month rolls over. */
+/* The signed-in person. `current` below is who is being *viewed*, which only
+   a Super Admin can change — permissions are always decided by ME, never by
+   whoever is being viewed, or switching would grant what it displays. */
+const ME = "nataly";
+
 const MONTH_LABEL = "Aug";
 const MONTH_NUM = 8;
 
@@ -2306,7 +2330,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-let current = "nataly";
+let current = ME;
 let selectedDay = TODAY;
 let teamTab = "overview";
 let taskView = "list";
@@ -2435,6 +2459,7 @@ function renderDashboard() {
   renderQuickWins(mine, today);
   renderNeedsSorting();
   renderDoneToday();
+  $("#dashWeek").innerHTML = weekList(current, "Your week");
   renderWeek();
   renderAlerts();
 
@@ -3355,13 +3380,67 @@ const AREA_TONE = {
   business: "--lane-admin", technical: "--lane-technical", legal: "--lane-legal",
   personal: "--lane-personal", household: "--lane-household",
 };
-const areaTone = (key) => AREA_TONE[key] || "--lane-admin";
+const areaTone = (key) =>
+  AREA_TONE[key] || (LANES[key] ? LANES[key].v : "--lane-admin");
 
 /* ---------- Nataly / Jean: the curated Overall board ---------- */
+/* Everything of theirs falling due between Monday and Sunday, grouped by day.
+   Undated work is left out on purpose: it is not due, and padding the week
+   with it would make the list useless for planning. */
+function weekList(who, title) {
+  const groups = WEEK
+    .map((d) => ({
+      d,
+      items: TASKS.filter((t) =>
+        owners(t).includes(who) && t.status !== "done" && dueDay(t) === d.num),
+    }))
+    .filter((g) => g.items.length);
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+  return `
+    <div class="card weekahead">
+      <div class="section-head">
+        <h2>${esc(title)}</h2>
+        <span class="section-count tnum">${total}</span>
+        <div class="topbar-spacer"></div>
+        <span class="weekahead-range">${MONTH_LABEL} ${WEEK[0].num} &ndash; ${WEEK[WEEK.length - 1].num}</span>
+      </div>
+      ${total ? groups.map((g) => `
+        <div class="weekahead-day${g.d.today ? " is-today" : ""}">
+          <div class="weekahead-daylabel">
+            ${g.d.full}${g.d.today ? " &middot; today" : ""}
+            <span class="tnum">${g.items.length}</span>
+          </div>
+          ${g.items.map((t) => `
+            <div class="row" style="cursor:pointer" data-open="${t.id}">
+              <div class="row-main">
+                <div class="row-title">${esc(t.title)}</div>
+                <div class="row-meta">${laneChip(t.lane)}${priChip(t.pri)}</div>
+              </div>
+            </div>`).join("")}
+        </div>`).join("")
+        : `<p class="ms-empty">Nothing of yours is due this week.
+             <br><span style="color:var(--ink-soft)">Give a task a due date and it will appear here.</span></p>`}
+    </div>`;
+}
+
 function focusBoard(who) {
-  const ids = FOCUS[who] || [];
   const dt = DAY_TYPES[dayType[who]];
-  const chosen = ids.map((id) => TASKS.find((t) => t.id === id)).filter(Boolean);
+
+  /* Today's focus is everything due today, plus anything added by hand. What's
+     due is not a choice, so it is never something to curate onto the list --
+     only extra work is. Manual picks that later fall due simply stop being
+     counted twice. */
+  const manual = FOCUS[who] || [];
+  const due = TASKS.filter((t) =>
+    owners(t).includes(who) && t.status !== "done" && dueDay(t) === TODAY);
+  /* Only something added by hand can be taken off again — what's due today is
+     due whether or not it suits the day. */
+  const isManual = (t) => manual.includes(t.id);
+  const extra = manual
+    .map((id) => TASKS.find((t) => t.id === id))
+    .filter((t) => t && !due.some((d) => d.id === t.id));
+  const chosen = [...due, ...extra];
 
   /* Split her picks against the day's head-space ceiling. Anything heavier is
      set aside rather than dropped — she chose it, so it stays visible, just
@@ -3375,19 +3454,37 @@ function focusBoard(who) {
   const load = picked.reduce((n, t) => n + estMinutes(t), 0);
   const brain = picked.reduce((n, t) => n + (t.bp || 0), 0);
   const over = load > dt.cap;
-  const canCurate = PEOPLE[current].role === "Super Admin";
+  /* Anyone can add to their own day. A Super Admin viewing someone else's
+     space can too, which is what the switcher is for. */
+  const canCurate = true;
 
   /* One column per area she owns, in her tab order. Empty columns stay —
      "nothing legal today" is worth seeing at a glance, and a stable set of
      columns is easier to read each morning than a list that reshuffles. */
-  const areas = (PEOPLE[who].tabs || []).map((label) => {
-    const key = label.toLowerCase();
-    const lanes = TAB_LANES[key] || [];
-    return { key, label, items: picked.filter((t) => lanes.includes(t.lane)) };
-  });
+  /* Tabbed spaces group the day by their own areas. Everyone else has no tabs
+     to group by, so the columns come from the lanes their work is actually in
+     -- otherwise the gallery renders no columns and the day looks empty even
+     when it isn't. */
+  const areas = PEOPLE[who].tabs
+    ? PEOPLE[who].tabs.map((label) => {
+        const key = label.toLowerCase();
+        const lanes = TAB_LANES[key] || [];
+        return { key, label, items: picked.filter((t) => lanes.includes(t.lane)) };
+      })
+    : [...new Set(picked.map((t) => t.lane))].map((lane) => ({
+        key: lane,
+        label: LANES[lane] ? LANES[lane].label : lane,
+        items: picked.filter((t) => t.lane === lane),
+      }));
 
-  /* Curation draws from what's actually due — Focus is a subset of Today. */
-  const candidates = todayDue(who).filter((t) => !ids.includes(t.id));
+  /* Everything due today is already on the board, so curation offers the work
+     that isn't: undated tasks, and anything dated later that could be pulled
+     forward. Offering what's already there would just be noise. */
+  const candidates = TASKS.filter((t) =>
+    owners(t).includes(who) &&
+    t.status !== "done" &&
+    !chosen.some((c) => c.id === t.id) &&
+    dueDay(t) !== TODAY);
 
   return `
     <div class="focus-top">
@@ -3432,7 +3529,7 @@ function focusBoard(who) {
                 ${icon("bulb", 11)} ${t.bp} · over the ${dt.maxBp} ceiling
               </span>
             </button>
-            ${curating ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
+            ${curating && isManual(t) ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
           </div>`).join("")}
       </div>` : ""}
 
@@ -3453,7 +3550,7 @@ function focusBoard(who) {
                         <div class="fcard-top">
                           <button class="row-check" data-check="${t.id}" aria-label="Mark done"></button>
                           <button class="fcard-title" data-open="${t.id}">${esc(t.title)}</button>
-                          ${curating ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
+                          ${curating && isManual(t) ? `<button class="focus-x" data-unpin="${who}:${t.id}" aria-label="Take off today">${icon("close", 12)}</button>` : ""}
                         </div>
                         <div class="fcard-meta">
                           ${laneChip(t.lane)}${priChipShort(t.pri)}
@@ -3502,7 +3599,9 @@ function renderMySpace() {
      Super admins get the focus board on top and lane tabs at the foot. */
   if (p.layout === "workspace") {
     el.innerHTML = `
+      ${focusBoard(current)}
       ${checklistBlock(current)}
+      ${weekList(current, "This week")}
       <div class="ms-split">
         <div class="ms-main-col">
           ${todayPanel(current)}
@@ -3526,6 +3625,7 @@ function renderMySpace() {
   el.innerHTML = `
     ${focusBoard(current)}
     ${checklistBlock(current)}
+    ${weekList(current, "This week")}
     <div class="ms-rail-split">
       <div class="ms-main-col">
         ${todayPanel(current)}
@@ -4096,6 +4196,11 @@ function celebrate(el) {
    WIRING
    ============================================================ */
 function renderViewAs() {
+  /* Standard users only ever see their own space, so the switcher is not
+     merely inert for them — it is not rendered. */
+  const maySwitch = PEOPLE[ME] && PEOPLE[ME].role === "Super Admin";
+  $("#viewas").hidden = !maySwitch;
+  if (!maySwitch) return;
   $("#viewasFaces").innerHTML = Object.keys(PEOPLE).map((k) => `
     <button class="viewas-face" data-person="${k}" aria-pressed="${k === current}"
             style="color: var(--p-${PEOPLE[k].color})" title="View as ${esc(PEOPLE[k].name)}">
@@ -4256,7 +4361,13 @@ document.addEventListener("click", (e) => {
 
   /* view-as */
   const person = e.target.closest("[data-person]");
-  if (person) { current = person.dataset.person; renderAll(); return; }
+  if (person) {
+    if (PEOPLE[ME] && PEOPLE[ME].role === "Super Admin") {
+      current = person.dataset.person;
+      renderAll();
+    }
+    return;
+  }
 
   /* lane filter */
   const lane = e.target.closest("[data-lane]");
