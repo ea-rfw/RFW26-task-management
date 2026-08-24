@@ -37,7 +37,7 @@ export async function updateSession(request: NextRequest) {
      the case in production -- without it the route does not resolve at all. */
   const isPublic =
     path.startsWith("/login") ||
-    path.startsWith("/auth") ||
+    path.startsWith("/logout") ||
     (path.startsWith("/design-check") && !!process.env.RFW_FIXTURE);
 
   if (!user && !isPublic) {
