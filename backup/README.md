@@ -1,0 +1,38 @@
+# Backup
+
+`database-snapshot.json` is a point-in-time copy of everything the team has
+entered. The repository holds the *code*; this holds the *content*. Losing the
+Supabase project without one of these loses the task list, and no amount of
+redeploying brings it back.
+
+## What is in it
+
+Every row of `users`, `tasks` (real and recurring templates), `task_assignees`,
+`task_dependencies`, `recurring_rules`, `comments`, `stickies`, `notepads`,
+`focus_picks`, `archive_entries`, `kpi_entries` and `kpi_notes`, with their
+real ids so relationships survive a restore.
+
+Passwords are **not** in here. They live in `auth.users`, and migration
+`011_password_accounts.sql` recreates the five accounts from scratch.
+
+## Refreshing it
+
+The snapshot is only as good as its date — check `exported_at` at the top of
+the file before trusting it. To take a fresh one, run the query in
+`scripts/snapshot.sql` against the project and save the single returned value
+over `database-snapshot.json`.
+
+Worth doing after any week of real use, and before any migration that changes
+the shape of the data.
+
+## Restoring
+
+Into an empty project:
+
+1. Run `supabase/migrations/*.sql` in order. That rebuilds the schema, the
+   policies and the five sign-in accounts.
+2. Load the snapshot with `scripts/restore.mjs`, which inserts each table in
+   dependency order and preserves ids.
+
+The order matters: `tasks` references `users`, and `task_assignees`,
+`task_dependencies` and `recurring_rules` all reference `tasks`.
