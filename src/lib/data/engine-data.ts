@@ -134,6 +134,14 @@ function fmtWhen(at: string, now: Date): string {
 
 /* The KPI definitions the design ships, by id. Kept here so a KPI that has
    never been recorded still gets an empty series to type into. */
+/* Lane labels, matching the design's own. */
+const LANE_LABELS: Record<string, string> = {
+  admin: "Admin", legal: "Legal", compliance: "Compliance", financial: "Financial",
+  practice: "Practice", supplements: "Supplements", marketing: "Marketing",
+  technical: "Technical", non_profit: "Non-profit", personal: "Personal",
+  household: "Household",
+};
+
 const KPI_IDS = [
   "patients", "newpat", "refcontact", "reffollow", "refconv", "gross",
   "claims", "noshows", "noshowrate", "daystoappt", "reviews",
@@ -357,15 +365,49 @@ export function buildEngineData(
     if (who && id && FOCUS[who]) FOCUS[who].push(id);
   });
 
-  const ARCHIVE = perPerson<unknown[]>(() => []);
+  /* The archive is every finished task plus the notes, stickies and routines
+     that were filed by hand. Task entries are derived from the task itself
+     rather than stored: a completed task is already the record, and a stored
+     copy would go stale the moment it was reopened or renamed. That also
+     means work finished before any of this existed still shows up. */
+  const ARCHIVE: Record<string, { at: string; entry: Record<string, unknown> }[]> =
+    Object.fromEntries(Object.keys(userIds).map((s) => [s, []]));
+
   board.archive.forEach((a) => {
     const who = slugs.get(a.user_id);
-    if (who && ARCHIVE[who]) {
-      ARCHIVE[who].push({
+    if (!who || !ARCHIVE[who]) return;
+    ARCHIVE[who].push({
+      at: a.created_at,
+      entry: {
         id: a.client_id ?? "a" + a.created_at, kind: a.kind, text: a.body,
         meta: a.meta, when: fmtWhen(a.created_at, now),
+      },
+    });
+  });
+
+  real.forEach((t) => {
+    if (t.status !== "done" || !t.completed_at) return;
+    t.assignees.forEach((uidv) => {
+      const who = slugs.get(uidv);
+      if (!who || !ARCHIVE[who]) return;
+      ARCHIVE[who].push({
+        at: t.completed_at!,
+        entry: {
+          id: "t" + t.id, kind: "task", text: t.title,
+          meta: LANE_LABELS[t.lane] ?? t.lane,
+          when: fmtWhen(t.completed_at!, now),
+          taskId: idOf.get(t.id), derived: true,
+        },
       });
-    }
+    });
+  });
+
+  /* Newest first, so it reads as a diary. */
+  const ARCHIVE_OUT: Record<string, unknown[]> = {};
+  Object.entries(ARCHIVE).forEach(([who, rows]) => {
+    ARCHIVE_OUT[who] = rows
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .map((r) => r.entry);
   });
 
   /* Comments are keyed by the engine's integer task id. */
@@ -409,7 +451,7 @@ export function buildEngineData(
     COMMENTS,
     DONE_TODAY,
     ESCALATION: {},
-    ARCHIVE,
+    ARCHIVE: ARCHIVE_OUT,
     CHAINS: {},
     ALERTS: perPerson<unknown[]>(() => []),
     ...kpi,

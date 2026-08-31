@@ -501,6 +501,34 @@ let ARCHIVE = {
 };
 let archiveFilter = "all";  // all | task | sticky | note | routine
 
+/* Finishing a task files it, whichever route finished it: the round tick, the
+   status dropdown in the detail modal, or a bulk action. It is filed to the
+   people who own the task rather than to whoever happened to be looking —
+   otherwise a Super Admin ticking someone else's work files it into their own
+   archive and the owner never sees it. */
+function archiveTask(t) {
+  if (!t || t.status !== "done") return;
+  owners(t).forEach((who) => {
+    const list = (ARCHIVE[who] ||= []);
+    if (list.some((a) => a.taskId === t.id)) return;
+    archivePush(who, "task", t.title, LANES[t.lane] ? LANES[t.lane].label : t.lane);
+    /* Marked as derived: a finished task is already a record of itself, so
+       this entry is rebuilt from the task on every load rather than stored.
+       Storing it as well would leave a stale copy behind if the task were
+       later reopened or renamed. */
+    Object.assign(list[0], { taskId: t.id, derived: true });
+  });
+}
+
+/* Reopening something takes it back off the shelf, so the archive stays a
+   record of what is actually finished. */
+function unarchiveTask(t) {
+  if (!t) return;
+  owners(t).forEach((who) => {
+    ARCHIVE[who] = (ARCHIVE[who] || []).filter((a) => a.taskId !== t.id);
+  });
+}
+
 
 /* Real rows replace the mockup's sample data. Left unset, the design's
    own data still renders, which keeps the mockup usable for design work. */
@@ -2949,11 +2977,8 @@ document.addEventListener("click", async (e) => {
       const t = TASKS.find((x) => x.id === Number(chk.dataset.check));
       if (t) {
         t.status = "done";
-        const e2 = ARCHIVE[current] || [];
-        if (!e2.some((a) => a.taskId === t.id)) {
-          archivePush(current, "task", t.title, LANES[t.lane].label);
-          (ARCHIVE[current][0] || {}).taskId = t.id;
-        }
+        t.completedOn = TODAY_ISO;
+        archiveTask(t);
       }
       celebrate(chk);
       streak++;
@@ -2961,7 +2986,16 @@ document.addEventListener("click", async (e) => {
       n.textContent = streak;
       n.animate([{ transform: "scale(.6)", opacity: .4 }, { transform: "scale(1.15)" }, { transform: "scale(1)" }],
         { duration: 420, easing: "ease-out" });
+    } else {
+      /* Unticking reopens the task, so it comes back off the shelf too. */
+      const t = TASKS.find((x) => x.id === Number(chk.dataset.check));
+      if (t) {
+        t.status = "todo";
+        delete t.completedOn;
+        unarchiveTask(t);
+      }
     }
+    renderAll();
     return;
   }
 
@@ -3231,6 +3265,12 @@ document.addEventListener("change", async (e) => {
   const label = spec ? spec.label : (key === "due" ? "Due date" : "Timeline");
   const shown = spec ? spec.text(t[key]) : (t[key] || "none");
   if (before !== t[key]) {
+    /* Marking a task done from the dropdown files it exactly as ticking it
+       does; moving it back off "done" takes it out again. */
+    if (key === "status") {
+      if (t.status === "done") { t.completedOn = TODAY_ISO; archiveTask(t); }
+      else { delete t.completedOn; unarchiveTask(t); }
+    }
     /* Giving a jotted task a lane or a priority is what "sorting" means, so
        the nudge stops counting it once either is set deliberately. */
     if (t.unsorted && (key === "lane" || key === "pri")) delete t.unsorted;
@@ -3471,7 +3511,12 @@ if (persist) {
       .forEach(([bucket, op]) => {
         Object.keys(next[bucket]).forEach((who) => {
           if (!same(next[bucket][who], prev[bucket][who])) {
-            ops.push({ op, who, list: next[bucket][who] });
+            /* A finished task is its own archive record, rebuilt on load, so
+               those entries are never written back. */
+            const list = bucket === "archive"
+              ? (next[bucket][who] || []).filter((a) => !a.derived)
+              : next[bucket][who];
+            ops.push({ op, who, list });
           }
         });
       });

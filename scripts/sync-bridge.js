@@ -109,7 +109,12 @@ if (persist) {
       .forEach(([bucket, op]) => {
         Object.keys(next[bucket]).forEach((who) => {
           if (!same(next[bucket][who], prev[bucket][who])) {
-            ops.push({ op, who, list: next[bucket][who] });
+            /* A finished task is its own archive record, rebuilt on load, so
+               those entries are never written back. */
+            const list = bucket === "archive"
+              ? (next[bucket][who] || []).filter((a) => !a.derived)
+              : next[bucket][who];
+            ops.push({ op, who, list });
           }
         });
       });
