@@ -1390,6 +1390,27 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .login-go { margin-top: 18px; justify-content: center; padding: 11px; font-size: 14px; }
 .login-go[disabled] { opacity: .5; cursor: default; }
 
+/* ---- ask ----
+   Replaces window.confirm and window.prompt. The native ones sit outside the
+   app, look like a browser warning rather than part of the product, and on
+   some setups can be suppressed entirely — which would silently skip the
+   confirmation before a delete. */
+.ask {
+  width: min(400px, 92vw); background: var(--surface);
+  border-radius: 20px; padding: 22px 22px 18px; box-shadow: var(--shadow-lift);
+}
+.ask-title { font-size: 16px; }
+.ask-body { margin-top: 7px; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+.ask-input {
+  font: inherit; font-size: 14px; color: var(--ink); width: 100%; margin-top: 14px;
+  border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px;
+}
+.ask-input:focus-visible { outline: 2px solid var(--lane-admin); outline-offset: 1px; }
+.ask-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.ask-foot .btn { padding: 8px 15px; }
+.btn-danger { background: var(--pri-p1); color: #fff; }
+.btn-danger:hover { filter: brightness(.95); }
+
 /* ---- search ----
    Lives in the top bar so it works from any page, and returns everything the
    viewer can see rather than only what the current page happens to list. */

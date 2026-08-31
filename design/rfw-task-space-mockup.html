@@ -1391,6 +1391,27 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .login-go { margin-top: 18px; justify-content: center; padding: 11px; font-size: 14px; }
 .login-go[disabled] { opacity: .5; cursor: default; }
 
+/* ---- ask ----
+   Replaces window.confirm and window.prompt. The native ones sit outside the
+   app, look like a browser warning rather than part of the product, and on
+   some setups can be suppressed entirely — which would silently skip the
+   confirmation before a delete. */
+.ask {
+  width: min(400px, 92vw); background: var(--surface);
+  border-radius: 20px; padding: 22px 22px 18px; box-shadow: var(--shadow-lift);
+}
+.ask-title { font-size: 16px; }
+.ask-body { margin-top: 7px; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+.ask-input {
+  font: inherit; font-size: 14px; color: var(--ink); width: 100%; margin-top: 14px;
+  border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px;
+}
+.ask-input:focus-visible { outline: 2px solid var(--lane-admin); outline-offset: 1px; }
+.ask-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.ask-foot .btn { padding: 8px 15px; }
+.btn-danger { background: var(--pri-p1); color: #fff; }
+.btn-danger:hover { filter: brightness(.95); }
+
 /* ---- search ----
    Lives in the top bar so it works from any page, and returns everything the
    viewer can see rather than only what the current page happens to list. */
@@ -1862,6 +1883,18 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 </div>
 
 <!-- ===================== NEW TASK ===================== -->
+<div class="backdrop" id="askBackdrop" hidden>
+  <div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askBody">
+    <h3 class="ask-title" id="askTitle"></h3>
+    <p class="ask-body" id="askBody"></p>
+    <input class="ask-input" id="askInput" hidden aria-labelledby="askTitle">
+    <div class="ask-foot">
+      <button class="btn btn-quiet" id="askCancel">Cancel</button>
+      <button class="btn btn-primary" id="askOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <div class="backdrop" id="ntBackdrop" hidden>
   <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="ntHeading">
     <div class="modal-head">
@@ -1968,7 +2001,7 @@ const PEOPLE = {
              layout: "tabs",      tabs: ["Business", "Technical", "Personal"] },
   eulanne: { name: "Eulanne", color: "blue",   role: "Standard", layout: "workspace" },
   heather: { name: "Heather", color: "yellow", role: "Standard", layout: "workspace" },
-  arlene:  { name: "Arlene",  color: "orange", role: "Standard", layout: "workspace" },
+  arleen:  { name: "Arleen",  color: "orange", role: "Standard", layout: "workspace" },
 };
 
 /* ============================================================
@@ -2083,13 +2116,13 @@ const TASKS = [
   { id: 48, title: "Pull HeadStrong/Ripley payment history", chain: "headstrong", lane: "financial", pri: "p3", rank: 9, who: "eulanne", status: "todo", desc: "Hand dates and amounts to Heather for bank verification." },
   { id: 49, title: "Set up 1Password as a shared vault", lane: "technical", pri: "p3", rank: 10, who: "eulanne", status: "todo", desc: "Password security management." },
   { id: 50, title: "Follow up Colorado law firm contacts", lane: "marketing", pri: "p3", rank: 11, who: "eulanne", status: "todo", desc: "Legal / Referral growth." },
-  { id: 51, title: "Connect temp sensors", lane: "household", pri: "p4", rank: 15, who: "arlene", status: "todo", desc: "Household setup." },
+  { id: 51, title: "Connect temp sensors", lane: "household", pri: "p4", rank: 15, who: "arleen", status: "todo", desc: "Household setup." },
   { id: 52, title: "Pilates studio", lane: "personal", pri: "p3", rank: 12, who: "nataly", space: "nataly", status: "todo", desc: "Fitness scheduling." },
   { id: 53, title: "Pet insurance setup", lane: "personal", pri: "p3", rank: 13, who: "nataly", space: "nataly", status: "progress", s: 14, e: 16, desc: "Coverage finalization." },
   { id: 54, title: "Create SOP for workflow of scanned mail", lane: "admin", pri: "p3", rank: 14, who: "eulanne", status: "todo" },
-  { id: 55, title: "create inventory spread sheet", lane: "compliance", pri: "p2", rank: 7, who: "nataly", co: ["arlene"], space: "nataly", status: "todo", desc: "Physical stock in office" },
-  { id: 56, title: "Get boxes for inventory in office 9", lane: "admin", pri: "p2", rank: 8, who: "arlene", status: "todo" },
-  { id: 57, title: "Inventory check every monday am", lane: "admin", pri: "p3", rank: 15, who: "arlene", status: "todo" },
+  { id: 55, title: "create inventory spread sheet", lane: "compliance", pri: "p2", rank: 7, who: "nataly", co: ["arleen"], space: "nataly", status: "todo", desc: "Physical stock in office" },
+  { id: 56, title: "Get boxes for inventory in office 9", lane: "admin", pri: "p2", rank: 8, who: "arleen", status: "todo" },
+  { id: 57, title: "Inventory check every monday am", lane: "admin", pri: "p3", rank: 15, who: "arleen", status: "todo" },
   { id: 58, title: "assign task of ordering inventory every monday and create sop", lane: "admin", pri: "p2", rank: 9, who: "heather", status: "todo" },
   { id: 59, title: "Review AI Instructions for CT charts", lane: "practice", pri: "p2", rank: 10, who: "nataly", est: "4h", status: "todo" },
   { id: 60, title: "Redo RFW paperwork", lane: "practice", pri: "p3", rank: 16, who: "nataly", status: "todo", desc: "(est. 1 week)" },
@@ -2177,7 +2210,7 @@ const ALERTS = {
     { type: "done", who: "nataly", text: "finished <b>Complete OSBN Oregon CE requirements</b> — your renewal is unblocked", time: "1 hour ago", unread: true },
     { type: "comment", who: "eulanne", text: "commented on <b>Verify HeadStrong/Ripley payments against bank deposits</b>", time: "Yesterday", unread: true },
   ],
-  arlene: [
+  arleen: [
     { type: "assigned", who: "heather", text: "handed you <b>Communicating with vendors</b> as a daily routine", time: "Today", unread: true },
     { type: "assigned", who: "nataly", text: "handed you <b>Mailing labs out</b>", time: "Aug 9", unread: false },
   ],
@@ -2212,14 +2245,14 @@ const STICKIES = {
     { id: "h1", text: "Solar repair — two quotes in, waiting on the third.", when: "Today", tone: "yellow" },
     { id: "h2", text: "OSBN survey done? Check before the renewal deadline.", when: "Yesterday", tone: "orange" },
   ],
-  arlene: [
+  arleen: [
     { id: "a1", text: "Need more boxes before the office inventory count.", when: "Yesterday", tone: "orange" },
   ],
 };
 
 /* Long-form scratch space, separate from the stickies. */
 const NOTEPADS = {
-  arlene: "Supply closet reorg ideas:\n- gloves + masks on the eye-level shelf\n- paper goods bottom, they're heavy\n- label maker is in the second drawer",
+  arleen: "Supply closet reorg ideas:\n- gloves + masks on the eye-level shelf\n- paper goods bottom, they're heavy\n- label maker is in the second drawer",
   eulanne: "", heather: "", jean: "", nataly: "",
 };
 
@@ -2233,7 +2266,7 @@ const FOCUS = {
   jean: [70, 72],
   eulanne: [23],
   heather: [16],
-  arlene: [56],
+  arleen: [56],
 };
 
 /* Appointment days get a lighter load than open days. */
@@ -2249,7 +2282,7 @@ const DAY_TYPES = {
   deep:        { label: "Deep work day",   cap: 420, maxBp: 5,
                  hint: "Room for the heavy, high-focus items." },
 };
-const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arlene: "regular" };
+const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arleen: "regular" };
 
 /* ============================================================
    RECURRING CHECKLISTS — one per person.
@@ -2290,7 +2323,7 @@ const CHECKLISTS = {
       { t: "Communicating with bank", done: true },
     ]},
   ],
-  arlene: [
+  arleen: [
     { title: "Daily", items: [
       { t: "Scanning mail", done: true },
       { t: "Communicating with vendors", done: false },
@@ -2356,7 +2389,7 @@ const DONE_TODAY = {
   jean:   [],
   eulanne:["Verify Nate-era HR contracts"],
   heather:[],
-  arlene: [],
+  arleen: [],
 };
 
 /* Who to escalate to when something is blocked or stuck. */
@@ -2433,7 +2466,7 @@ const PULSE = {
 };
 
 const ARCHIVE = {
-  nataly: [], jean: [], eulanne: [], heather: [], arlene: [],
+  nataly: [], jean: [], eulanne: [], heather: [], arleen: [],
 };
 let archiveFilter = "all";  // all | task | sticky | note | routine
 
@@ -3531,7 +3564,7 @@ const CHECKLIST_NOTE = {
   jean:    "admin routine",
   eulanne: "front desk",
   heather: "clinical + inventory",
-  arlene:  "household + office",
+  arleen:  "household + office",
 };
 
 /* A representative colour per area. Business spans several lanes, so it takes
@@ -4383,6 +4416,60 @@ function renderRail() {
 }
 
 /* ============================================================
+   ASK — the app's own confirm and prompt
+   ============================================================ */
+let askSettle = null;
+
+/* Resolves with false / null when dismissed, or true / the typed string. */
+function ask({ title, body = "", ok = "Confirm", danger = false, input = null }) {
+  const box = $("#askBackdrop");
+  const field = $("#askInput");
+  const okBtn = $("#askOk");
+
+  $("#askTitle").textContent = title;
+  $("#askBody").textContent = body;
+  $("#askBody").hidden = !body;
+  okBtn.textContent = ok;
+  okBtn.className = `btn ${danger ? "btn-danger" : "btn-primary"}`;
+
+  field.hidden = input === null;
+  field.value = input ?? "";
+
+  box.hidden = false;
+  (input === null ? okBtn : field).focus();
+  if (input !== null) field.select();
+
+  return new Promise((resolve) => { askSettle = resolve; });
+}
+
+function closeAsk(value) {
+  if (!askSettle) return;
+  $("#askBackdrop").hidden = true;
+  const settle = askSettle;
+  askSettle = null;
+  settle(value);
+}
+
+const askValue = () => {
+  const field = $("#askInput");
+  return field.hidden ? true : field.value.trim() || null;
+};
+
+document.addEventListener("click", async (e) => {
+  if (!askSettle) return;
+  if (e.target.closest("#askOk")) { closeAsk(askValue()); return; }
+  if (e.target.closest("#askCancel") || e.target.id === "askBackdrop") {
+    closeAsk($("#askInput").hidden ? false : null);
+  }
+});
+
+document.addEventListener("keydown", async (e) => {
+  if (!askSettle) return;
+  if (e.key === "Escape") { e.preventDefault(); closeAsk($("#askInput").hidden ? false : null); }
+  else if (e.key === "Enter" && e.target.id !== "askCancel") { e.preventDefault(); closeAsk(askValue()); }
+});
+
+/* ============================================================
    SEARCH
    Returns everything the viewer can see, not only what the current page
    lists — which is the point of it: the task you are hunting for is usually
@@ -4467,7 +4554,7 @@ document.addEventListener("input", (e) => {
   renderSearch();
 });
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   const hit = e.target.closest("[data-hit]");
   if (hit) { openHit(Number(hit.dataset.hit)); return; }
   /* Clicking anywhere else puts the results away. */
@@ -4477,7 +4564,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-document.addEventListener("keydown", (e) => {
+document.addEventListener("keydown", async (e) => {
   const input = $("#searchInput");
   if (!input) return;
 
@@ -4525,7 +4612,7 @@ function showPage(page) {
   if (page === "team" && teamTab === "overview") requestAnimationFrame(drawGanttLinks);
 }
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   /* ---------- KPI ---------- */
   const kper = e.target.closest("[data-kpiperiod]");
   if (kper) { kpiPeriod = kper.dataset.kpiperiod; renderKpi(); return; }
@@ -4556,8 +4643,10 @@ document.addEventListener("click", (e) => {
 
   const arcDel = e.target.closest("[data-arcdel]");
   if (arcDel) {
-    if (!confirm("Delete this permanently? It won't be recoverable.")) return;
-    ARCHIVE[current] = (ARCHIVE[current] || []).filter((a) => a.id !== arcDel.dataset.arcdel);
+    const arcId = arcDel.dataset.arcdel;
+    if (!await ask({ title: "Delete this permanently?",
+                     body: "It won't be recoverable.", ok: "Delete", danger: true })) return;
+    ARCHIVE[current] = (ARCHIVE[current] || []).filter((a) => a.id !== arcId);
     renderArchive();
     return;
   }
@@ -4567,7 +4656,9 @@ document.addEventListener("click", (e) => {
   if (delTask) {
     const t = TASKS.find((x) => x.id === Number(delTask.dataset.deltask));
     if (!t) return;
-    if (!confirm(`Delete "${t.title}"? This removes it entirely — archive it instead if you just finished it.`)) return;
+    if (!await ask({ title: `Delete "${t.title}"?`,
+                     body: "This removes it entirely. If you have just finished it, tick it off instead — that keeps it in the archive.",
+                     ok: "Delete", danger: true })) return;
     TASKS.splice(TASKS.indexOf(t), 1);
     delete COMMENTS[t.id];
     closeModal();
@@ -4580,15 +4671,17 @@ document.addEventListener("click", (e) => {
     const [who, nid] = editSticky.dataset.editsticky.split(":");
     const note = (STICKIES[who] || []).find((n) => n.id === nid);
     if (!note) return;
-    const next = prompt("Edit this note:", note.text);
-    if (next !== null && next.trim()) { note.text = next.trim(); renderMySpace(); }
+    const next = await ask({ title: "Edit this note", ok: "Save", input: note.text });
+    if (next) { note.text = next; renderMySpace(); }
     return;
   }
 
   const delSticky = e.target.closest("[data-delsticky]");
   if (delSticky) {
     const [who, nid] = delSticky.dataset.delsticky.split(":");
-    if (!confirm("Delete this note? Pulling it off the board archives it instead.")) return;
+    if (!await ask({ title: "Delete this note?",
+                     body: "Pulling it off the board archives it instead, so you can still find it later.",
+                     ok: "Delete", danger: true })) return;
     STICKIES[who] = (STICKIES[who] || []).filter((n) => n.id !== nid);
     renderMySpace();
     return;
@@ -4599,7 +4692,7 @@ document.addEventListener("click", (e) => {
     const [id, i] = editCom.dataset.editcom.split(":").map(Number);
     const c = (COMMENTS[id] || [])[i];
     if (!c) return;
-    const next = prompt("Edit your comment:", c.text);
+    const next = await ask({ title: "Edit your comment", ok: "Save", input: c.text });
     if (next !== null && next.trim()) { c.text = next.trim(); c.edited = true; renderModal(); }
     return;
   }
@@ -4607,7 +4700,7 @@ document.addEventListener("click", (e) => {
   const delCom = e.target.closest("[data-delcom]");
   if (delCom) {
     const [id, i] = delCom.dataset.delcom.split(":").map(Number);
-    if (!confirm("Delete this comment?")) return;
+    if (!await ask({ title: "Delete this comment?", ok: "Delete", danger: true })) return;
     (COMMENTS[id] || []).splice(i, 1);
     renderModal();
     return;
@@ -4872,7 +4965,7 @@ document.addEventListener("click", (e) => {
   const addSticky = e.target.closest("[data-addsticky]");
   if (addSticky) {
     const who = addSticky.dataset.addsticky;
-    const text = prompt("What's on your mind?");
+    const text = await ask({ title: "New note", body: "What's on your mind?", ok: "Add", input: "" });
     if (text && text.trim()) {
       const tones = ["blue", "purple", "yellow", "orange", "green", "pink"];
       (STICKIES[who] ||= []).unshift({
@@ -4914,7 +5007,7 @@ document.addEventListener("click", (e) => {
     const [who, ci] = clAdd.dataset.cladd.split(":");
     const group = CHECKLISTS[who]?.[Number(ci)];
     if (!group) return;
-    const t = prompt(`New ${group.title.toLowerCase()} item:`);
+    const t = await ask({ title: `New ${group.title.toLowerCase()} item`, ok: "Add", input: "" });
     if (t && t.trim()) {
       group.items.push({ t: t.trim(), done: false });
       renderMySpace();
@@ -5049,7 +5142,9 @@ document.addEventListener("click", (e) => {
 
   if (e.target.closest("#modalDel") && openTaskId) {
     const t = TASKS.find((x) => x.id === openTaskId);
-    if (t && confirm(`Delete "${t.title}"? This removes it entirely — tick it off instead if you've just finished it.`)) {
+    if (t && await ask({ title: `Delete "${t.title}"?`,
+                        body: "This removes it entirely. If you have just finished it, tick it off instead — that keeps it in the archive.",
+                        ok: "Delete", danger: true })) {
       TASKS.splice(TASKS.indexOf(t), 1);
       delete COMMENTS[t.id];
       closeModal();
@@ -5061,7 +5156,7 @@ document.addEventListener("click", (e) => {
 });
 
 /* field edits inside the detail modal */
-document.addEventListener("change", (e) => {
+document.addEventListener("change", async (e) => {
   if (e.target.id === "ntSpace") { ntDraft.space = e.target.value; updateNtScope(); return; }
   const f = e.target.closest("[data-field]");
   if (!f || !openTaskId) return;
@@ -5155,7 +5250,7 @@ function quickAdd(input) {
   renderAll();
 }
 
-document.addEventListener("keydown", (e) => {
+document.addEventListener("keydown", async (e) => {
   const qa = e.target.closest("[data-quickadd]");
   if (qa && e.key === "Enter") {
     e.preventDefault();
