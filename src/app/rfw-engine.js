@@ -1630,6 +1630,10 @@ function weekList(who, title) {
 
 function focusBoard(who) {
   const dt = DAY_TYPES[dayType[who]];
+  /* Planning the day against a head-space budget is Nataly's; for everyone
+     else the day is simply what is due plus what they added, with no ceiling
+     to push work past. */
+  const plansBrainPower = !!PEOPLE[who].brainPower;
 
   /* Today's focus is everything due today, plus anything added by hand. What's
      due is not a choice, so it is never something to curate onto the list --
@@ -1650,16 +1654,19 @@ function focusBoard(who) {
      set aside rather than dropped — she chose it, so it stays visible, just
      not as part of today's plan. Switching the day type moves items between
      the two lists, which is the point of the toggle. */
-  const picked = chosen.filter((t) => (t.bp || 0) <= dt.maxBp);
-  const heavy  = chosen.filter((t) => (t.bp || 0) >  dt.maxBp);
+  const picked = plansBrainPower ? chosen.filter((t) => (t.bp || 0) <= dt.maxBp) : chosen;
+  const heavy  = plansBrainPower ? chosen.filter((t) => (t.bp || 0) >  dt.maxBp) : [];
 
   /* The meter measures what she's actually planning to do, so set-aside items
      don't inflate it. */
   const load = picked.reduce((n, t) => n + estMinutes(t), 0);
   const brain = picked.reduce((n, t) => n + (t.bp || 0), 0);
-  const over = load > dt.cap;
-  /* Anyone can add to their own day. A Super Admin viewing someone else's
-     space can too, which is what the switcher is for. */
+  /* Without a day-type budget there is no such thing as over. */
+  const over = plansBrainPower && load > dt.cap;
+  /* Two different things, and they were briefly conflated. Anyone can add to
+     their own day. Planning that day against brain power is Nataly's -- she
+     is the one who works to a head-space budget, and for everyone else a
+     "deep work day" toggle is a control with nothing behind it. */
   const canCurate = true;
 
   /* One column per area she owns, in her tab order. Empty columns stay —
@@ -1694,14 +1701,15 @@ function focusBoard(who) {
     <div class="focus-top">
       <div>
         <h2 class="focus-h">Today's focus</h2>
-        <p class="focus-sub">${esc(dt.hint)}</p>
+        <p class="focus-sub">${esc(plansBrainPower ? dt.hint : "Everything due today, plus anything you add.")}</p>
       </div>
       <div class="topbar-spacer"></div>
-      ${canCurate ? `
+      ${plansBrainPower ? `
         <div class="seg">
           ${Object.keys(DAY_TYPES).map((k) => `
             <button data-daytype="${who}:${k}" aria-pressed="${dayType[who] === k}">${DAY_TYPES[k].label}</button>`).join("")}
-        </div>
+        </div>` : ""}
+      ${canCurate ? `
         <button class="btn ${curating ? "btn-primary" : "btn-ghost"}" data-curate aria-pressed="${curating}">
           ${icon("pencil", 12)} ${curating ? "Done" : "Curate"}
         </button>` : ""}
@@ -1713,7 +1721,9 @@ function focusBoard(who) {
         <div class="loadbar-fill" style="width:${Math.min(100, (load / dt.cap) * 100)}%"></div>
       </div>
       <span class="loadbar-text tnum">
-        ${fmtMins(load)} of ~${fmtMins(dt.cap)} · brain power ${brain} · max ${dt.maxBp} per task
+        ${plansBrainPower
+          ? `${fmtMins(load)} of ~${fmtMins(dt.cap)} · brain power ${brain} · max ${dt.maxBp} per task`
+          : `${fmtMins(load) || "0m"} planned today`}
       </span>
       ${over ? `<span class="loadbar-warn">${icon("block", 12)} Heavy for this kind of day</span>` : ""}
     </div>
