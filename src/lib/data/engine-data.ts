@@ -9,6 +9,11 @@ import type { AppUser } from "@/types/db";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** The calendar date where the app is running, not the UTC one — toISOString
+    would roll the day over for anyone west of Greenwich after late afternoon. */
+const localISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 /** The engine renders dates as "Aug 30". */
 function fmtDue(iso: string | null): string | undefined {
   if (!iso) return undefined;
@@ -70,7 +75,10 @@ function weekAround(now: Date) {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     const isToday = d.toDateString() === now.toDateString();
-    return { name, full, num: d.getDate(), ...(isToday ? { today: true } : {}) };
+    return {
+      name, full, num: d.getDate(), iso: localISO(d),
+      ...(isToday ? { today: true } : {}),
+    };
   });
 }
 
@@ -221,6 +229,7 @@ export interface EngineData {
   PEOPLE: Record<string, unknown>;
   TASKS: unknown[];
   TODAY: number;
+  TODAY_ISO: string;
   WEEK: unknown[];
   ME: string;
   STATS: unknown;
@@ -298,7 +307,7 @@ export function buildEngineData(
       who: owners[0] ?? null,
       ...(owners.length > 1 ? { co: owners.slice(1) } : {}),
       status: STATUS_TO_ENGINE[t.status] ?? "todo",
-      ...(t.due_date ? { due: fmtDue(t.due_date) } : {}),
+      ...(t.due_date ? { due: fmtDue(t.due_date), dueISO: t.due_date } : {}),
       ...(start ? { s: start, e: start } : {}),
       ...(t.space ? { space: slugs.get(t.space) } : {}),
       ...(t.description ? { desc: t.description } : {}),
@@ -403,6 +412,7 @@ export function buildEngineData(
     TASKS,
     ME: me ? slugOf(me) : (users.find((u) => u.role === "super_admin") ?? users[0]).name.trim().toLowerCase().split(/\s+/)[0],
     TODAY: now.getDate(),
+    TODAY_ISO: localISO(now),
     WEEK: weekAround(now),
     STATS: computeStats(real, now),
     MONTH_LABEL: MONTHS[now.getMonth()],

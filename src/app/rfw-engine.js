@@ -198,6 +198,11 @@ let TODAY = 11;
    whoever is being viewed, or switching would grant what it displays. */
 let ME = "nataly";
 
+/* Today as a real date. Everything below compares whole dates rather than
+   day-of-month numbers, which is what the design originally did — that only
+   worked while every date in view sat inside one hardcoded month. */
+let TODAY_ISO = "2026-08-11";
+
 let MONTH_LABEL = "Aug";
 let MONTH_NUM = 8;
 
@@ -509,6 +514,7 @@ if (live) {
   if (live.ALERTS !== undefined) ALERTS = live.ALERTS;
   if (live.ME !== undefined) ME = live.ME;
   if (live.TODAY !== undefined) TODAY = live.TODAY;
+  if (live.TODAY_ISO !== undefined) TODAY_ISO = live.TODAY_ISO;
   if (live.WEEK !== undefined) WEEK = live.WEEK;
   if (live.STATS !== undefined) STATS = live.STATS;
   if (live.MONTH_LABEL !== undefined) MONTH_LABEL = live.MONTH_LABEL;
@@ -535,7 +541,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let current = ME;
-let selectedDay = TODAY;
+let selectedDay = TODAY_ISO;
 let teamTab = "overview";
 let taskView = "list";
 let laneFilter = "all";
@@ -550,18 +556,51 @@ let streak = STATS.streak;
 const teamTasks = () => TASKS.filter((t) => !t.space && LANES[t.lane].team);
 /* Day-of-month within August, for the week strip and the distribution chart.
    Null for anything outside August — those simply aren't in this week. */
-const DUE_RE = new RegExp("^" + MONTH_LABEL + " (\\d+)$");
-const dueDay = (t) => { const m = t.due && t.due.match(DUE_RE); return m ? Number(m[1]) : null; };
+/* The design writes dates as "Aug 30", which carries no year. When a label is
+   all we have, the year is whichever puts the date nearest today — so "Jan 4"
+   read in December means next month, not eleven months ago. */
+const LABEL_RE = /^([A-Za-z]{3})\s+(\d{1,2})$/;
+const pad = (n) => String(n).padStart(2, "0");
+
+function isoFromLabel(label) {
+  const m = String(label || "").trim().match(LABEL_RE);
+  if (!m || !MONTHS[m[1]]) return null;
+  const month = MONTHS[m[1]];
+  const day = Number(m[2]);
+  const [ty, tm] = TODAY_ISO.split("-").map(Number);
+  let year = ty;
+  const ahead = month - tm;
+  if (ahead < -6) year += 1;
+  if (ahead > 6) year -= 1;
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+const labelFromISO = (iso) => {
+  if (!iso) return null;
+  const [, m, d] = iso.split("-").map(Number);
+  return `${Object.keys(MONTHS).find((k) => MONTHS[k] === m)} ${d}`;
+};
+
+/* A task's due date as a real date. The server sends one; it is trusted until
+   someone edits the label, at which point the label is what they meant. */
+function dueOf(t) {
+  if (!t.due) return null;
+  if (t.dueISO && labelFromISO(t.dueISO) === t.due) return t.dueISO;
+  t.dueISO = isoFromLabel(t.due);
+  return t.dueISO;
+}
+
+/* Kept for the distribution chart, which lays out one month at a time. */
+const dueDay = (t) => {
+  const iso = dueOf(t);
+  return iso && iso.slice(0, 7) === TODAY_ISO.slice(0, 7) ? Number(iso.slice(8)) : null;
+};
 
 /* A comparable date value across months, so "Sep 2" sorts after "Aug 30"
    instead of parsing as null and being mistaken for an undated task. */
 const MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6,
                  Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
-function dueValue(t) {
-  const m = t.due && t.due.match(/^([A-Za-z]{3}) (\d+)$/);
-  return m && MONTHS[m[1]] ? MONTHS[m[1]] * 100 + Number(m[2]) : null;
-}
-const TODAY_VALUE = MONTH_NUM * 100 + TODAY;
+/* Superseded by whole-date comparison; ISO strings sort correctly as text. */
 
 /* A task can have several owners. `who` stays the primary (it drives the
    distribution chart's row); `co` holds any co-owners. */
@@ -628,8 +667,8 @@ function renderDashboard() {
     ? "no history yet"
     : `${STATS.doneDelta >= 0 ? "+" : ""}${STATS.doneDelta} vs last week`;
   const overdue = today.filter((t) => {
-    const v = dueValue(t);
-    return v !== null && v < TODAY_VALUE;
+    const iso = dueOf(t);
+    return iso !== null && iso < TODAY_ISO;
   }).length;
   $("#statOverdue").textContent = overdue === 1 ? "1 overdue" : `${overdue} overdue`;
   $("#streakNum").textContent = streak;
@@ -637,7 +676,7 @@ function renderDashboard() {
   /* The distribution columns follow the real week, so its label has to as well. */
   const range = $("#distRange");
   if (range && WEEK.length) {
-    range.textContent = `${MONTH_LABEL} ${WEEK[0].num} \u2013 ${WEEK[WEEK.length - 1].num}`;
+    range.textContent = `${labelFromISO(WEEK[0].iso)} \u2013 ${labelFromISO(WEEK[WEEK.length - 1].iso)}`;
   }
 
   $("#todayList").innerHTML = today.length
@@ -749,11 +788,11 @@ function renderDoneToday() {
 
 function renderWeek() {
   $("#weekStrip").innerHTML = WEEK.map((d) => {
-    const onDay = TASKS.filter((t) => dueDay(t) === d.num);
+    const onDay = TASKS.filter((t) => dueOf(t) === d.iso);
     return `
-      <button class="day${d.today ? " today" : ""}" data-day="${d.num}"
-              aria-pressed="${d.num === selectedDay}"
-              aria-label="${d.full} August ${d.num}, ${onDay.length} task${onDay.length === 1 ? "" : "s"}">
+      <button class="day${d.today ? " today" : ""}" data-day="${d.iso}"
+              aria-pressed="${d.iso === selectedDay}"
+              aria-label="${d.full} ${labelFromISO(d.iso)}, ${onDay.length} task${onDay.length === 1 ? "" : "s"}">
         <div class="day-name">${d.name}</div>
         <div class="day-num tnum">${d.num}</div>
         <div class="day-dots">
@@ -765,11 +804,11 @@ function renderWeek() {
 }
 
 function renderDayPanel() {
-  const d = WEEK.find((x) => x.num === selectedDay);
-  const onDay = TASKS.filter((t) => dueDay(t) === selectedDay);
+  const d = WEEK.find((x) => x.iso === selectedDay) || WEEK[0];
+  const onDay = TASKS.filter((t) => dueOf(t) === selectedDay);
   const mineCount = onDay.filter((t) => owners(t).includes(current)).length;
 
-  $("#dayPanelTitle").textContent = `${d.full}, ${MONTH_LABEL} ${d.num}${d.today ? " · today" : ""}`;
+  $("#dayPanelTitle").textContent = `${d.full}, ${labelFromISO(d.iso)}${d.today ? " · today" : ""}`;
   $("#dayPanelSub").textContent = onDay.length
     ? `${onDay.length} task${onDay.length === 1 ? "" : "s"} across the team · ${mineCount} yours`
     : "";
@@ -925,8 +964,8 @@ function renderOverview() {
   }).join("");
 
   /* today, per person */
-  const d = WEEK.find((x) => x.num === TODAY);
-  $("#minisDate").textContent = `${d.full}, ${MONTH_LABEL} ${d.num}`;
+  const d = WEEK.find((x) => x.iso === TODAY_ISO);
+  $("#minisDate").textContent = `${d.full}, ${labelFromISO(d.iso)}`;
 
   $("#minis").innerHTML = Object.keys(PEOPLE).map((k) => {
     const items = tt.filter((t) => owners(t).includes(k) && t.s && t.s <= TODAY && t.e >= TODAY && t.status !== "done");
@@ -1206,7 +1245,7 @@ function listView(items) {
       }
       lastChain = t.chain || null;
 
-      const late = t.due && dueDay(t) && dueDay(t) < TODAY && t.status !== "done";
+      const late = t.due && dueOf(t) && dueOf(t) < TODAY_ISO && t.status !== "done";
       out += `
         <div class="lrow${g.sortable ? " draggable" : ""}" data-id="${t.id}"
              ${g.sortable ? `draggable="true" data-drag="${p}"` : ""}>
@@ -1276,8 +1315,12 @@ function boardView(items) {
 const msTab = {};                 // selected tab per person
 let msView = "gallery";           // gallery | list
 let msSource = "all";             // all | team | own
-let calMonth = 7, calYear = 2026; // August 2026
-let calPick = null;               // day selected in the mini calendar
+/* Opens on the real current month. It was pinned to August 2026, so from
+   September onwards the calendar opened on the wrong month, today never
+   highlighted, and a picked day matched nothing. */
+let calMonth = Number(TODAY_ISO.slice(5, 7)) - 1;
+let calYear = Number(TODAY_ISO.slice(0, 4));
+let calPick = null;               // ISO date selected in the mini calendar
 let curating = false;
 let checklistEdit = false;
 
@@ -1302,7 +1345,7 @@ function spaceTasks(who, source) {
 
 /* ---------- building blocks ---------- */
 function msListRow(t) {
-  const late = t.due && dueDay(t) && dueDay(t) < TODAY && t.status !== "done";
+  const late = t.due && dueOf(t) && dueOf(t) < TODAY_ISO && t.status !== "done";
   return `
     <button class="msrow" data-open="${t.id}">
       <span class="msrow-pri" style="background: var(${PRI[t.pri].v})" title="${PRI[t.pri].word}"></span>
@@ -1380,11 +1423,12 @@ function miniCalendar(who) {
   let cells = "";
   for (let i = 0; i < lead; i++) cells += `<span class="cal-pad"></span>`;
   for (let d = 1; d <= daysIn; d++) {
-    const on = mine.filter((t) => dueDay(t) === d && calMonth === 7);
-    const isToday = d === TODAY && calMonth === 7;
+    const iso = `${calYear}-${pad(calMonth + 1)}-${pad(d)}`;
+    const on = mine.filter((t) => dueOf(t) === iso);
+    const isToday = iso === TODAY_ISO;
     cells += `
-      <button class="cal-day${isToday ? " is-today" : ""}${calPick === d && calMonth === 7 ? " is-picked" : ""}"
-              data-calday="${d}" aria-pressed="${calPick === d && calMonth === 7}"
+      <button class="cal-day${isToday ? " is-today" : ""}${calPick === iso ? " is-picked" : ""}"
+              data-calday="${iso}" aria-pressed="${calPick === iso}"
               ${on.length ? "" : "data-calempty=\"1\""}>
         <span class="tnum">${d}</span>
         <span class="cal-dots">${on.slice(0, 3).map((t) =>
@@ -1393,13 +1437,13 @@ function miniCalendar(who) {
   }
 
   const upcoming = mine
-    .filter((t) => dueDay(t) && dueDay(t) >= TODAY && t.status !== "done")
-    .sort((a, b) => dueDay(a) - dueDay(b)).slice(0, 3);
+    .filter((t) => dueOf(t) && dueOf(t) >= TODAY_ISO && t.status !== "done")
+    .sort((a, b) => dueOf(a).localeCompare(dueOf(b))).slice(0, 3);
 
   /* A picked day replaces "Coming up" with that day's work, so the calendar
      answers "what's on the 14th?" instead of only ever showing the next three. */
-  const picked = calPick && calMonth === 7
-    ? mine.filter((t) => dueDay(t) === calPick)
+  const picked = calPick
+    ? mine.filter((t) => dueOf(t) === calPick)
     : null;
 
   return `
@@ -1415,7 +1459,7 @@ function miniCalendar(who) {
       <div class="cal-next">
         ${picked
           ? `<h4>
-               ${monthName} ${calPick}
+               ${labelFromISO(calPick)}
                <button class="cal-clear" data-calclear aria-label="Back to what's coming up">
                  ${icon("close", 10)} clear
                </button>
@@ -1451,7 +1495,7 @@ function miniCalendar(who) {
    lives on the boards until someone gives it a date. */
 function todayDue(who) {
   return TASKS.filter((t) => owners(t).includes(who) && t.status !== "done" &&
-    dueValue(t) !== null && dueValue(t) <= TODAY_VALUE);
+    dueOf(t) !== null && dueOf(t) <= TODAY_ISO);
 }
 
 function todayPanel(who) {
@@ -1596,7 +1640,7 @@ function weekList(who, title) {
     .map((d) => ({
       d,
       items: TASKS.filter((t) =>
-        owners(t).includes(who) && t.status !== "done" && dueDay(t) === d.num),
+        owners(t).includes(who) && t.status !== "done" && dueOf(t) === d.iso),
     }))
     .filter((g) => g.items.length);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
@@ -1607,7 +1651,7 @@ function weekList(who, title) {
         <h2>${esc(title)}</h2>
         <span class="section-count tnum">${total}</span>
         <div class="topbar-spacer"></div>
-        <span class="weekahead-range">${MONTH_LABEL} ${WEEK[0].num} &ndash; ${WEEK[WEEK.length - 1].num}</span>
+        <span class="weekahead-range">${labelFromISO(WEEK[0].iso)} &ndash; ${labelFromISO(WEEK[WEEK.length - 1].iso)}</span>
       </div>
       ${total ? groups.map((g) => `
         <div class="weekahead-day${g.d.today ? " is-today" : ""}">
@@ -1641,7 +1685,7 @@ function focusBoard(who) {
      counted twice. */
   const manual = FOCUS[who] || [];
   const due = TASKS.filter((t) =>
-    owners(t).includes(who) && t.status !== "done" && dueDay(t) === TODAY);
+    owners(t).includes(who) && t.status !== "done" && dueOf(t) === TODAY_ISO);
   /* Only something added by hand can be taken off again — what's due today is
      due whether or not it suits the day. */
   const isManual = (t) => manual.includes(t.id);
@@ -1695,7 +1739,7 @@ function focusBoard(who) {
     owners(t).includes(who) &&
     t.status !== "done" &&
     !chosen.some((c) => c.id === t.id) &&
-    dueDay(t) !== TODAY);
+    dueOf(t) !== TODAY_ISO);
 
   return `
     <div class="focus-top">
@@ -2713,7 +2757,7 @@ document.addEventListener("click", (e) => {
 
   /* day picker */
   const day = e.target.closest("[data-day]");
-  if (day) { selectedDay = Number(day.dataset.day); renderWeek(); return; }
+  if (day) { selectedDay = day.dataset.day; renderWeek(); return; }
 
   /* complete */
   const chk = e.target.closest("[data-check]");
@@ -2867,7 +2911,7 @@ document.addEventListener("click", (e) => {
   /* calendar day — pick one to see that day's work, click again to clear */
   const calDay = e.target.closest("[data-calday]");
   if (calDay) {
-    const d = Number(calDay.dataset.calday);
+    const d = calDay.dataset.calday;
     calPick = calPick === d ? null : d;
     renderMySpace();
     return;
@@ -3076,7 +3120,8 @@ function quickAdd(input) {
     lane: input.dataset.qaLane || "personal",
     pri: "p3", rank: Math.max(0, ...TASKS.filter((t) => t.pri === "p3").map((t) => t.rank || 0)) + 1,
     who, co: [], space: who,
-    due: input.dataset.qaToday ? `${MONTH_LABEL} ${TODAY}` : null,
+    due: input.dataset.qaToday ? labelFromISO(TODAY_ISO) : null,
+    dueISO: input.dataset.qaToday ? TODAY_ISO : null,
     est: null, bp: null, status: "todo",
     unsorted: true,
     created: stamp().replace(/,.*/, "") + ", 2026",
@@ -3166,7 +3211,7 @@ if (persist) {
      not on a task reads as undefined on both sides of the diff, so it never
      registers a change and the edit is lost without any error. */
   const TASK_FIELDS = [
-    "title", "lane", "pri", "status", "due", "who", "rank",
+    "title", "lane", "pri", "status", "due", "dueISO", "who", "rank",
     "desc", "subs", "est", "bp", "space", "license", "unsorted",
   ];
 

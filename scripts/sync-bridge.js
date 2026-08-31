@@ -28,7 +28,7 @@ if (persist) {
      not on a task reads as undefined on both sides of the diff, so it never
      registers a change and the edit is lost without any error. */
   const TASK_FIELDS = [
-    "title", "lane", "pri", "status", "due", "who", "rank",
+    "title", "lane", "pri", "status", "due", "dueISO", "who", "rank",
     "desc", "subs", "est", "bp", "space", "license", "unsorted",
   ];
 

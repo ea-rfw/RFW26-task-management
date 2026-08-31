@@ -82,7 +82,11 @@ export async function applyOps(ops: Op[]): Promise<{
     if ("subs" in fields) row.steps = fields.subs || null;
     if ("unsorted" in fields) row.unsorted = !!fields.unsorted;
     if ("license" in fields) row.requires_license = !!fields.license;
-    if ("due" in fields) row.due_date = parseDue(fields.due);
+    /* Prefer the real date the browser resolved. Re-deriving it here from a
+       label like "Aug 30" would guess the year all over again, and the two
+       guesses can disagree across a year boundary. */
+    if ("dueISO" in fields && fields.dueISO) row.due_date = fields.dueISO;
+    else if ("due" in fields) row.due_date = parseDue(fields.due);
     if ("est" in fields) row.est_time_minutes = parseEst(fields.est);
     if ("space" in fields) row.space = uid(fields.space);
     if ("who" in fields) row.assignee_id = uid(fields.who);
