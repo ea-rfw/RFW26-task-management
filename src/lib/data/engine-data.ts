@@ -302,9 +302,13 @@ export function buildEngineData(
       ...(start ? { s: start, e: start } : {}),
       ...(t.space ? { space: slugs.get(t.space) } : {}),
       ...(t.description ? { desc: t.description } : {}),
-      ...(t.steps ? { steps: t.steps.split("\n").filter(Boolean) } : {}),
+      /* The engine's own field names: `subs` for the sub-bullets and `bp`
+         for brain power. Emitting anything else reads as absent, which is
+         silent -- the planner simply behaves as though nothing is heavy. */
+      ...(t.steps ? { subs: t.steps } : {}),
       ...(t.est_time_minutes ? { est: fmtEst(t.est_time_minutes) } : {}),
-      ...(t.brain_power ? { brain: t.brain_power } : {}),
+      ...(t.brain_power ? { bp: t.brain_power } : {}),
+      ...(t.unsorted ? { unsorted: true } : {}),
       ...(t.requires_license ? { license: true } : {}),
       ...(t.blocked_by.length
         ? { blockedBy: real.find((x) => x.id === t.blocked_by[0])?.title ?? "another task" }

@@ -3152,9 +3152,12 @@ if (persist) {
      one. */
   const keyOf = (t) => t.dbId || "new:" + t.id;
 
+  /* These are the engine's field names, not the database's. A name that is
+     not on a task reads as undefined on both sides of the diff, so it never
+     registers a change and the edit is lost without any error. */
   const TASK_FIELDS = [
     "title", "lane", "pri", "status", "due", "who", "rank",
-    "desc", "est", "brain", "space", "license",
+    "desc", "subs", "est", "bp", "space", "license", "unsorted",
   ];
 
   function snapTasks() {
@@ -3335,7 +3338,11 @@ if (persist) {
     }
   }
 
-  ["click", "input", "change", "keyup", "drop"].forEach((evt) =>
+  /* "blur" matters as much as the rest: some fields -- the task description
+     and its sub-steps -- are only committed to the task when focus leaves
+     them, and without it the change sat unsaved until something else
+     happened to trigger a flush. */
+  ["click", "input", "change", "keyup", "drop", "blur"].forEach((evt) =>
     document.addEventListener(evt, schedule, true)
   );
   /* Don't lose an edit that is still inside the debounce window. */

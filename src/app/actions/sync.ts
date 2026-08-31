@@ -78,7 +78,9 @@ export async function applyOps(ops: Op[]): Promise<{
     if ("pri" in fields) row.priority = fields.pri;
     if ("desc" in fields) row.description = fields.desc || null;
     if ("rank" in fields) row.order_index = fields.rank ?? 0;
-    if ("brain" in fields) row.brain_power = fields.brain ?? null;
+    if ("bp" in fields) row.brain_power = fields.bp ?? null;
+    if ("subs" in fields) row.steps = fields.subs || null;
+    if ("unsorted" in fields) row.unsorted = !!fields.unsorted;
     if ("license" in fields) row.requires_license = !!fields.license;
     if ("due" in fields) row.due_date = parseDue(fields.due);
     if ("est" in fields) row.est_time_minutes = parseEst(fields.est);

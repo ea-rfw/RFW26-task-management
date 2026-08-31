@@ -52,6 +52,9 @@ export interface Task {
   steps: string | null;
   /* Who to chase when this has stalled; shown only on blocked/stuck items. */
   escalation_contact: string | null;
+  /* Jotted down without a lane or priority decision, so the dashboard
+     keeps nudging until someone categorises it. */
+  unsorted: boolean;
   is_template: boolean;
   recurring_rule_id: string | null;
   created_at: string;
