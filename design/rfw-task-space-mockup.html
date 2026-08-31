@@ -1391,6 +1391,55 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .login-go { margin-top: 18px; justify-content: center; padding: 11px; font-size: 14px; }
 .login-go[disabled] { opacity: .5; cursor: default; }
 
+/* ---- search ----
+   Lives in the top bar so it works from any page, and returns everything the
+   viewer can see rather than only what the current page happens to list. */
+.search { position: relative; }
+.search-box {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 6px 10px 6px 12px; min-width: 232px;
+}
+.search-box:focus-within { border-color: var(--lane-admin); }
+.search-ico { color: var(--ink-soft); display: inline-flex; }
+.search-box input {
+  font: inherit; font-size: 13px; color: var(--ink);
+  border: 0; outline: 0; background: none; width: 100%; padding: 2px 0;
+}
+.search-box input::-webkit-search-cancel-button { display: none; }
+.search-kbd {
+  font: inherit; font-size: 10.5px; font-weight: 700; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 5px; padding: 1px 5px;
+}
+.search-box:focus-within .search-kbd { visibility: hidden; }
+
+.search-results {
+  position: absolute; top: calc(100% + 7px); right: 0; z-index: 60;
+  width: min(430px, 88vw); max-height: 62vh; overflow-y: auto;
+  background: var(--surface); border-radius: 16px;
+  box-shadow: var(--shadow-lift); padding: 6px;
+}
+.search-hint {
+  padding: 9px 11px; font-size: 12px; color: var(--ink-muted);
+}
+.search-hit {
+  display: block; width: 100%; text-align: left;
+  border-radius: 11px; padding: 8px 10px;
+}
+.search-hit:hover, .search-hit.is-active { background: var(--surface-2); }
+.search-hit-title {
+  font-size: 13px; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 7px;
+}
+.search-hit-title mark {
+  background: var(--pri-p3-bg); color: inherit; border-radius: 3px; padding: 0 1px;
+}
+.search-hit-meta {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px;
+}
+.search-hit-where { font-size: 10.5px; color: var(--ink-soft); }
+.search-hit.is-done .search-hit-title { color: var(--ink-soft); text-decoration: line-through; }
+
 /* ---- week ahead ----
    A day heading plus its tasks. Days with nothing due are omitted rather than
    shown empty, so the list stays short enough to read at a glance. */
@@ -1488,6 +1537,16 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
     <div class="topbar">
       <h1 class="page-title" id="pageTitle">Dashboard</h1>
       <div class="topbar-spacer"></div>
+      <div class="search" id="search">
+        <label class="search-box">
+          <span class="search-ico"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4 4"/></svg></span>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="Search tasks…" aria-label="Search tasks"
+                 aria-expanded="false" aria-controls="searchResults">
+          <kbd class="search-kbd">/</kbd>
+        </label>
+        <div class="search-results" id="searchResults" role="listbox" hidden></div>
+      </div>
       <div class="viewas" id="viewas" hidden>
         <span class="viewas-label">View as</span>
         <div class="viewas-faces" id="viewasFaces"></div>
@@ -4322,6 +4381,122 @@ function renderRail() {
   $("#railName").textContent = p.name;
   $("#railRole").textContent = p.role;
 }
+
+/* ============================================================
+   SEARCH
+   Returns everything the viewer can see, not only what the current page
+   lists — which is the point of it: the task you are hunting for is usually
+   the one that is not in front of you.
+   ============================================================ */
+let searchQ = "";
+let searchAt = 0;          // highlighted result, for the arrow keys
+
+const searchHits = () => {
+  const q = searchQ.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const hay = (t) => `${t.title} ${t.desc || ""} ${t.subs || ""}`.toLowerCase();
+  return TASKS
+    .filter((t) => !t.is_template && hay(t).includes(q))
+    /* Open work first, then the most urgent, so the likely answer is top. */
+    .sort((a, b) => (a.status === "done") - (b.status === "done")
+                 || a.pri.localeCompare(b.pri))
+    .slice(0, 12);
+};
+
+/* Marks the matched run so it is obvious why a result came back. */
+function highlight(text, q) {
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return esc(text);
+  return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+}
+
+function renderSearch() {
+  const box = $("#searchResults");
+  const input = $("#searchInput");
+  const q = searchQ.trim().toLowerCase();
+
+  if (!q) {
+    box.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    return;
+  }
+
+  const hits = searchHits();
+  searchAt = Math.min(searchAt, Math.max(0, hits.length - 1));
+
+  box.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+  box.innerHTML = q.length < 2
+    ? `<p class="search-hint">Keep typing…</p>`
+    : hits.length
+      ? hits.map((t, i) => `
+        <button class="search-hit${i === searchAt ? " is-active" : ""}${t.status === "done" ? " is-done" : ""}"
+                role="option" aria-selected="${i === searchAt}" data-hit="${t.id}">
+          <span class="search-hit-title">
+            ${avatar(t.who, "sm")}
+            <span>${highlight(t.title, q)}</span>
+          </span>
+          <span class="search-hit-meta">
+            ${laneChip(t.lane)}${priChip(t.pri)}
+            ${t.due ? `<span class="chip" style="background:var(--surface-2); color:var(--ink-soft)">${esc(t.due)}</span>` : ""}
+            <span class="search-hit-where">${
+              t.space ? `in ${esc(PEOPLE[t.space] ? PEOPLE[t.space].name : t.space)}'s space` : "team board"
+            }</span>
+          </span>
+        </button>`).join("")
+      : `<p class="search-hint">Nothing matches &ldquo;${esc(searchQ.trim())}&rdquo;.</p>`;
+}
+
+function openHit(id) {
+  closeSearch();
+  openTask(id);
+}
+
+function closeSearch() {
+  searchQ = "";
+  searchAt = 0;
+  const input = $("#searchInput");
+  if (input) input.value = "";
+  renderSearch();
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "searchInput") return;
+  searchQ = e.target.value;
+  searchAt = 0;
+  renderSearch();
+});
+
+document.addEventListener("click", (e) => {
+  const hit = e.target.closest("[data-hit]");
+  if (hit) { openHit(Number(hit.dataset.hit)); return; }
+  /* Clicking anywhere else puts the results away. */
+  if (!e.target.closest("#search")) {
+    const box = $("#searchResults");
+    if (box && !box.hidden) { box.hidden = true; $("#searchInput").setAttribute("aria-expanded", "false"); }
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  const input = $("#searchInput");
+  if (!input) return;
+
+  /* "/" jumps to the box, the way most tools do — but not while the person is
+     already typing somewhere. */
+  if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+    e.preventDefault();
+    input.focus();
+    return;
+  }
+  if (e.target !== input) return;
+
+  const hits = searchHits();
+  if (e.key === "Escape") { closeSearch(); input.blur(); return; }
+  if (!hits.length) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); searchAt = (searchAt + 1) % hits.length; renderSearch(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); searchAt = (searchAt - 1 + hits.length) % hits.length; renderSearch(); }
+  else if (e.key === "Enter") { e.preventDefault(); openHit(hits[searchAt].id); }
+});
 
 function renderAll() {
   renderRail();
