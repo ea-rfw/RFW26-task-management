@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { zonedISO, mondayOf } from "@/lib/time";
 
 /* Applies the operations the sync bridge computed from what actually changed.
    Each op names the rows it touches, so concurrent editors only collide when
@@ -31,9 +32,9 @@ function parseDue(due: unknown): string | null {
   if (!m || !MONTHS[m[1]]) return null;
   const month = MONTHS[m[1]];
   const day = Number(m[2]);
-  const now = new Date();
-  let year = now.getFullYear();
-  const monthsAhead = month - (now.getMonth() + 1);
+  const today = zonedISO();
+  let year = Number(today.slice(0, 4));
+  const monthsAhead = month - Number(today.slice(5, 7));
   if (monthsAhead < -6) year += 1;
   if (monthsAhead > 6) year -= 1;
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -48,12 +49,8 @@ function parseEst(est: unknown): number | null {
   return mins || null;
 }
 
-/** Monday of the current week, as a date string. */
-function thisMonday(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
+/** Monday of the current week in Los Angeles. */
+const thisMonday = () => mondayOf(zonedISO());
 
 export async function applyOps(ops: Op[]): Promise<{
   created: Record<string, string>;
@@ -252,7 +249,7 @@ export async function applyOps(ops: Op[]): Promise<{
           /* Groups carry the template rows; a tick is recorded against today
              so a daily routine comes back tomorrow. */
           const groups = (op.list ?? []) as { items?: Record<string, unknown>[] }[];
-          const today = new Date().toISOString().slice(0, 10);
+          const today = zonedISO();
           for (const g of groups) {
             for (const item of g.items ?? []) {
               const templateId = item.dbId as string | undefined;

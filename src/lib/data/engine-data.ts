@@ -1,6 +1,7 @@
 import { loadBoard, type Board } from "@/lib/data/queries";
 import { getSignedInUser } from "@/lib/data/acting-user";
 import type { AppUser } from "@/types/db";
+import { zonedISO, addDays, mondayOf, dayOfMonth, monthOf, TIME_ZONE } from "@/lib/time";
 
 /* Shapes Supabase rows into the exact structures the v3 engine reads.
    The engine is carried over verbatim from the approved design, so this
@@ -9,10 +10,8 @@ import type { AppUser } from "@/types/db";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** The calendar date where the app is running, not the UTC one — toISOString
-    would roll the day over for anyone west of Greenwich after late afternoon. */
-const localISO = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** Dates are the practice's, in Los Angeles — never the server's. */
+const localISO = zonedISO;
 
 /** The engine renders dates as "Aug 30". */
 function fmtDue(iso: string | null): string | undefined {
@@ -22,12 +21,11 @@ function fmtDue(iso: string | null): string | undefined {
   return `${MONTHS[m - 1]} ${d}`;
 }
 
-/** Day-of-month, but only for the current month — the week strip and the
-    distribution chart both work within one month, as in the design. */
+/** Day-of-month, but only for the current month — the distribution chart lays
+    out one month at a time, as in the design. */
 function dayInThisMonth(iso: string | null, now: Date): number | undefined {
   if (!iso) return undefined;
-  const [y, m, d] = iso.split("-").map(Number);
-  return y === now.getFullYear() && m === now.getMonth() + 1 ? d : undefined;
+  return monthOf(iso) === monthOf(zonedISO(now)) ? dayOfMonth(iso) : undefined;
 }
 
 /** The engine stores estimates as "1h 30m" and parses them with a regex, so
@@ -68,44 +66,37 @@ function weekAround(now: Date) {
     ["Mon", "Monday"], ["Tue", "Tuesday"], ["Wed", "Wednesday"], ["Thu", "Thursday"],
     ["Fri", "Friday"], ["Sat", "Saturday"], ["Sun", "Sunday"],
   ];
-  const monday = new Date(now);
-  /* getDay() is 0 for Sunday, which belongs to the week that just ended. */
-  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const today = zonedISO(now);
+  const monday = mondayOf(today);
   return NAMES.map(([name, full], i) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    const isToday = d.toDateString() === now.toDateString();
+    const iso = addDays(monday, i);
     return {
-      name, full, num: d.getDate(), iso: localISO(d),
-      ...(isToday ? { today: true } : {}),
+      name, full, num: dayOfMonth(iso), iso,
+      ...(iso === today ? { today: true } : {}),
     };
   });
 }
 
-/** Midnight on the Monday of the week containing `d`. */
-function weekStart(d: Date) {
-  const s = new Date(d);
-  s.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  s.setHours(0, 0, 0, 0);
-  return s;
-}
+/** The Monday of the week containing `d`, as a Los Angeles calendar date. */
+const weekStart = (d: Date) => mondayOf(zonedISO(d));
 
 /* Completions this week against last week, and the run of consecutive days
    with at least one completion. The design shipped these as fixed numbers in
    the markup, which would have shown the team invented figures. */
 function computeStats(tasks: { status: string; completed_at: string | null }[], now: Date) {
   const thisWeek = weekStart(now);
-  const lastWeek = new Date(thisWeek);
-  lastWeek.setDate(thisWeek.getDate() - 7);
+  const lastWeek = addDays(thisWeek, -7);
 
+  /* Completions are instants; which week they land in is a Los Angeles
+     question, so each is reduced to its zoned calendar date first. */
   const done = tasks
     .filter((t) => t.status === "done" && t.completed_at)
-    .map((t) => new Date(t.completed_at!));
+    .map((t) => ({ iso: zonedISO(new Date(t.completed_at!)), at: t.completed_at! }));
 
-  const inRange = (from: Date, to: Date) =>
-    done.filter((d) => d >= from && d < to).length;
+  const inRange = (from: string, to: string) =>
+    done.filter((d) => d.iso >= from && d.iso < to).length;
 
-  const doneWeek = inRange(thisWeek, new Date(thisWeek.getTime() + 7 * 864e5));
+  const doneWeek = inRange(thisWeek, addDays(thisWeek, 7));
   const prior = inRange(lastWeek, thisWeek);
 
   /* The task import stamped every already-finished task with the same
@@ -113,20 +104,19 @@ function computeStats(tasks: { status: string; completed_at: string | null }[], 
      happened. Several completions sharing one instant is backfill, not
      history, and comparing against it would invent a trend. */
   const priorInstants = new Set(
-    done.filter((d) => d >= lastWeek && d < thisWeek).map((d) => d.getTime())
+    done.filter((d) => d.iso >= lastWeek && d.iso < thisWeek).map((d) => d.at)
   );
   const priorIsBackfill = prior > 1 && priorInstants.size === 1;
-  const hasHistory = done.some((d) => d < thisWeek) && !priorIsBackfill;
+  const hasHistory = done.some((d) => d.iso < thisWeek) && !priorIsBackfill;
 
-  const days = new Set(done.map((d) => d.toDateString()));
+  const days = new Set(done.map((d) => d.iso));
   let streak = 0;
-  const cursor = new Date(now);
-  cursor.setHours(0, 0, 0, 0);
+  let cursor = zonedISO(now);
   /* Today not being done yet shouldn't read as a broken streak. */
-  if (!days.has(cursor.toDateString())) cursor.setDate(cursor.getDate() - 1);
-  while (days.has(cursor.toDateString())) {
+  if (!days.has(cursor)) cursor = addDays(cursor, -1);
+  while (days.has(cursor)) {
     streak++;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor = addDays(cursor, -1);
   }
 
   return { doneWeek, doneDelta: hasHistory ? doneWeek - prior : null, overdue: 0, streak };
@@ -134,14 +124,12 @@ function computeStats(tasks: { status: string; completed_at: string | null }[], 
 
 /** Relative wording for the archive and comment threads, as the design writes
     it: recent entries read as "Today"/"Yesterday", older ones as a date. */
-function fmtWhen(iso: string, now: Date): string {
-  const d = new Date(iso);
-  const days = Math.round(
-    (new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5
-  );
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+function fmtWhen(at: string, now: Date): string {
+  const day = zonedISO(new Date(at));
+  const today = zonedISO(now);
+  if (day >= today) return "Today";
+  if (day === addDays(today, -1)) return "Yesterday";
+  return `${MONTHS[Number(day.slice(5, 7)) - 1]} ${dayOfMonth(day)}`;
 }
 
 /* The KPI definitions the design ships, by id. Kept here so a KPI that has
@@ -152,15 +140,9 @@ const KPI_IDS = [
 ];
 
 /** The five most recent Mondays, oldest first. */
-function recentWeeks(now: Date, count = 5): Date[] {
-  const out: Date[] = [];
-  const m = weekStart(now);
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date(m);
-    d.setDate(m.getDate() - i * 7);
-    out.push(d);
-  }
-  return out;
+function recentWeeks(now: Date, count = 5): string[] {
+  const monday = weekStart(now);
+  return Array.from({ length: count }, (_, i) => addDays(monday, -(count - 1 - i) * 7));
 }
 
 /* The weekly KPI series, and the three figures the Team pulse bar shows.
@@ -168,7 +150,8 @@ function recentWeeks(now: Date, count = 5): Date[] {
    clinic dashboard is worse than a blank one. */
 function buildKpi(board: Board, now: Date) {
   const weeks = recentWeeks(now);
-  const keys = weeks.map((d) => d.toISOString().slice(0, 10));
+  /* recentWeeks already returns Los Angeles calendar dates. */
+  const keys = weeks;
 
   const byKey = new Map<string, Map<string, number | null>>();
   board.kpiEntries.forEach((e) => {
@@ -218,7 +201,7 @@ function buildKpi(board: Board, now: Date) {
   };
 
   return {
-    KPI_WEEKS: weeks.map((d) => `${MONTHS[d.getMonth()]} ${d.getDate()}`),
+    KPI_WEEKS: weeks.map((iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${dayOfMonth(iso)}`),
     KPI_ENTRIES,
     KPI_NOTES,
     PULSE,
@@ -230,6 +213,7 @@ export interface EngineData {
   TASKS: unknown[];
   TODAY: number;
   TODAY_ISO: string;
+  TIME_ZONE: string;
   WEEK: unknown[];
   ME: string;
   STATS: unknown;
@@ -413,6 +397,7 @@ export function buildEngineData(
     ME: me ? slugOf(me) : (users.find((u) => u.role === "super_admin") ?? users[0]).name.trim().toLowerCase().split(/\s+/)[0],
     TODAY: now.getDate(),
     TODAY_ISO: localISO(now),
+    TIME_ZONE,
     WEEK: weekAround(now),
     STATS: computeStats(real, now),
     MONTH_LABEL: MONTHS[now.getMonth()],

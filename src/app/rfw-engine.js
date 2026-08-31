@@ -203,6 +203,11 @@ let ME = "nataly";
    worked while every date in view sat inside one hardcoded month. */
 let TODAY_ISO = "2026-08-11";
 
+/* The practice's timezone. Timestamps written in the browser are stamped in
+   it rather than in whatever zone the device happens to be set to, so a note
+   made from another state still reads in the times everyone else sees. */
+let TIME_ZONE = "America/Los_Angeles";
+
 let MONTH_LABEL = "Aug";
 let MONTH_NUM = 8;
 
@@ -515,6 +520,7 @@ if (live) {
   if (live.ME !== undefined) ME = live.ME;
   if (live.TODAY !== undefined) TODAY = live.TODAY;
   if (live.TODAY_ISO !== undefined) TODAY_ISO = live.TODAY_ISO;
+  if (live.TIME_ZONE !== undefined) TIME_ZONE = live.TIME_ZONE;
   if (live.WEEK !== undefined) WEEK = live.WEEK;
   if (live.STATS !== undefined) STATS = live.STATS;
   if (live.MONTH_LABEL !== undefined) MONTH_LABEL = live.MONTH_LABEL;
@@ -2140,11 +2146,10 @@ let openTaskId = null;
 
 /** Timestamp for anything logged during this session. */
 function stamp() {
-  const d = new Date();
-  const mon = d.toLocaleString("en-US", { month: "short" });
-  let h = d.getHours(), ampm = h >= 12 ? "PM" : "AM";
-  h = h % 12 || 12;
-  return `${mon} ${d.getDate()}, ${h}:${String(d.getMinutes()).padStart(2, "0")} ${ampm}`;
+  return new Date().toLocaleString("en-US", {
+    timeZone: TIME_ZONE, month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit",
+  }).replace(",", ",");
 }
 
 /** Every field edit writes itself into the task's own history. */
@@ -2385,11 +2390,7 @@ function createTask() {
   }
 
   const dueRaw = $("#ntDue").value;
-  let due = null;
-  if (dueRaw) {
-    const d = new Date(dueRaw + "T00:00:00");
-    due = `${d.toLocaleString("en-US", { month: "short" })} ${d.getDate()}`;
-  }
+  const due = dueRaw ? labelFromISO(dueRaw) : null;
 
   const space = ntDraft.scope === "me" ? ($("#ntSpace").value || current) : null;
   const id = Math.max(...TASKS.map((t) => t.id)) + 1;
@@ -2402,7 +2403,7 @@ function createTask() {
     status: $("#ntStatus").value,
     who: ntDraft.owners[0] || null,
     co: ntDraft.owners.slice(1),
-    due, est: $("#ntEst").value.trim() || null,
+    due, dueISO: dueRaw || null, est: $("#ntEst").value.trim() || null,
     bp: ntDraft.bp,
     rank: Math.max(0, ...TASKS.filter((t) => t.pri === $("#ntPri").value).map((t) => t.rank)) + 1,
     space,

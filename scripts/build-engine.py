@@ -57,7 +57,7 @@ def slice_between(text, open_marker, close_marker, what):
 LIVE = [
     "PEOPLE", "TASKS", "CHECKLISTS", "FOCUS", "STICKIES", "NOTEPADS",
     "COMMENTS", "DONE_TODAY", "ESCALATION", "ARCHIVE", "CHAINS", "ALERTS",
-    "ME", "TODAY", "TODAY_ISO", "WEEK", "STATS", "MONTH_LABEL", "MONTH_NUM", "KPI_WEEKS", "KPI_ENTRIES", "KPI_NOTES", "PULSE",
+    "ME", "TODAY", "TODAY_ISO", "TIME_ZONE", "WEEK", "STATS", "MONTH_LABEL", "MONTH_NUM", "KPI_WEEKS", "KPI_ENTRIES", "KPI_NOTES", "PULSE",
 ]
 
 

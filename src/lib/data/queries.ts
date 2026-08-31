@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { zonedISO } from "@/lib/time";
 import type { AppUser, Task, TaskLane } from "@/types/db";
 
 export interface TaskRow extends Task {
@@ -39,7 +40,8 @@ export async function loadBoard(): Promise<Board> {
       supabase.from("recurring_rules").select("task_template_id, frequency"),
     ]);
 
-  const today = new Date().toISOString().slice(0, 10);
+  /* Which routines count as ticked "today" is the practice's day. */
+  const today = zonedISO();
   const [
     { data: stickies }, { data: notepads }, { data: focus }, { data: archive },
     { data: ticks }, { data: kpiEntries }, { data: kpiNotes }, { data: comments },
@@ -132,7 +134,7 @@ export const routinesFor = (tasks: TaskRow[], userId: string) =>
 
 /** Due today or overdue. Undated work stays on the boards, not in Today. */
 export function dueByToday(tasks: TaskRow[]) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedISO();
   return tasks.filter((t) => t.due_date && t.due_date <= today && t.status !== "done");
 }
 
