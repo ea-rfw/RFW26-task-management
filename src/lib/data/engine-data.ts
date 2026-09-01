@@ -335,7 +335,11 @@ export function buildEngineData(
         /* Anything without a rule is treated as weekly, which is where the
            design puts work whose cadence nobody has pinned down. */
         .filter((t) => (cadence[t.id] ?? "weekly") === freq)
-        .map((t) => ({ t: t.title, done: ticked.has(t.id), dbId: t.id })),
+        .map((t) => ({
+          t: t.title, done: ticked.has(t.id), dbId: t.id,
+          /* Weekly and monthly routines say which day they fall on. */
+          ...(board.schedules[t.id] ? { when: board.schedules[t.id] } : {}),
+        })),
     }));
   });
 

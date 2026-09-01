@@ -13,6 +13,8 @@ export interface Board {
   tasks: TaskRow[];
   /** Template task id -> "daily" | "weekly" | "monthly". */
   cadence: Record<string, string>;
+  /** Template task id -> "Every other Friday", "Monthly on the 28th". */
+  schedules: Record<string, string>;
   stickies: { user_id: string; body: string; tone: string; when_label: string | null }[];
   notepads: { user_id: string; body: string }[];
   focus: { user_id: string; task_id: string }[];
@@ -37,7 +39,9 @@ export async function loadBoard(): Promise<Board> {
       supabase.from("task_assignees").select("task_id, user_id"),
       supabase.from("task_dependencies").select("task_id, blocked_by_task_id"),
       /* The rule points at its template, not the other way round. */
-      supabase.from("recurring_rules").select("task_template_id, frequency"),
+      supabase
+        .from("recurring_rules")
+        .select("task_template_id, frequency, day_of_week, day_of_month, every_n"),
     ]);
 
   /* Which routines count as ticked "today" is the practice's day. */
@@ -60,7 +64,12 @@ export async function loadBoard(): Promise<Board> {
   ]);
 
   const cadence: Record<string, string> = {};
-  (rules ?? []).forEach((r) => { cadence[r.task_template_id] = r.frequency; });
+  const schedules: Record<string, string> = {};
+  (rules ?? []).forEach((r) => {
+    cadence[r.task_template_id] = r.frequency;
+    const label = describeRule(r);
+    if (label) schedules[r.task_template_id] = label;
+  });
 
   const byTask = new Map<string, string[]>();
   (links ?? []).forEach((l) => {
@@ -95,6 +104,7 @@ export async function loadBoard(): Promise<Board> {
     users: (users ?? []) as AppUser[],
     tasks: rows,
     cadence,
+    schedules,
     stickies: stickies ?? [],
     notepads: notepads ?? [],
     focus: focus ?? [],
@@ -117,6 +127,43 @@ export async function loadComments(taskId: string) {
 }
 
 /* ---------- shared helpers ---------- */
+
+const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function ordinal(n: number): string {
+  const rest = n % 100;
+  if (rest >= 11 && rest <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
+/* Says a rule the way someone would say it out loud. "Weekly" on its own does
+   not tell anyone which day to do the thing, which is the whole complaint. */
+export function describeRule(r: {
+  frequency: string;
+  day_of_week: number | null;
+  day_of_month: number | null;
+  every_n?: number | null;
+}): string {
+  const every = r.every_n ?? 1;
+  if (r.frequency === "daily") return every > 1 ? `Every ${every} days` : "";
+  if (r.frequency === "weekly") {
+    if (r.day_of_week === null || r.day_of_week === undefined) {
+      return every > 1 ? `Every ${every} weeks` : "";
+    }
+    const day = DOW[r.day_of_week];
+    return every === 1 ? `Every ${day}`
+         : every === 2 ? `Every other ${day}`
+         : `Every ${every} weeks on ${day}`;
+  }
+  if (r.frequency === "monthly") {
+    if (r.day_of_month === null || r.day_of_month === undefined) {
+      return every > 1 ? `Every ${every} months` : "";
+    }
+    const day = ordinal(r.day_of_month);
+    return every === 1 ? `On the ${day}` : `Every ${every} months, the ${day}`;
+  }
+  return "";
+}
 
 export const isTeamLane = (lane: TaskLane) => lane !== "personal" && lane !== "household";
 

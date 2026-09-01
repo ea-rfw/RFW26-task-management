@@ -49,6 +49,33 @@ function parseEst(est: unknown): number | null {
   return mins || null;
 }
 
+/** When the routine should first come round, from today in Los Angeles. */
+function nextDue(freq: string, rule: Record<string, unknown>): string {
+  const today = zonedISO();
+  if (freq === "daily") return today;
+
+  if (freq === "weekly") {
+    const want = Number(rule.dow ?? 1);
+    const [y, m, d] = today.split("-").map(Number);
+    const have = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    /* Later this week if the day is still ahead, otherwise next week. */
+    return addDaysISO(today, (want - have + 7) % 7);
+  }
+
+  const day = Math.min(Number(rule.dom ?? 1), 28);
+  const [y, m] = today.split("-").map(Number);
+  const thisMonth = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  if (thisMonth >= today) return thisMonth;
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  return `${ny}-${String(nm).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function addDaysISO(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
 /** Monday of the current week in Los Angeles. */
 const thisMonday = () => mondayOf(zonedISO());
 
@@ -267,6 +294,44 @@ export async function applyOps(ops: Op[]): Promise<{
               }
             }
           }
+          break;
+        }
+
+        case "routine.create": {
+          const owner = uid(op.who);
+          if (!owner) break;
+          const rule = (op.rule ?? {}) as Record<string, unknown>;
+          const freq = String(rule.freq ?? "weekly");
+
+          /* A routine is a template task plus the rule that schedules it.
+             Templates never appear on a board — they are the thing the
+             checklist repeats from. */
+          const { data: tmpl, error } = await supabase
+            .from("tasks")
+            .insert({
+              title: String(op.title ?? "").trim() || "Untitled routine",
+              lane: "personal",
+              priority: "p3",
+              status: "todo",
+              is_template: true,
+              assignee_id: owner,
+              owner_id: owner,
+              space: owner,
+              order_index: 0,
+            })
+            .select("id")
+            .single();
+          if (error) throw error;
+
+          await supabase.from("task_assignees").insert({ task_id: tmpl.id, user_id: owner });
+          await supabase.from("recurring_rules").insert({
+            task_template_id: tmpl.id,
+            frequency: freq,
+            every_n: Number(rule.every) || 1,
+            day_of_week: freq === "weekly" ? (rule.dow as number ?? null) : null,
+            day_of_month: freq === "monthly" ? (rule.dom as number ?? null) : null,
+            next_due_date: nextDue(freq, rule),
+          });
           break;
         }
 

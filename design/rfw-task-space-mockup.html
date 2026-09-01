@@ -1391,6 +1391,26 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .login-go { margin-top: 18px; justify-content: center; padding: 11px; font-size: 14px; }
 .login-go[disabled] { opacity: .5; cursor: default; }
 
+/* The day a weekly or monthly routine actually falls on. Without it the
+   checklist says "weekly" and leaves everyone guessing which day. */
+.check-when {
+  font-size: 10.5px; font-weight: 700; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 1px 7px;
+  white-space: nowrap;
+}
+
+/* ---- repeat picker ---- */
+.ntrepeat {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  margin-top: 10px; padding: 11px 12px;
+  background: var(--surface-2); border-radius: 13px;
+}
+.ntrepeat-part { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-muted); }
+.ntrepeat-part .fsel { min-width: 96px; }
+.ntrepeat-say {
+  flex-basis: 100%; font-size: 12px; font-weight: 700; color: var(--lane-admin);
+}
+
 /* ---- ask ----
    Replaces window.confirm and window.prompt. The native ones sit outside the
    app, look like a browser warning rather than part of the product, and on
@@ -1950,6 +1970,32 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         <div class="ntfield">
           <label for="ntEst">Timeline <span class="nthint">est. time</span></label>
           <input class="finput" id="ntEst" placeholder="e.g. 45m, 2h">
+        </div>
+
+        <div class="ntfield full" id="ntRepeatField">
+          <label for="ntRepeat">Repeats <span class="nthint">a repeating task lives in your checklists, not on the board</span></label>
+          <span class="fwrap"><select class="fsel" id="ntRepeat">
+            <option value="">Doesn't repeat</option>
+            <option value="daily">Every day</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select></span>
+
+          <div class="ntrepeat" id="ntRepeatDetail" hidden>
+            <label class="ntrepeat-part" id="ntEveryPart">
+              <span>Every</span>
+              <span class="fwrap"><select class="fsel" id="ntEvery"></select></span>
+            </label>
+            <label class="ntrepeat-part" id="ntDowPart" hidden>
+              <span>on</span>
+              <span class="fwrap"><select class="fsel" id="ntDow"></select></span>
+            </label>
+            <label class="ntrepeat-part" id="ntDomPart" hidden>
+              <span>on the</span>
+              <span class="fwrap"><select class="fsel" id="ntDom"></select></span>
+            </label>
+            <p class="ntrepeat-say" id="ntRepeatSay"></p>
+          </div>
         </div>
 
         <div class="ntfield full" id="ntSpaceField">
@@ -3575,6 +3621,8 @@ function checklistBlock(who) {
               <button class="check-box${i.done ? " done" : ""}" data-cltoggle="${who}:${ci}:${ii}"
                       aria-label="Toggle ${esc(i.t)}">${i.done ? icon("check", 11) : ""}</button>
               <span>${esc(i.t)}</span>
+              ${i.when && c.title !== "Daily"
+                ? `<span class="check-when">${esc(i.when)}</span>` : ""}
               ${i.late ? `<span class="check-late">${i.late}</span>` : ""}
               ${checklistEdit
                 ? `<button class="cl-del" data-cldel="${who}:${ci}:${ii}" aria-label="Remove ${esc(i.t)}">${icon("close", 11)}</button>`
@@ -4278,6 +4326,67 @@ let pendingPromotion = null;
 
 /* Opened from My Space -> it's yours by default: no assigning, no board picking.
    Opened from Team or the Dashboard -> it's a team task. */
+const DOW_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/* "1st", "2nd", "22nd" — the ordinals people actually say out loud. */
+function ordinal(n) {
+  const rest = n % 100;
+  if (rest >= 11 && rest <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] || "th"}`;
+}
+
+/* Says the schedule back in plain words, because a row of dropdowns is easy
+   to misread — "every other Friday" is unambiguous in a way that
+   weekly + 2 + Friday is not. */
+function describeRepeat(rule) {
+  if (!rule || !rule.freq) return "";
+  const every = rule.every > 1 ? `every ${ordinal(rule.every).replace(/^1st$/, "")} ` : "";
+  if (rule.freq === "daily") return rule.every > 1 ? `Every ${rule.every} days` : "Every day";
+  if (rule.freq === "weekly") {
+    const day = DOW_NAMES[rule.dow ?? 1];
+    return rule.every === 1 ? `Every ${day}`
+         : rule.every === 2 ? `Every other ${day}`
+         : `Every ${rule.every} weeks on ${day}`;
+  }
+  /* Worded exactly as the server words it, so a routine does not change its
+     description the first time the page is reloaded. The group heading
+     already says "Monthly", so the badge only needs the day. */
+  const day = ordinal(rule.dom ?? 1);
+  return rule.every === 1 ? `On the ${day}`
+       : `Every ${rule.every} months, the ${day}`;
+}
+
+/* Reads the pickers back as a rule, or null when it does not repeat. */
+function ntRepeatRule() {
+  const freq = $("#ntRepeat").value;
+  if (!freq) return null;
+  return {
+    freq,
+    every: Number($("#ntEvery").value) || 1,
+    dow: freq === "weekly" ? Number($("#ntDow").value) : null,
+    dom: freq === "monthly" ? Number($("#ntDom").value) : null,
+  };
+}
+
+/* Only the parts that mean something for the chosen frequency are shown. */
+function updateNtRepeat() {
+  const rule = ntRepeatRule();
+  $("#ntRepeatDetail").hidden = !rule;
+  $("#ntDowPart").hidden = !rule || rule.freq !== "weekly";
+  $("#ntDomPart").hidden = !rule || rule.freq !== "monthly";
+  $("#ntEvery").innerHTML = [1, 2, 3, 4].map((k) => {
+    const unit = !rule ? "" : rule.freq === "daily" ? "day" : rule.freq === "weekly" ? "week" : "month";
+    const label = k === 1 ? unit : `${k} ${unit}s`;
+    return `<option value="${k}"${k === (rule ? rule.every : 1) ? " selected" : ""}>${label}</option>`;
+  }).join("");
+  $("#ntRepeatSay").textContent = describeRepeat(rule);
+
+  /* A repeating task is a routine: it belongs to a checklist, and a one-off
+     due date would contradict the schedule. */
+  $("#ntDue").disabled = !!rule;
+  if (rule) $("#ntDue").value = "";
+}
+
 function openNewTask(presetSpace, presetLane) {
   pendingPromotion = null;   // a plain New Task is never a promotion
   ntDraft.scope = presetSpace ? "me" : "team";
@@ -4302,6 +4411,15 @@ function openNewTask(presetSpace, presetLane) {
 
   $("#ntBp").innerHTML = [1, 2, 3, 4, 5]
     .map((n) => `<button class="bp-dot" data-ntbp="${n}" aria-pressed="false">${n}</button>`).join("");
+
+  $("#ntRepeat").value = "";
+  $("#ntEvery").innerHTML = [1, 2, 3, 4]
+    .map((k) => `<option value="${k}">${k}</option>`).join("");
+  $("#ntDow").innerHTML = DOW_NAMES
+    .map((d, i) => `<option value="${i}"${i === new Date().getDay() ? " selected" : ""}>${d}</option>`).join("");
+  $("#ntDom").innerHTML = Array.from({ length: 31 }, (_, i) => i + 1)
+    .map((d) => `<option value="${d}">${ordinal(d)}</option>`).join("");
+  updateNtRepeat();
 
   renderNtOwners();
   updateNtScope();
@@ -4376,6 +4494,23 @@ function createTask() {
     space,
     created: stamp().replace(/,.*/, "") + ", 2026",
   };
+
+  const repeat = ntRepeatRule();
+  if (repeat) {
+    /* A routine is not a board task: it belongs to whoever owns it, on the
+       checklist for its cadence, and comes back on schedule instead of being
+       finished once. */
+    const owner = task.who || space || current;
+    const group = repeat.freq === "daily" ? "Daily" : repeat.freq === "weekly" ? "Weekly" : "Monthly";
+    const groups = (CHECKLISTS[owner] ||= [
+      { title: "Daily", items: [] }, { title: "Weekly", items: [] }, { title: "Monthly", items: [] },
+    ]);
+    const bucket = groups.find((g) => g.title === group) || groups[0];
+    bucket.items.push({ t: title, done: false, rule: repeat, when: describeRepeat(repeat) });
+    $("#ntBackdrop").hidden = true;
+    renderAll();
+    return;
+  }
 
   TASKS.push(task);
   logChange(id, `${PEOPLE[current].name} created this task.`);
@@ -5192,6 +5327,7 @@ document.addEventListener("click", async (e) => {
 /* field edits inside the detail modal */
 document.addEventListener("change", async (e) => {
   if (e.target.id === "ntSpace") { ntDraft.space = e.target.value; updateNtScope(); return; }
+  if (["ntRepeat", "ntEvery", "ntDow", "ntDom"].includes(e.target.id)) { updateNtRepeat(); return; }
   const f = e.target.closest("[data-field]");
   if (!f || !openTaskId) return;
   const t = TASKS.find((x) => x.id === openTaskId);

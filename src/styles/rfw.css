@@ -1390,6 +1390,26 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .login-go { margin-top: 18px; justify-content: center; padding: 11px; font-size: 14px; }
 .login-go[disabled] { opacity: .5; cursor: default; }
 
+/* The day a weekly or monthly routine actually falls on. Without it the
+   checklist says "weekly" and leaves everyone guessing which day. */
+.check-when {
+  font-size: 10.5px; font-weight: 700; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 1px 7px;
+  white-space: nowrap;
+}
+
+/* ---- repeat picker ---- */
+.ntrepeat {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  margin-top: 10px; padding: 11px 12px;
+  background: var(--surface-2); border-radius: 13px;
+}
+.ntrepeat-part { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-muted); }
+.ntrepeat-part .fsel { min-width: 96px; }
+.ntrepeat-say {
+  flex-basis: 100%; font-size: 12px; font-weight: 700; color: var(--lane-admin);
+}
+
 /* ---- ask ----
    Replaces window.confirm and window.prompt. The native ones sit outside the
    app, look like a browser warning rather than part of the product, and on

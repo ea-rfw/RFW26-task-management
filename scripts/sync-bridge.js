@@ -115,6 +115,18 @@ if (persist) {
               ? (next[bucket][who] || []).filter((a) => !a.derived)
               : next[bucket][who];
             ops.push({ op, who, list });
+            /* A checklist item added here is a new routine, and carries the
+               schedule the person chose. It has no row yet, so it is sent as
+               its own operation rather than as a tick. */
+            if (bucket === "checklists") {
+              (next[bucket][who] || []).forEach((group) => {
+                (group.items || []).forEach((item) => {
+                  if (!item.dbId && item.rule) {
+                    ops.push({ op: "routine.create", who, title: item.t, group: group.title, rule: item.rule });
+                  }
+                });
+              });
+            }
           }
         });
       });
