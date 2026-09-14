@@ -28,6 +28,9 @@ export interface AppUser {
   role: UserRole;
   avatar_color: AvatarColor;
   avatar_url: string | null;
+  /* False once someone has left. They keep their profile and every task still
+     tagged to them; what they lose is the ability to sign in. */
+  has_access: boolean;
   created_at: string;
 }
 

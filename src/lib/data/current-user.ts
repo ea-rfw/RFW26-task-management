@@ -17,6 +17,12 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
     .eq("auth_user_id", user.id)
     .maybeSingle();
 
+  /* Revoking access bans the account and drops its sessions, so this should
+     never be reached. It is here because a cookie that outlives the ban would
+     otherwise keep working, and "should never happen" is a poor guard on the
+     door someone has just been shown out of. */
+  if (data && (data as AppUser).has_access === false) return null;
+
   return (data as AppUser) ?? null;
 }
 
