@@ -21,9 +21,9 @@ const snapshot = JSON.parse(readFileSync(new URL("../backup/database-snapshot.js
 const db = createClient(url, key, { auth: { persistSession: false } });
 
 const ORDER = [
-  "users", "tasks", "task_assignees", "task_dependencies", "recurring_rules",
-  "comments", "stickies", "notepads", "focus_picks", "archive_entries",
-  "kpi_entries", "kpi_notes",
+  "users", "tasks", "task_assignees", "task_shares", "task_dependencies",
+  "recurring_rules", "checklist_ticks", "comments", "stickies", "notepads",
+  "focus_picks", "archive_entries", "kpi_entries", "kpi_notes",
 ];
 
 console.log(`snapshot taken ${snapshot.exported_at}`);

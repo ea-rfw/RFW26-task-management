@@ -6,11 +6,11 @@
 select json_build_object(
   'exported_at', now(),
   'users', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
-     select id, name, email, role, avatar_color from users order by name) t),
+     select id, name, email, role, avatar_color, has_access from users order by name) t),
   'tasks', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
      select id, title, description, lane, owner_id, assignee_id, status, priority,
             est_time_minutes, brain_power, due_date, space, order_index,
-            requires_license, steps, escalation_contact, is_template,
+            requires_license, steps, escalation_contact, unsorted, is_template,
             created_at, completed_at
      from tasks order by order_index) t),
   'task_assignees', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
@@ -18,8 +18,12 @@ select json_build_object(
   'task_dependencies', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
      select task_id, blocked_by_task_id from task_dependencies) t),
   'recurring_rules', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
-     select task_template_id, frequency, day_of_week, day_of_month, next_due_date
+     select task_template_id, frequency, day_of_week, day_of_month, every_n, next_due_date
      from recurring_rules) t),
+  'task_shares', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
+     select task_id, user_id from task_shares) t),
+  'checklist_ticks', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
+     select template_id, on_date from checklist_ticks) t),
   'comments', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (
      select task_id, user_id, body, is_system, created_at from comments order by created_at) t),
   'stickies', (select coalesce(json_agg(row_to_json(t)), '[]'::json) from (

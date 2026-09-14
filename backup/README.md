@@ -8,9 +8,10 @@ redeploying brings it back.
 ## What is in it
 
 Every row of `users`, `tasks` (real and recurring templates), `task_assignees`,
-`task_dependencies`, `recurring_rules`, `comments`, `stickies`, `notepads`,
-`focus_picks`, `archive_entries`, `kpi_entries` and `kpi_notes`, with their
-real ids so relationships survive a restore.
+`task_shares`, `task_dependencies`, `recurring_rules`, `checklist_ticks`,
+`comments`, `stickies`, `notepads`, `focus_picks`, `archive_entries`,
+`kpi_entries` and `kpi_notes`, with their real ids so relationships survive a
+restore.
 
 Passwords are **not** in here. They live in `auth.users`, and migration
 `011_password_accounts.sql` recreates the five accounts from scratch.
@@ -25,6 +26,13 @@ over `database-snapshot.json`.
 Worth doing after any week of real use, and before any migration that changes
 the shape of the data.
 
+**A migration that adds a column has to be added to `scripts/snapshot.sql` as
+well.** The query names its columns rather than selecting `*`, so a new one is
+simply absent from the next snapshot — and absent silently, which is the worst
+way for a backup to be wrong. This has already happened once: `unsorted`,
+`every_n`, `has_access`, `task_shares` and `checklist_ticks` were all live for
+a while before the export knew about them.
+
 ## Restoring
 
 Into an empty project:
@@ -35,4 +43,6 @@ Into an empty project:
    dependency order and preserves ids.
 
 The order matters: `tasks` references `users`, and `task_assignees`,
-`task_dependencies` and `recurring_rules` all reference `tasks`.
+`task_shares`, `task_dependencies` and `recurring_rules` all reference
+`tasks`. `checklist_ticks` references the recurring templates, so it is
+loaded after them.
