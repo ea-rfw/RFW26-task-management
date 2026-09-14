@@ -18,10 +18,20 @@ Passwords are **not** in here. They live in `auth.users`, and migration
 
 ## Refreshing it
 
-The snapshot is only as good as its date — check `exported_at` at the top of
-the file before trusting it. To take a fresh one, run the query in
-`scripts/snapshot.sql` against the project and save the single returned value
-over `database-snapshot.json`.
+`.github/workflows/backup.yml` does this nightly and commits the result only
+when something changed. It needs one repository secret, `SUPABASE_DB_URL`
+(Supabase → Project Settings → Database → Connection string, the pooler URI
+with the password filled in), under Settings → Secrets and variables →
+Actions. Without it the workflow fails loudly rather than committing nothing.
+
+The export is checked before it is kept: too small, unparseable, or missing
+any of `users`, `tasks`, `task_assignees` or `recurring_rules` and the run
+fails with the old snapshot untouched. Overwriting a good backup with a
+truncated one is worse than not running at all.
+
+To take one by hand — the first time, or to confirm the query — run
+`scripts/snapshot.sql` in the Supabase SQL editor and save the single returned
+value over `database-snapshot.json`.
 
 Worth doing after any week of real use, and before any migration that changes
 the shape of the data.

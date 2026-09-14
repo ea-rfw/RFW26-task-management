@@ -1,0 +1,72 @@
+# The snapshot is the only copy of what the team has typed. The repository
+# holds the code; Supabase's free tier keeps no backups of its own. Left to a
+# person to remember, it went a month out of date -- which is how a backup
+# fails: not loudly, just quietly older than you think.
+name: Back up the database
+
+on:
+  schedule:
+    # 09:15 UTC is a little after 02:15 in Los Angeles, so a run captures a
+    # full working day and never lands mid-edit.
+    - cron: "15 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Export every table
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "SUPABASE_DB_URL is not set. Add it under"
+            echo "Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          # -A unaligned, -t tuples only, -q quiet: the single returned value
+          # and nothing else, which is exactly the file.
+          psql "$SUPABASE_DB_URL" -Atq -f scripts/snapshot.sql > /tmp/snapshot.json
+
+      - name: Refuse to commit a broken export
+        run: |
+          # A failed query can still exit 0 and leave an empty or truncated
+          # file. Overwriting a good backup with that is worse than not
+          # running at all, so the shape is checked before it is kept.
+          python3 - <<'PY'
+          import json, sys
+          raw = open("/tmp/snapshot.json").read()
+          if len(raw) < 1000:
+              sys.exit(f"export is only {len(raw)} bytes -- refusing to overwrite")
+          data = json.loads(raw)
+          required = ["users", "tasks", "task_assignees", "recurring_rules"]
+          for key in required:
+              if not isinstance(data.get(key), list) or not data[key]:
+                  sys.exit(f"{key} is missing or empty -- refusing to overwrite")
+          print(f"{len(raw):,} bytes")
+          for k, v in sorted(data.items()):
+              if isinstance(v, list):
+                  print(f"  {k:<20} {len(v)}")
+          json.dump(data, open("backup/database-snapshot.json", "w"), indent=1, sort_keys=True)
+          PY
+
+      - name: Commit it if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet backup/database-snapshot.json; then
+            echo "no change since the last snapshot"
+            exit 0
+          fi
+          git add backup/database-snapshot.json
+          git commit -m "Refresh the database snapshot"
+          git push
