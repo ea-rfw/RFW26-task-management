@@ -361,6 +361,10 @@ export function buildEngineData(
         id: t.id,
         t: t.title,
         lane: t.lane,
+        /* Whose space it belongs to, or null for the practice's. A household
+           routine is still a real routine -- it just isn't the team's
+           business, and everyone seeing it was the complaint. */
+        space: t.space ? slugs.get(t.space) ?? null : null,
         who: owners,
         freq: rule?.frequency ?? cadence[t.id] ?? "weekly",
         every: rule?.every_n ?? 1,

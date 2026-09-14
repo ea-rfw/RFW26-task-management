@@ -539,6 +539,13 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
   border-radius: 999px; padding: 3px 9px; white-space: nowrap;
 }
 .rrow-when.is-vague { background: var(--surface-2); color: var(--ink-soft); }
+.rrow-sched { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.rrow-private {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 800; white-space: nowrap;
+  background: var(--surface-2); color: var(--ink-soft);
+  border-radius: 999px; padding: 3px 8px;
+}
 .rrow-who { display: flex; align-items: center; gap: 6px; }
 .rrow-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
 .rrow:hover .rrow-acts, .rrow:focus-within .rrow-acts { opacity: 1; }

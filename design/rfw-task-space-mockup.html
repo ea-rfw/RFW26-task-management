@@ -540,6 +540,13 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
   border-radius: 999px; padding: 3px 9px; white-space: nowrap;
 }
 .rrow-when.is-vague { background: var(--surface-2); color: var(--ink-soft); }
+.rrow-sched { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.rrow-private {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 800; white-space: nowrap;
+  background: var(--surface-2); color: var(--ink-soft);
+  border-radius: 999px; padding: 3px 8px;
+}
 .rrow-who { display: flex; align-items: center; gap: 6px; }
 .rrow-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
 .rrow:hover .rrow-acts, .rrow:focus-within .rrow-acts { opacity: 1; }
@@ -2168,6 +2175,15 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         </div>
 
         <div class="ntfield full">
+          <label>Who is this for?</label>
+          <div class="seg" id="rtScope">
+            <button data-rtscope="team" aria-pressed="true">The team</button>
+            <button data-rtscope="me" aria-pressed="false">Just for me</button>
+          </div>
+          <p class="nthint" id="rtScopeHint"></p>
+        </div>
+
+        <div class="ntfield full">
           <label for="rtLane">Category</label>
           <span class="fwrap"><select class="fsel" id="rtLane"></select></span>
         </div>
@@ -2539,13 +2555,15 @@ const dayTypeOf = (who) => DAY_TYPES[dayType[who]] || DAY_TYPES.regular;
    single space; this is the view that answers "what recurs here, how often,
    and whose job is it" -- a question no one checklist can answer. */
 const ROUTINES = [
-  { id: "r1", t: "Opening mail", lane: "admin", who: ["nataly"],
+  { id: "r1", t: "Opening mail", lane: "admin", space: null, who: ["nataly"],
     freq: "daily", every: 1, dow: null, dom: null, when: "", done: true },
-  { id: "r2", t: "Offload shipped in stock", lane: "supplements", who: ["heather"],
+  { id: "r2", t: "Offload shipped in stock", lane: "supplements", space: null, who: ["heather"],
     freq: "weekly", every: 1, dow: 2, dom: null, when: "Every Tuesday", done: true },
-  { id: "r3", t: "Communicating with bank", lane: "financial", who: ["nataly"],
+  { id: "r3", t: "Communicating with bank", lane: "financial", space: null, who: ["nataly"],
     freq: "monthly", every: 1, dow: null, dom: 1, when: "On the 1st", done: true },
-  { id: "r4", t: "Change bed sheets", lane: "household", who: ["nataly"],
+  /* Hers, not the practice's. It still reaches her own checklist; it just
+     isn't on a tab the whole team reads. */
+  { id: "r4", t: "Change bed sheets", lane: "household", space: "nataly", who: ["nataly"],
     freq: "weekly", every: 2, dow: 6, dom: null, when: "Every other Saturday", done: false },
 ];
 
@@ -3683,8 +3701,22 @@ function checklistItemFor(r) {
   return null;
 }
 
+/* A routine in someone's own space is theirs. It still reaches their
+   dashboard and their My Space checklist -- what changes is that it stops
+   being on a tab the whole practice reads, which is the point: nobody needs
+   to see whose turn it is to change the bed sheets.
+
+   Decided by ME rather than by whoever is being viewed, like every other
+   permission here: a Super Admin looking through someone else's eyes must not
+   be able to grant themselves a view by switching into it. */
+function canSeeRoutine(r) {
+  if (!r.space) return true;                                  // the practice's
+  if (r.space === ME) return true;                            // your own
+  return PEOPLE[ME] && PEOPLE[ME].role === "Super Admin";
+}
+
 function filteredRoutines() {
-  return ROUTINES.filter((r) => {
+  return ROUTINES.filter(canSeeRoutine).filter((r) => {
     if (recWho.size && !(r.who || []).some((o) => recWho.has(o))) return false;
     if (recQ.freq && r.freq !== recQ.freq) return false;
     if (recQ.lane && r.lane !== recQ.lane) return false;
@@ -3713,7 +3745,8 @@ function renderTeamRecurring() {
     .forEach(([id, v]) => $("#" + id).classList.toggle("is-on", !!v));
   $("#wRecFreq").classList.toggle("is-on", !!recQ.freq);
 
-  const vague = ROUTINES.filter((r) => r.freq !== "daily" && !r.when).length;
+  const vague = ROUTINES.filter(canSeeRoutine)
+    .filter((r) => r.freq !== "daily" && !r.when).length;
   $("#recNote").innerHTML = vague
     ? `${icon("pin", 12)} ${vague} ${vague === 1 ? "routine has" : "routines have"} no day set — they repeat, but nobody has said when.`
     : `${icon("check", 12)} Every routine says when it falls.`;
@@ -3738,7 +3771,10 @@ function renderTeamRecurring() {
                         aria-label="${r.done ? "Mark not done" : "Mark done"}"
                 >${r.done ? icon("check", 10) : ""}</button>
                 <button class="rrow-title" data-recedit="${r.id}">${esc(r.t)}</button>
-                <span class="rrow-when${r.when || r.freq === "daily" ? "" : " is-vague"}">${esc(whenLabel(r))}</span>
+                <span class="rrow-sched">
+                  <span class="rrow-when${r.when || r.freq === "daily" ? "" : " is-vague"}">${esc(whenLabel(r))}</span>
+                  ${r.space ? `<span class="rrow-private" title="Only ${esc(PEOPLE[r.space] ? PEOPLE[r.space].name : r.space)} and the Super Admins see this">${icon("eyeOff",11)} Private</span>` : ""}
+                </span>
                 <span class="rrow-who">
                   ${(r.who || []).length
                     ? avatarStack(r.who, "xs") + `<span>${esc((r.who || []).map((k) => PEOPLE[k] ? PEOPLE[k].name : k).join(", "))}</span>`
@@ -3759,6 +3795,7 @@ const laneLabel = (k) => (LANES[k] ? LANES[k].label : k);
 /* ---------- the editor ---------- */
 let rtEditing = null;             // routine id, or null for a new one
 let rtOwners = [];
+let rtSpace = null;               // null for the practice's, else whose it is
 
 function rtRule() {
   const freq = $("#rtRepeat").value;
@@ -3781,6 +3818,18 @@ function updateRtRepeat() {
   $("#rtSay").textContent = describeRepeat(rule);
 }
 
+/* Private means "in someone's own space", and that someone is the first
+   owner -- a routine cannot be private to a person who does not do it. */
+function renderRtScope() {
+  const mine = !!rtSpace;
+  document.querySelectorAll("[data-rtscope]").forEach((b) =>
+    b.setAttribute("aria-pressed", String((b.dataset.rtscope === "me") === mine)));
+  const owner = rtSpace && PEOPLE[rtSpace] ? PEOPLE[rtSpace].name : "whoever owns it";
+  $("#rtScopeHint").textContent = mine
+    ? `Stays in ${owner}'s space. It still shows on their dashboard and My Space checklist — the Recurring tab just doesn't show it to the rest of the team.`
+    : "Everyone sees it on the Recurring tab, and it shows on the checklist of whoever owns it.";
+}
+
 function renderRtOwners() {
   $("#rtOwners").innerHTML = Object.keys(PEOPLE).map((k) => `
     <button class="owner-pick" data-rtowner="${k}" aria-pressed="${rtOwners.includes(k)}"
@@ -3796,6 +3845,7 @@ function openRoutine(id) {
   const r = id ? ROUTINES.find((x) => x.id === id) : null;
   rtEditing = r ? r.id : null;
   rtOwners = r ? [...(r.who || [])] : [current];
+  rtSpace = r ? (r.space || null) : null;
 
   $("#rtHeading").textContent = r ? "Edit recurring task" : "New recurring task";
   $("#rtSave").textContent = r ? "Save changes" : "Create routine";
@@ -3818,6 +3868,7 @@ function openRoutine(id) {
   if (r) { $("#rtEvery").value = String(r.every || 1); updateRtRepeat(); }
 
   renderRtOwners();
+  renderRtScope();
   $("#rtBackdrop").hidden = false;
   $("#rtTitle").focus();
 }
@@ -3833,6 +3884,10 @@ function saveRoutine() {
   const lane = $("#rtLane").value;
   const fields = {
     t: title, lane, who: [...rtOwners],
+    /* Private is always private *to* the first owner. Reassigning a private
+       routine moves it with them rather than stranding it in the space of
+       someone who no longer does it. */
+    space: rtSpace ? rtOwners[0] : null,
     freq: rule.freq, every: rule.every, dow: rule.dow, dom: rule.dom,
     when: rule.freq === "daily" ? "" : describeRepeat(rule),
   };
@@ -5560,11 +5615,20 @@ document.addEventListener("click", async (e) => {
   }
 
   if (e.target.closest("#recNew")) { openRoutine(null); return; }
+  const rtScope = e.target.closest("[data-rtscope]");
+  if (rtScope) {
+    rtSpace = rtScope.dataset.rtscope === "me" ? (rtOwners[0] || current) : null;
+    renderRtScope();
+    return;
+  }
   const rtOwner = e.target.closest("[data-rtowner]");
   if (rtOwner) {
     const k = rtOwner.dataset.rtowner;
     rtOwners.includes(k) ? rtOwners.splice(rtOwners.indexOf(k), 1) : rtOwners.push(k);
+    /* A private routine follows its first owner. */
+    if (rtSpace) rtSpace = rtOwners[0] || null;
     renderRtOwners();
+    renderRtScope();
     return;
   }
   if (e.target.closest("#rtSave")) { saveRoutine(); return; }

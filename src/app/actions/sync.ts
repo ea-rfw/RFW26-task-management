@@ -312,11 +312,15 @@ export async function applyOps(ops: Op[]): Promise<{
           const rule = (op.rule ?? {}) as Record<string, unknown>;
           const freq = String(rule.freq ?? "weekly");
 
-          /* A business routine belongs to the team board's lanes and has no
-             personal space; a private one is filed in its owner's space and
-             is only ever theirs. Which it is decides both. */
+          /* Scope is now said outright rather than guessed from the lane: a
+             household routine can be the practice's (someone cleans the
+             clinic kitchen) and a marketing one can be private. The older
+             path from a person's own checklist sends no `space` key at all,
+             and for that one the lane is still the only signal there is. */
           const lane = typeof op.lane === "string" && op.lane ? op.lane : "personal";
-          const isTeam = lane !== "personal" && lane !== "household";
+          const space = "space" in op
+            ? (typeof op.space === "string" ? uid(op.space) : null)
+            : (lane === "personal" || lane === "household" ? owner : null);
 
           /* A routine is a template task plus the rule that schedules it.
              Templates never appear on a board — they are the thing the
@@ -331,7 +335,7 @@ export async function applyOps(ops: Op[]): Promise<{
               is_template: true,
               assignee_id: owner,
               owner_id: owner,
-              space: isTeam ? null : owner,
+              space,
               order_index: 0,
             })
             .select("id")
@@ -361,10 +365,11 @@ export async function applyOps(ops: Op[]): Promise<{
 
           const patch: Record<string, unknown> = {};
           if ("title" in op) patch.title = String(op.title ?? "").trim() || "Untitled routine";
-          if ("lane" in op && op.lane) {
-            patch.lane = op.lane;
-            const isTeam = op.lane !== "personal" && op.lane !== "household";
-            if (isTeam) patch.space = null;
+          if ("lane" in op && op.lane) patch.lane = op.lane;
+          /* Explicit, and settable back to null — moving a routine from
+             someone's own space onto the team's is a thing people will do. */
+          if ("space" in op) {
+            patch.space = typeof op.space === "string" ? uid(op.space) : null;
           }
           if (Object.keys(patch).length) {
             await supabase.from("tasks").update(patch).eq("id", id);

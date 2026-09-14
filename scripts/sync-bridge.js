@@ -55,7 +55,7 @@ if (persist) {
 
   /* Routines are keyed the same way tasks are: by database id once the row
      exists, and by the temporary id the browser invented until then. */
-  const ROUTINE_FIELDS = ["t", "lane", "who", "freq", "every", "dow", "dom"];
+  const ROUTINE_FIELDS = ["t", "lane", "space", "who", "freq", "every", "dow", "dom"];
 
   function snapRoutines() {
     const out = {};
@@ -119,11 +119,11 @@ if (persist) {
       const was = prev.routines[id];
       const rule = { freq: now.freq, every: now.every, dow: now.dow, dom: now.dom };
       if (!was) {
-        ops.push({ op: "routine.create", tempKey: id, title: now.t, lane: now.lane, who: now.who, rule });
+        ops.push({ op: "routine.create", tempKey: id, title: now.t, lane: now.lane, space: now.space, who: now.who, rule });
         return;
       }
       if (!same(now, was)) {
-        ops.push({ op: "routine.update", id, title: now.t, lane: now.lane, who: now.who, rule });
+        ops.push({ op: "routine.update", id, title: now.t, lane: now.lane, space: now.space, who: now.who, rule });
       }
     });
     Object.keys(prev.routines).forEach((id) => {
