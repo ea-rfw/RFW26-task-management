@@ -53,8 +53,23 @@ if (persist) {
     return byDb;
   }
 
+  /* Routines are keyed the same way tasks are: by database id once the row
+     exists, and by the temporary id the browser invented until then. */
+  const ROUTINE_FIELDS = ["t", "lane", "who", "freq", "every", "dow", "dom"];
+
+  function snapRoutines() {
+    const out = {};
+    (typeof ROUTINES === "undefined" ? [] : ROUTINES).forEach((r) => {
+      const row = {};
+      ROUTINE_FIELDS.forEach((f) => { row[f] = r[f] === undefined ? null : r[f]; });
+      out[r.id] = row;
+    });
+    return out;
+  }
+
   const snapshot = () => clone({
     tasks: snapTasks(),
+    routines: snapRoutines(),
     comments: snapComments(),
     stickies: STICKIES,
     notepads: NOTEPADS,
@@ -91,6 +106,29 @@ if (persist) {
     Object.keys(prev.tasks).forEach((key) => {
       if (!next.tasks[key] && !key.startsWith("new:")) {
         ops.push({ op: "task.delete", id: key });
+      }
+    });
+
+    /* ---- routines ----
+       The tick lives on the checklist row and travels as `checklists.set`;
+       what moves here is the routine itself — its name, its owners and the
+       schedule. Splitting them that way means ticking something off never
+       rewrites its rule. */
+    Object.keys(next.routines).forEach((id) => {
+      const now = next.routines[id];
+      const was = prev.routines[id];
+      const rule = { freq: now.freq, every: now.every, dow: now.dow, dom: now.dom };
+      if (!was) {
+        ops.push({ op: "routine.create", tempKey: id, title: now.t, lane: now.lane, who: now.who, rule });
+        return;
+      }
+      if (!same(now, was)) {
+        ops.push({ op: "routine.update", id, title: now.t, lane: now.lane, who: now.who, rule });
+      }
+    });
+    Object.keys(prev.routines).forEach((id) => {
+      if (!next.routines[id] && !id.startsWith("rnew:")) {
+        ops.push({ op: "routine.delete", id });
       }
     });
 
@@ -181,9 +219,25 @@ if (persist) {
          existing rows rather than creating them again. */
       if (result && result.created) {
         Object.keys(result.created).forEach((tempKey) => {
+          const id = result.created[tempKey];
+          /* Routines and tasks both arrive keyed by their temporary id; the
+             prefix is what tells them apart. */
+          if (tempKey.startsWith("rnew:")) {
+            const r = (typeof ROUTINES === "undefined" ? [] : ROUTINES)
+              .find((x) => x.id === tempKey);
+            if (!r) return;
+            r.id = id;
+            /* The checklist row is the one that carries the tick, so it needs
+               the real id too or the first tick would create a second row. */
+            (r.who || []).forEach((who) => {
+              ((typeof CHECKLISTS === "undefined" ? {} : CHECKLISTS)[who] || [])
+                .forEach((g) => (g.items || []).forEach((i) => { if (i.t === r.t) i.dbId = id; }));
+            });
+            return;
+          }
           const engineId = Number(tempKey.slice(4));
           const t = TASKS.find((x) => x.id === engineId);
-          if (t) t.dbId = result.created[tempKey];
+          if (t) t.dbId = id;
         });
       }
       saved = snapshot();

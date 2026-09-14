@@ -497,6 +497,58 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .viewswitch button[aria-pressed="true"] { background: var(--surface); color: var(--lane-admin);
                                           box-shadow: 0 1px 3px rgba(63,51,85,.12); }
 
+/* Filters as dropdowns. Seven of them sit on the line that three rows of
+   toggle buttons used to need, and a dropdown still says what it filters on
+   while it is filtering on nothing -- a button that is merely un-pressed
+   does not. The pill outline lights up when a filter is actually narrowing
+   the list, so an accidentally-set filter can't hide half the board. */
+.fdrop { display: inline-block; color: var(--ink-soft); }
+.fdrop .fsel {
+  width: auto; font-size: 12px; font-weight: 700;
+  padding: 6px 25px 6px 11px; border-radius: 999px;
+}
+.fdrop::after { right: 9px; width: 10px; height: 10px; }
+.fdrop.is-on { color: var(--lane-admin); }
+.fdrop.is-on .fsel {
+  border-color: var(--lane-admin); color: var(--lane-admin);
+  background: var(--lane-admin-bg);
+}
+.fb-clear { margin-left: 2px; }
+
+/* ---------- team recurring ---------- */
+.rec-note {
+  font-size: 11.5px; color: var(--ink-soft); margin: -4px 0 14px;
+}
+.rec-group + .rec-group { margin-top: 14px; }
+.rec-head { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
+.rec-head h3 { font-size: 13px; font-weight: 800; }
+.rec-bar { width: 4px; height: 15px; border-radius: 3px; }
+.rec-n {
+  font-size: 10.5px; font-weight: 800; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 2px 8px;
+}
+.rrow {
+  display: grid; grid-template-columns: 20px 1fr auto auto auto;
+  gap: 11px; align-items: center; padding: 9px 4px; font-size: 13px;
+}
+.rrow + .rrow { border-top: 1px solid var(--line); }
+.rrow.is-done .rrow-title { text-decoration: line-through; opacity: .45; }
+.rrow-title { text-align: left; font-weight: 600; }
+.rrow-when {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+  background: var(--lane-admin-bg); color: var(--lane-admin);
+  border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+}
+.rrow-when.is-vague { background: var(--surface-2); color: var(--ink-soft); }
+.rrow-who { display: flex; align-items: center; gap: 6px; }
+.rrow-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.rrow:hover .rrow-acts, .rrow:focus-within .rrow-acts { opacity: 1; }
+.rrow-acts button {
+  width: 24px; height: 24px; border-radius: 8px; color: var(--ink-soft);
+  display: grid; place-items: center;
+}
+.rrow-acts button:hover { background: var(--surface-2); color: var(--ink); }
+
 .unassigned {
   border-radius: 18px; background: var(--p-none-bg);
   border: 1.5px dashed var(--p-none); padding: 12px 13px; margin-bottom: 14px;
@@ -1717,6 +1769,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
       <div class="ptabs" role="tablist">
         <button class="ptab" role="tab" aria-selected="true" data-teamtab="overview">Overview</button>
         <button class="ptab" role="tab" aria-selected="false" data-teamtab="tasks">Tasks</button>
+        <button class="ptab" role="tab" aria-selected="false" data-teamtab="recurring">Recurring</button>
       </div>
 
       <!-- OVERVIEW -->
@@ -1791,23 +1844,69 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
           <span class="fb-label">Who</span>
           <div style="display:flex; gap:3px" id="fbFaces"></div>
           <div class="fb-div"></div>
-          <span class="fb-label">Priority</span>
-          <button class="btn btn-ghost" data-pri="p1" aria-pressed="false">P1</button>
-          <button class="btn btn-ghost" data-pri="p2" aria-pressed="false">P2</button>
-          <button class="btn btn-ghost" data-pri="p3" aria-pressed="false">P3</button>
-          <button class="btn btn-ghost" data-pri="p4" aria-pressed="false">P4</button>
-          <div class="fb-div"></div>
-          <button class="btn btn-ghost" data-flag="blocked" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M7.9 12h8.2"/></svg> Blocked</button>
-          <button class="btn btn-ghost" data-flag="lowbrain" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M10.3 21h3.4"/></svg> Low effort</button>
-          <button class="btn btn-ghost" data-flag="hidedone" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9"/><path d="M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2"/><path d="M4.6 4.6 19.4 19.4"/></svg> Hide done</button>
-          <button class="btn btn-ghost" data-flag="license" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 14.3 8.3 19.5 9 15.8 12.7 16.7 17.9 12 15.4 7.3 17.9 8.2 12.7 4.5 9 9.7 8.3 12 3.6Z"/></svg> Needs NP license</button>
+          <span class="fwrap fdrop" id="wPri"><select class="fsel" id="fPri" aria-label="Filter by priority">
+            <option value="">Any priority</option>
+            <option value="p1">P1 &middot; Urgent</option>
+            <option value="p2">P2 &middot; High</option>
+            <option value="p3">P3 &middot; Medium</option>
+            <option value="p4">P4 &middot; Low</option>
+          </select></span>
+          <span class="fwrap fdrop" id="wStatus"><select class="fsel" id="fStatus" aria-label="Filter by status">
+            <option value="open">Open work</option>
+            <option value="all">Everything</option>
+            <option value="todo">To do</option>
+            <option value="progress">In progress</option>
+            <option value="blocked">Blocked</option>
+            <option value="stuck">Stuck</option>
+            <option value="done">Done</option>
+          </select></span>
+          <span class="fwrap fdrop" id="wDue"><select class="fsel" id="fDue" aria-label="Filter by due date">
+            <option value="">Any due date</option>
+            <option value="overdue">Overdue</option>
+            <option value="today">Due today</option>
+            <option value="week">Due this week</option>
+            <option value="month">Due within 30 days</option>
+            <option value="none">No due date</option>
+          </select></span>
+          <span class="fwrap fdrop" id="wAdded"><select class="fsel" id="fAdded" aria-label="Filter by when it was added">
+            <option value="">Added any time</option>
+            <option value="today">Added today</option>
+            <option value="7">Added this week</option>
+            <option value="30">Added in 30 days</option>
+            <option value="older">Added over 30 days ago</option>
+          </select></span>
+          <span class="fwrap fdrop" id="wEffort"><select class="fsel" id="fEffort" aria-label="Filter by effort">
+            <option value="">Any effort</option>
+            <option value="low">Low effort</option>
+            <option value="heavy">Heavy lift</option>
+          </select></span>
+          <span class="fwrap fdrop" id="wTag"><select class="fsel" id="fTag" aria-label="Filter by tag">
+            <option value="">Any tag</option>
+            <option value="license">Needs NP license</option>
+            <option value="blocked">Has a blocker</option>
+            <option value="unsorted">Needs sorting</option>
+            <option value="steps">Has steps</option>
+          </select></span>
+          <button class="btn btn-ghost fb-clear" id="fClear" hidden>Clear filters</button>
           <div class="topbar-spacer"></div>
-          <div class="seg seg-group">
-            <span class="fb-label">Group by</span>
-            <button data-group="priority" aria-pressed="true">Priority</button>
-            <button data-group="lane" aria-pressed="false">Category</button>
-            <button data-group="assignee" aria-pressed="false">Assignee</button>
-          </div>
+          <span class="fb-label">Sort</span>
+          <span class="fwrap fdrop" id="wSort"><select class="fsel" id="fSort" aria-label="Sort the list">
+            <option value="manual">Manual order</option>
+            <option value="added-desc">Newest added</option>
+            <option value="added-asc">Oldest added</option>
+            <option value="due-asc">Due soonest</option>
+            <option value="due-desc">Due latest</option>
+            <option value="pri">Priority</option>
+            <option value="title">A to Z</option>
+          </select></span>
+          <span class="fb-label">Group</span>
+          <span class="fwrap fdrop" id="wGroup"><select class="fsel" id="fGroup" aria-label="Group the list">
+            <option value="priority">By priority</option>
+            <option value="lane">By category</option>
+            <option value="assignee">By assignee</option>
+            <option value="status">By status</option>
+            <option value="none">No grouping</option>
+          </select></span>
           <div class="viewswitch">
             <button data-view="list" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h10.4M9 12h10.4M9 17h10.4"/><circle cx="5" cy="7" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="5" cy="17" r="1.1"/></svg> List</button>
             <button data-view="board" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="4.2" width="6.6" height="6.6" rx="2.1"/><rect x="13.2" y="4.2" width="6.6" height="6.6" rx="2.1"/><rect x="4.2" y="13.2" width="6.6" height="6.6" rx="2.1"/><rect x="13.2" y="13.2" width="6.6" height="6.6" rx="2.1"/></svg> Board</button>
@@ -1827,6 +1926,32 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         </div>
 
         <div id="tasksBody"></div>
+      </div>
+
+      <!-- RECURRING -->
+      <div id="teamtab-recurring" hidden>
+        <div class="filterbar">
+          <span class="fb-label">Who</span>
+          <div style="display:flex; gap:3px" id="recFaces"></div>
+          <div class="fb-div"></div>
+          <span class="fwrap fdrop" id="wRecFreq"><select class="fsel" id="fRecFreq" aria-label="Filter by cadence">
+            <option value="">Every cadence</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select></span>
+          <span class="fwrap fdrop" id="wRecLane"><select class="fsel" id="fRecLane" aria-label="Filter by category"></select></span>
+          <span class="fwrap fdrop" id="wRecState"><select class="fsel" id="fRecState" aria-label="Filter by whether it is done">
+            <option value="">Done or not</option>
+            <option value="open">Still to do</option>
+            <option value="done">Done today</option>
+            <option value="vague">No day set</option>
+          </select></span>
+          <div class="topbar-spacer"></div>
+          <button class="btn btn-primary" id="recNew"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg> New recurring task</button>
+        </div>
+        <p class="rec-note" id="recNote"></p>
+        <div id="recBody"></div>
       </div>
     </section>
 
@@ -2020,6 +2145,70 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
       <div class="spacer"></div>
       <button class="btn btn-quiet" id="ntCancel">Cancel</button>
       <button class="btn btn-primary" id="ntCreate"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg> Create task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== RECURRING TASK ===================== -->
+<div class="backdrop" id="rtBackdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="rtHeading">
+    <div class="modal-head">
+      <div style="flex:1">
+        <h2 id="rtHeading">New recurring task</h2>
+        <div class="modal-sub">It lands in whoever owns it — their dashboard and My Space checklist.</div>
+      </div>
+      <button class="modal-close" id="rtClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2"/></svg></button>
+    </div>
+
+    <div class="ntbody">
+      <div class="ntgrid">
+        <div class="ntfield full">
+          <label for="rtTitle">What is it <span class="req">*</span></label>
+          <input class="finput" id="rtTitle" placeholder="e.g. Reconcile the petty cash">
+        </div>
+
+        <div class="ntfield full">
+          <label for="rtLane">Category</label>
+          <span class="fwrap"><select class="fsel" id="rtLane"></select></span>
+        </div>
+
+        <div class="ntfield full">
+          <label>Whose job <span class="nthint">pick one or more</span></label>
+          <div class="owners" id="rtOwners"></div>
+        </div>
+
+        <div class="ntfield full">
+          <label for="rtRepeat">How often <span class="req">*</span></label>
+          <span class="fwrap"><select class="fsel" id="rtRepeat">
+            <option value="daily">Every day</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select></span>
+
+          <div class="ntrepeat" id="rtRepeatDetail">
+            <label class="ntrepeat-part">
+              <span>Every</span>
+              <span class="fwrap"><select class="fsel" id="rtEvery"></select></span>
+            </label>
+            <label class="ntrepeat-part" id="rtDowPart" hidden>
+              <span>on</span>
+              <span class="fwrap"><select class="fsel" id="rtDow"></select></span>
+            </label>
+            <label class="ntrepeat-part" id="rtDomPart" hidden>
+              <span>on the</span>
+              <span class="fwrap"><select class="fsel" id="rtDom"></select></span>
+            </label>
+            <p class="ntrepeat-say" id="rtSay"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ntfoot">
+      <span style="font-size:11.5px; color:var(--ink-soft)" id="rtError"></span>
+      <div class="spacer"></div>
+      <button class="btn btn-quiet" id="rtCancel">Cancel</button>
+      <button class="btn btn-primary" id="rtSave">Save</button>
     </div>
   </div>
 </div>
@@ -2329,6 +2518,11 @@ const DAY_TYPES = {
                  hint: "Room for the heavy, high-focus items." },
 };
 const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arleen: "regular" };
+/* Anyone not named above -- a new hire, a renamed account -- gets a regular
+   day rather than an undefined one. Reading .cap off the missing entry threw,
+   and it threw while rendering their whole My Space, so one unknown name took
+   the page down with it. */
+const dayTypeOf = (who) => DAY_TYPES[dayType[who]] || DAY_TYPES.regular;
 
 /* ============================================================
    RECURRING CHECKLISTS — one per person.
@@ -2340,6 +2534,21 @@ const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", he
    are due today by definition. `late` keeps a missed instance
    visible and still checkable instead of silently dropping it.
    ============================================================ */
+/* Every routine in the business as one list, rather than sliced per person.
+   The per-person checklists below are the same rows seen from inside a
+   single space; this is the view that answers "what recurs here, how often,
+   and whose job is it" -- a question no one checklist can answer. */
+const ROUTINES = [
+  { id: "r1", t: "Opening mail", lane: "admin", who: ["nataly"],
+    freq: "daily", every: 1, dow: null, dom: null, when: "", done: true },
+  { id: "r2", t: "Offload shipped in stock", lane: "supplements", who: ["heather"],
+    freq: "weekly", every: 1, dow: 2, dom: null, when: "Every Tuesday", done: true },
+  { id: "r3", t: "Communicating with bank", lane: "financial", who: ["nataly"],
+    freq: "monthly", every: 1, dow: null, dom: 1, when: "On the 1st", done: true },
+  { id: "r4", t: "Change bed sheets", lane: "household", who: ["nataly"],
+    freq: "weekly", every: 2, dow: 6, dom: null, when: "Every other Saturday", done: false },
+];
+
 const CHECKLISTS = {
   heather: [
     { title: "Daily", items: [
@@ -2565,9 +2774,19 @@ let teamTab = "overview";
 let taskView = "list";
 let laneFilter = "all";
 const whoFilter = new Set();
-const priFilter = new Set();
-const flags = { blocked: false, lowbrain: false, hidedone: true, license: false };
-let groupBy = "priority";         // priority | lane | assignee
+/* Every dropdown's current value in one place, so "is anything filtered?" is
+   a single question rather than six. Empty string means "not filtering on
+   this"; `status` starts at "open" because a board that opens showing every
+   task ever finished is not a board anyone can read. */
+const fq = { pri: "", status: "open", due: "", added: "", effort: "", tag: "" };
+const FQ_DEFAULT = { pri: "", status: "open", due: "", added: "", effort: "", tag: "" };
+let sortBy = "manual";            // manual | added-* | due-* | pri | title
+let groupBy = "priority";         // priority | lane | assignee | status | none
+
+/* Recurring tab. Kept separate from the task filters: they answer different
+   questions and sharing them would mean changing one changes the other. */
+const recWho = new Set();
+const recQ = { freq: "", lane: "", state: "" };
 let selectMode = false;           // bulk actions inside the Unassigned lane
 const selected = new Set();
 let streak = STATS.streak;
@@ -3067,17 +3286,98 @@ function renderLaneBar() {
     </button>`).join("");
 }
 
+/* Date windows, all resolved against the practice's today rather than the
+   browser's — the same rule the rest of the app follows. */
+const shiftISO = (iso, days) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d + days));
+  return `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`;
+};
+
+function matchesDue(t) {
+  if (!fq.due) return true;
+  const iso = dueOf(t);
+  if (fq.due === "none") return !iso;
+  if (!iso) return false;
+  if (fq.due === "overdue") return iso < TODAY_ISO && t.status !== "done";
+  if (fq.due === "today") return iso === TODAY_ISO;
+  if (fq.due === "week") return iso >= TODAY_ISO && iso <= shiftISO(TODAY_ISO, 7);
+  if (fq.due === "month") return iso >= TODAY_ISO && iso <= shiftISO(TODAY_ISO, 30);
+  return true;
+}
+
+function matchesAdded(t) {
+  if (!fq.added) return true;
+  /* The mockup's own sample tasks carry no added date. Rather than drop them
+     all the moment someone picks a window, they are treated as "not known",
+     which only the explicit "over 30 days ago" option claims. */
+  if (!t.added) return fq.added === "older";
+  if (fq.added === "today") return t.added === TODAY_ISO;
+  if (fq.added === "older") return t.added < shiftISO(TODAY_ISO, -30);
+  return t.added >= shiftISO(TODAY_ISO, -Number(fq.added));
+}
+
+function matchesTag(t) {
+  if (!fq.tag) return true;
+  if (fq.tag === "license") return !!t.license;
+  if (fq.tag === "blocked") return !!t.blockedBy;
+  if (fq.tag === "unsorted") return !!t.unsorted;
+  if (fq.tag === "steps") return stepCount(t) > 0;
+  return true;
+}
+
 function filteredTasks() {
   return teamTasks().filter((t) => {
     if (laneFilter !== "all" && t.lane !== laneFilter) return false;
     if (whoFilter.size && !owners(t).some((o) => whoFilter.has(o))) return false;
-    if (priFilter.size && !priFilter.has(t.pri)) return false;
-    if (flags.blocked && !t.blockedBy) return false;
-    if (flags.lowbrain && !(t.bp && t.bp <= 2)) return false;
-    if (flags.license && !t.license) return false;
-    if (flags.hidedone && t.status === "done") return false;
+    if (fq.pri && t.pri !== fq.pri) return false;
+    if (fq.status === "open" && t.status === "done") return false;
+    if (fq.status && fq.status !== "open" && fq.status !== "all" && t.status !== fq.status) return false;
+    if (fq.effort === "low" && !(t.bp && t.bp <= 2)) return false;
+    if (fq.effort === "heavy" && !(t.bp && t.bp >= 4)) return false;
+    if (!matchesDue(t)) return false;
+    if (!matchesAdded(t)) return false;
+    if (!matchesTag(t)) return false;
     return true;
   });
+}
+
+/* How many dropdowns are actually narrowing the list. The Clear button and
+   the lit-up pills both read from this, so they can never disagree. */
+const activeFilters = () =>
+  Object.keys(fq).filter((k) => fq[k] !== FQ_DEFAULT[k]).length + (whoFilter.size ? 1 : 0);
+
+const PRI_ORDER = (t) => Object.keys(PRI).indexOf(t.pri);
+
+/* Sorting is deliberately separate from grouping: you can group by assignee
+   and still ask for newest-first inside each group. "manual" keeps the drag
+   order the team has arranged, which is why it stays the default. */
+function sortTasks(list) {
+  const by = {
+    "added-desc": (a, b) => String(b.added || "").localeCompare(String(a.added || "")),
+    "added-asc":  (a, b) => String(a.added || "9999").localeCompare(String(b.added || "9999")),
+    /* Undated work sorts last either way — it is not "due first". */
+    "due-asc":  (a, b) => (dueOf(a) || "9999-99-99").localeCompare(dueOf(b) || "9999-99-99"),
+    "due-desc": (a, b) => (dueOf(b) || "0000-00-00").localeCompare(dueOf(a) || "0000-00-00"),
+    "pri":   (a, b) => PRI_ORDER(a) - PRI_ORDER(b) || a.rank - b.rank,
+    "title": (a, b) => a.title.localeCompare(b.title),
+  }[sortBy];
+  return by ? [...list].sort(by) : list;
+}
+
+/* Light up the pills that are doing something, and show the escape hatch.
+   A filter you forgot you set is the reason a board looks empty. */
+function syncFilterChrome() {
+  const on = {
+    Pri: fq.pri, Status: fq.status !== "open", Due: fq.due,
+    Added: fq.added, Effort: fq.effort, Tag: fq.tag,
+    Sort: sortBy !== "manual", Group: groupBy !== "priority",
+  };
+  Object.keys(on).forEach((k) => $("#w" + k)?.classList.toggle("is-on", !!on[k]));
+  const n = activeFilters();
+  const clear = $("#fClear");
+  clear.hidden = n === 0;
+  clear.textContent = n === 1 ? "Clear 1 filter" : `Clear ${n} filters`;
 }
 
 function taskCard(t) {
@@ -3135,6 +3435,7 @@ function renderTasks() {
 
   renderBulkBar(un);
 
+  syncFilterChrome();
   const items = filteredTasks().filter((t) => owners(t).length);
   $("#tasksBody").innerHTML = taskView === "list" ? listView(items) : boardView(items);
 }
@@ -3237,16 +3538,39 @@ const GROUPINGS = {
     head: (k) => ({ label: PEOPLE[k].name, v: `--p-${PEOPLE[k].color}` }),
     sortable: false,
   },
+  status: {
+    label: "Status",
+    keys: () => Object.keys(STATUS),
+    of: (t) => t.status,
+    head: (k) => ({ label: STATUS[k].label, v: STATUS[k].v }),
+    sortable: false,
+  },
+  /* One heading over everything, for when the grouping is the thing getting
+     in the way of reading the list. */
+  none: {
+    label: "Everything",
+    keys: () => ["all"],
+    of: () => "all",
+    head: () => ({ label: "All tasks", v: "--lane-admin" }),
+    sortable: false,
+  },
 };
 
 function listView(items) {
   if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
 
   const g = GROUPINGS[groupBy];
+  /* Rows can only be dragged into a new order when the order on screen is
+     the stored one. Dragging a row inside a list sorted by due date would
+     write a rank nothing is reading. */
+  const manual = g.sortable && sortBy === "manual";
   return g.keys().map((p) => {
-    const group = items.filter((t) => g.of(t) === p).sort((a, b) =>
-      g.sortable ? a.rank - b.rank
-                 : Object.keys(PRI).indexOf(a.pri) - Object.keys(PRI).indexOf(b.pri) || a.rank - b.rank);
+    const inGroup = items.filter((t) => g.of(t) === p);
+    const group = sortBy === "manual"
+      ? inGroup.sort((a, b) =>
+          g.sortable ? a.rank - b.rank
+                     : PRI_ORDER(a) - PRI_ORDER(b) || a.rank - b.rank)
+      : sortTasks(inGroup);
     if (!group.length) return "";
 
     const h = g.head(p);
@@ -3266,12 +3590,12 @@ function listView(items) {
 
       const late = t.due && dueOf(t) && dueOf(t) < TODAY_ISO && t.status !== "done";
       out += `
-        <div class="lrow${g.sortable ? " draggable" : ""}" data-id="${t.id}"
-             ${g.sortable ? `draggable="true" data-drag="${p}"` : ""}>
+        <div class="lrow${manual ? " draggable" : ""}" data-id="${t.id}"
+             ${manual ? `draggable="true" data-drag="${p}"` : ""}>
           <div class="lrow-rank tnum">
-            ${g.sortable ? `<span class="draghandle" title="Drag to reorder">${icon("grip",11)}</span>` : ""}
+            ${manual ? `<span class="draghandle" title="Drag to reorder">${icon("grip",11)}</span>` : ""}
             ${i + 1}
-            ${g.sortable ? `<span class="rankbtns">
+            ${manual ? `<span class="rankbtns">
               <button data-rank="up" data-id="${t.id}" aria-label="Move up">${icon("chevUp",10)}</button>
               <button data-rank="down" data-id="${t.id}" aria-label="Move down">${icon("chevDown",10)}</button>
             </span>` : ""}
@@ -3312,7 +3636,8 @@ function listView(items) {
 function boardView(items) {
   if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
   return `<div class="board">${Object.keys(STATUS).map((s) => {
-    const group = items.filter((t) => t.status === s).sort((a, b) => a.rank - b.rank);
+    const inCol = items.filter((t) => t.status === s);
+    const group = sortBy === "manual" ? inCol.sort((a, b) => a.rank - b.rank) : sortTasks(inCol);
     return `
       <div class="bcol">
         <div class="bcol-head">
@@ -3325,6 +3650,265 @@ function boardView(items) {
         </div>
       </div>`;
   }).join("")}</div>`;
+}
+
+/* ============================================================
+   TEAM — RECURRING
+   The same rows the personal checklists are built from, seen all at once
+   instead of one space at a time. A routine still belongs to whoever does
+   it — that is what puts it on their dashboard and in their My Space
+   checklist — so ticking it here is the same tick, on the same row.
+   ============================================================ */
+const REC_GROUPS = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+
+/* "Every Tuesday" when someone has said which day, and an honest admission
+   when nobody has. A routine whose cadence is "weekly" and nothing more is
+   the complaint this tab exists to answer, so it is labelled rather than
+   left looking finished. */
+function whenLabel(r) {
+  if (r.when) return r.when;
+  if (r.freq === "daily") return r.every > 1 ? `Every ${r.every} days` : "Every day";
+  return r.freq === "weekly" ? "Day not set" : "Date not set";
+}
+
+/* The checklist row behind a routine. Ticking in either place has to move the
+   same item, or the two views quietly disagree about what has been done. */
+function checklistItemFor(r) {
+  for (const who of r.who || []) {
+    for (const group of CHECKLISTS[who] || []) {
+      const item = (group.items || []).find((i) => (i.dbId && i.dbId === r.id) || i.t === r.t);
+      if (item) return { who, group, item };
+    }
+  }
+  return null;
+}
+
+function filteredRoutines() {
+  return ROUTINES.filter((r) => {
+    if (recWho.size && !(r.who || []).some((o) => recWho.has(o))) return false;
+    if (recQ.freq && r.freq !== recQ.freq) return false;
+    if (recQ.lane && r.lane !== recQ.lane) return false;
+    if (recQ.state === "open" && r.done) return false;
+    if (recQ.state === "done" && !r.done) return false;
+    if (recQ.state === "vague" && (r.when || r.freq === "daily")) return false;
+    return true;
+  });
+}
+
+function renderTeamRecurring() {
+  /* Faces and the category list are built from the data rather than written
+     out, so a new person or a new lane needs no change here. */
+  $("#recFaces").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="fb-face" data-recwho="${k}" aria-pressed="${recWho.has(k)}"
+            style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+      ${avatar(k, "sm")}
+    </button>`).join("");
+
+  const lanes = [...new Set(ROUTINES.map((r) => r.lane))].filter(Boolean)
+    .sort((a, b) => laneLabel(a).localeCompare(laneLabel(b)));
+  $("#fRecLane").innerHTML = `<option value="">Every category</option>` +
+    lanes.map((k) => `<option value="${k}"${recQ.lane === k ? " selected" : ""}>${esc(laneLabel(k))}</option>`).join("");
+
+  [["wRecFreq", recQ.freq], ["wRecLane", recQ.lane], ["wRecState", recQ.state]]
+    .forEach(([id, v]) => $("#" + id).classList.toggle("is-on", !!v));
+  $("#wRecFreq").classList.toggle("is-on", !!recQ.freq);
+
+  const vague = ROUTINES.filter((r) => r.freq !== "daily" && !r.when).length;
+  $("#recNote").innerHTML = vague
+    ? `${icon("pin", 12)} ${vague} ${vague === 1 ? "routine has" : "routines have"} no day set — they repeat, but nobody has said when.`
+    : `${icon("check", 12)} Every routine says when it falls.`;
+
+  const list = filteredRoutines();
+  $("#recBody").innerHTML = list.length
+    ? REC_GROUPS.map(([freq, title]) => {
+        const group = list.filter((r) => r.freq === freq);
+        if (!group.length) return "";
+        const done = group.filter((r) => r.done).length;
+        return `
+          <div class="card rec-group">
+            <div class="rec-head">
+              <span class="rec-bar" style="background: var(--lane-admin)"></span>
+              <h3>${title}</h3>
+              <span class="rec-n tnum">${done} of ${group.length} done</span>
+            </div>
+            ${group.map((r) => `
+              <div class="rrow${r.done ? " is-done" : ""}">
+                <button class="row-check sm${r.done ? " done" : ""}" data-rectoggle="${r.id}"
+                        aria-pressed="${!!r.done}"
+                        aria-label="${r.done ? "Mark not done" : "Mark done"}"
+                >${r.done ? icon("check", 10) : ""}</button>
+                <button class="rrow-title" data-recedit="${r.id}">${esc(r.t)}</button>
+                <span class="rrow-when${r.when || r.freq === "daily" ? "" : " is-vague"}">${esc(whenLabel(r))}</span>
+                <span class="rrow-who">
+                  ${(r.who || []).length
+                    ? avatarStack(r.who, "xs") + `<span>${esc((r.who || []).map((k) => PEOPLE[k] ? PEOPLE[k].name : k).join(", "))}</span>`
+                    : `<span style="color:var(--ink-soft)">Nobody yet</span>`}
+                </span>
+                <span class="rrow-acts">
+                  <button data-recedit="${r.id}" aria-label="Edit ${esc(r.t)}">${icon("pencil", 13)}</button>
+                  <button data-recdel="${r.id}" aria-label="Remove ${esc(r.t)}">${icon("close", 13)}</button>
+                </span>
+              </div>`).join("")}
+          </div>`;
+      }).join("")
+    : `<div class="emptystate">Nothing recurring matches these filters. ${icon("cloudSun", 15)}</div>`;
+}
+
+const laneLabel = (k) => (LANES[k] ? LANES[k].label : k);
+
+/* ---------- the editor ---------- */
+let rtEditing = null;             // routine id, or null for a new one
+let rtOwners = [];
+
+function rtRule() {
+  const freq = $("#rtRepeat").value;
+  return {
+    freq,
+    every: Number($("#rtEvery").value) || 1,
+    dow: freq === "weekly" ? Number($("#rtDow").value) : null,
+    dom: freq === "monthly" ? Number($("#rtDom").value) : null,
+  };
+}
+
+function updateRtRepeat() {
+  const rule = rtRule();
+  $("#rtDowPart").hidden = rule.freq !== "weekly";
+  $("#rtDomPart").hidden = rule.freq !== "monthly";
+  const unit = rule.freq === "daily" ? "day" : rule.freq === "weekly" ? "week" : "month";
+  $("#rtEvery").innerHTML = [1, 2, 3, 4, 6, 12].map((k) =>
+    `<option value="${k}"${k === rule.every ? " selected" : ""}>${k === 1 ? unit : `${k} ${unit}s`}</option>`
+  ).join("");
+  $("#rtSay").textContent = describeRepeat(rule);
+}
+
+function renderRtOwners() {
+  $("#rtOwners").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="owner-pick" data-rtowner="${k}" aria-pressed="${rtOwners.includes(k)}"
+            style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+      ${avatar(k, "md")}
+    </button>`).join("") +
+    `<span class="owner-hint">${rtOwners.length
+      ? esc(rtOwners.map((o) => PEOPLE[o].name).join(", "))
+      : "Pick at least one — a routine nobody owns never shows up anywhere"}</span>`;
+}
+
+function openRoutine(id) {
+  const r = id ? ROUTINES.find((x) => x.id === id) : null;
+  rtEditing = r ? r.id : null;
+  rtOwners = r ? [...(r.who || [])] : [current];
+
+  $("#rtHeading").textContent = r ? "Edit recurring task" : "New recurring task";
+  $("#rtSave").textContent = r ? "Save changes" : "Create routine";
+  $("#rtTitle").value = r ? r.t : "";
+  $("#rtError").textContent = "";
+
+  /* Business routines pick from the team's lanes; the two private ones are
+     offered too, because a routine can belong to a person rather than the
+     practice and still want to be seen here. */
+  const keys = [...TEAM_LANES, "personal", "household"];
+  $("#rtLane").innerHTML = keys.map((k) =>
+    `<option value="${k}"${(r ? r.lane : "admin") === k ? " selected" : ""}>${esc(laneLabel(k))}</option>`).join("");
+
+  $("#rtRepeat").value = r ? r.freq : "weekly";
+  $("#rtDow").innerHTML = DOW_NAMES.map((d, i) =>
+    `<option value="${i}"${i === (r && r.dow !== null ? r.dow : 1) ? " selected" : ""}>${d}</option>`).join("");
+  $("#rtDom").innerHTML = Array.from({ length: 28 }, (_, i) => i + 1).map((d) =>
+    `<option value="${d}"${d === (r && r.dom ? r.dom : 1) ? " selected" : ""}>${ordinal(d)}</option>`).join("");
+  updateRtRepeat();
+  if (r) { $("#rtEvery").value = String(r.every || 1); updateRtRepeat(); }
+
+  renderRtOwners();
+  $("#rtBackdrop").hidden = false;
+  $("#rtTitle").focus();
+}
+
+const closeRoutine = () => { $("#rtBackdrop").hidden = true; rtEditing = null; };
+
+function saveRoutine() {
+  const title = $("#rtTitle").value.trim();
+  if (!title) { $("#rtError").textContent = "Give it a name first."; return; }
+  if (!rtOwners.length) { $("#rtError").textContent = "Someone has to own it."; return; }
+
+  const rule = rtRule();
+  const lane = $("#rtLane").value;
+  const fields = {
+    t: title, lane, who: [...rtOwners],
+    freq: rule.freq, every: rule.every, dow: rule.dow, dom: rule.dom,
+    when: rule.freq === "daily" ? "" : describeRepeat(rule),
+  };
+
+  const existing = rtEditing ? ROUTINES.find((x) => x.id === rtEditing) : null;
+  if (existing) {
+    /* The checklist row is the same row, found by id — syncing carries the
+       new name, cadence and owners across to it. */
+    Object.assign(existing, fields);
+    syncRoutineChecklists();
+  } else {
+    ROUTINES.push({ id: "rnew:" + Date.now(), done: false, ...fields });
+    syncRoutineChecklists();
+  }
+
+  closeRoutine();
+  renderAll();
+}
+
+/* Put every routine in its owners' checklists and take it out of everyone
+   else's, so My Space and the dashboard agree with this tab without either
+   of them having to know it exists. */
+/* Every checklist row that came from this routine, wherever it sits. */
+function dropRoutineRows(r) {
+  Object.keys(CHECKLISTS).forEach((who) => {
+    (CHECKLISTS[who] || []).forEach((g) => {
+      g.items = (g.items || []).filter((i) =>
+        !((i.dbId && r.id && i.dbId === r.id) || (!i.dbId && i.t === r.t)));
+    });
+  });
+}
+
+function syncRoutineChecklists() {
+  /* Identity is the database id when there is one, and the title only while
+     a routine is still new enough not to have one. Matching on title alone
+     would lose the row the moment someone renamed it. */
+  const isRow = (i, r) => (i.dbId && r.id && i.dbId === r.id) || (!i.dbId && i.t === r.t);
+
+  Object.keys(CHECKLISTS).forEach((who) => {
+    const groups = CHECKLISTS[who] || [];
+    const titleOf = (r) => (r.freq === "daily" ? "Daily" : r.freq === "weekly" ? "Weekly" : "Monthly");
+
+    /* Drop rows whose routine no longer belongs to this person. Only rows
+       that correspond to a routine are touched; anything else in the
+       checklist was put there by hand and is left alone. */
+    groups.forEach((g) => {
+      g.items = (g.items || []).filter((i) => {
+        const r = ROUTINES.find((x) => isRow(i, x));
+        return !r || (r.who || []).includes(who);
+      });
+    });
+
+    ROUTINES.forEach((r) => {
+      if (!(r.who || []).includes(who)) return;
+      const home = groups.find((g) => g.title === titleOf(r));
+      if (!home) return;
+      /* Move it if the cadence changed, add it if it is new. */
+      groups.forEach((g) => {
+        if (g === home) return;
+        g.items = (g.items || []).filter((i) => !isRow(i, r));
+      });
+      const found = (home.items || []).find((i) => isRow(i, r));
+      if (found) {
+        found.t = r.t;
+        found.done = !!r.done;
+        if (r.when) found.when = r.when; else delete found.when;
+        if (!r.id.startsWith("rnew:")) found.dbId = r.id;
+      } else {
+        home.items.push({
+          t: r.t, done: !!r.done,
+          ...(r.id.startsWith("rnew:") ? {} : { dbId: r.id }),
+          ...(r.when ? { when: r.when } : {}),
+        });
+      }
+    });
+  });
 }
 
 /* ============================================================
@@ -3525,7 +4109,7 @@ function todayPanel(who) {
      because the day can't absorb them. Counted the same way the focus board
      splits them, so the two never disagree. */
   const chosen = new Set(FOCUS[who] || []);
-  const ceiling = DAY_TYPES[dayType[who]].maxBp;
+  const ceiling = dayTypeOf(who).maxBp;
   const planned = new Set(items.filter((t) => chosen.has(t.id) && (t.bp || 0) <= ceiling).map((t) => t.id));
   const parked = items.filter((t) => chosen.has(t.id) && !planned.has(t.id)).length;
 
@@ -3694,7 +4278,7 @@ function weekList(who, title) {
 }
 
 function focusBoard(who) {
-  const dt = DAY_TYPES[dayType[who]];
+  const dt = dayTypeOf(who);
   /* Planning the day against a head-space budget is Nataly's; for everyone
      else the day is simply what is due plus what they added, with no ceiling
      to push work past. */
@@ -3772,7 +4356,7 @@ function focusBoard(who) {
       ${plansBrainPower ? `
         <div class="seg">
           ${Object.keys(DAY_TYPES).map((k) => `
-            <button data-daytype="${who}:${k}" aria-pressed="${dayType[who] === k}">${DAY_TYPES[k].label}</button>`).join("")}
+            <button data-daytype="${who}:${k}" aria-pressed="${(dayType[who] || "regular") === k}">${DAY_TYPES[k].label}</button>`).join("")}
         </div>` : ""}
       ${canCurate ? `
         <button class="btn ${curating ? "btn-primary" : "btn-ghost"}" data-curate aria-pressed="${curating}">
@@ -4754,6 +5338,7 @@ function renderAll() {
   renderDashboard();
   renderOverview();
   renderTasks();
+  renderTeamRecurring();
   renderMySpace();
   renderArchive();
   renderKpi();
@@ -4892,7 +5477,9 @@ document.addEventListener("click", async (e) => {
       b.setAttribute("aria-selected", String(b === tt)));
     $("#teamtab-overview").hidden = teamTab !== "overview";
     $("#teamtab-tasks").hidden = teamTab !== "tasks";
+    $("#teamtab-recurring").hidden = teamTab !== "recurring";
     if (teamTab === "overview") requestAnimationFrame(drawGanttLinks);
+    if (teamTab === "recurring") renderTeamRecurring();
     return;
   }
 
@@ -4919,37 +5506,82 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
-  /* priority filter */
-  const pri = e.target.closest("[data-pri]");
-  if (pri) {
-    const k = pri.dataset.pri;
-    priFilter.has(k) ? priFilter.delete(k) : priFilter.add(k);
-    pri.setAttribute("aria-pressed", String(priFilter.has(k)));
-    renderTasks();
+  /* ---- recurring tab ---- */
+  const recWhoBtn = e.target.closest("[data-recwho]");
+  if (recWhoBtn) {
+    const k = recWhoBtn.dataset.recwho;
+    recWho.has(k) ? recWho.delete(k) : recWho.add(k);
+    renderTeamRecurring();
     return;
   }
 
-  /* flag filters */
-  const flag = e.target.closest("[data-flag]");
-  if (flag) {
-    const k = flag.dataset.flag;
-    flags[k] = !flags[k];
-    flag.setAttribute("aria-pressed", String(flags[k]));
+  const recTog = e.target.closest("[data-rectoggle]");
+  if (recTog) {
+    const r = ROUTINES.find((x) => x.id === recTog.dataset.rectoggle);
+    if (r) {
+      r.done = !r.done;
+      /* The checklist row is the record; this tab is a second window onto it,
+         so the tick is written there and everything else re-reads it. */
+      const hit = checklistItemFor(r);
+      if (hit) {
+        hit.item.done = r.done;
+        if (r.done) delete hit.item.late;
+      }
+      if (r.done) {
+        celebrate(recTog);
+        (r.who || []).forEach((who) =>
+          archivePush(who, "routine", r.t, `${r.freq === "daily" ? "Daily" : r.freq === "weekly" ? "Weekly" : "Monthly"} routine`));
+      }
+      renderAll();
+    }
+    return;
+  }
+
+  const recEdit = e.target.closest("[data-recedit]");
+  if (recEdit) { openRoutine(recEdit.dataset.recedit); return; }
+
+  const recDel = e.target.closest("[data-recdel]");
+  if (recDel) {
+    const r = ROUTINES.find((x) => x.id === recDel.dataset.recdel);
+    if (r && await ask({
+      title: `Stop "${r.t}" repeating?`,
+      body: "It comes off everyone's checklist. Anything already ticked stays in the Archive.",
+      ok: "Stop it repeating", danger: true,
+    })) {
+      /* Take its checklist rows out first. Once the routine is gone from
+         ROUTINES there is nothing left to match them against, and the sync
+         would read them as hand-written items and keep them forever. */
+      dropRoutineRows(r);
+      ROUTINES.splice(ROUTINES.indexOf(r), 1);
+      syncRoutineChecklists();
+      renderAll();
+    }
+    return;
+  }
+
+  if (e.target.closest("#recNew")) { openRoutine(null); return; }
+  const rtOwner = e.target.closest("[data-rtowner]");
+  if (rtOwner) {
+    const k = rtOwner.dataset.rtowner;
+    rtOwners.includes(k) ? rtOwners.splice(rtOwners.indexOf(k), 1) : rtOwners.push(k);
+    renderRtOwners();
+    return;
+  }
+  if (e.target.closest("#rtSave")) { saveRoutine(); return; }
+  if (e.target.closest("#rtCancel") || e.target.closest("#rtClose") || e.target.id === "rtBackdrop") {
+    closeRoutine();
+    return;
+  }
+
+  if (e.target.closest("#fClear")) {
+    Object.assign(fq, FQ_DEFAULT);
+    whoFilter.clear();
+    syncFilterInputs();
     renderTasks();
     return;
   }
 
   if (e.target.closest("[data-pulse]")) { pulseOpen = !pulseOpen; renderPulse(); return; }
-
-  /* how the list is grouped */
-  const grp = e.target.closest("[data-group]");
-  if (grp) {
-    groupBy = grp.dataset.group;
-    document.querySelectorAll("[data-group]").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b === grp)));
-    renderTasks();
-    return;
-  }
 
   /* ---- bulk triage on the Unassigned lane ---- */
   if (e.target.closest("[data-selectmode]")) {
@@ -5325,9 +5957,43 @@ document.addEventListener("click", async (e) => {
 });
 
 /* field edits inside the detail modal */
+/* Which dropdown writes which piece of state. One table rather than seven
+   near-identical handlers, so adding a filter is adding a row. */
+const FILTER_SELECTS = {
+  fPri: "pri", fStatus: "status", fDue: "due",
+  fAdded: "added", fEffort: "effort", fTag: "tag",
+};
+const REC_SELECTS = { fRecFreq: "freq", fRecLane: "lane", fRecState: "state" };
+
+/* Push the state back onto the controls. Needed because Clear changes the
+   values without anyone touching the dropdowns. */
+function syncFilterInputs() {
+  Object.keys(FILTER_SELECTS).forEach((id) => {
+    const el = $("#" + id);
+    if (el) el.value = fq[FILTER_SELECTS[id]];
+  });
+  const s = $("#fSort"); if (s) s.value = sortBy;
+  const g = $("#fGroup"); if (g) g.value = groupBy;
+}
+
 document.addEventListener("change", async (e) => {
   if (e.target.id === "ntSpace") { ntDraft.space = e.target.value; updateNtScope(); return; }
   if (["ntRepeat", "ntEvery", "ntDow", "ntDom"].includes(e.target.id)) { updateNtRepeat(); return; }
+  if (["rtRepeat", "rtEvery", "rtDow", "rtDom"].includes(e.target.id)) { updateRtRepeat(); return; }
+
+  if (FILTER_SELECTS[e.target.id]) {
+    fq[FILTER_SELECTS[e.target.id]] = e.target.value;
+    renderTasks();
+    return;
+  }
+  if (e.target.id === "fSort") { sortBy = e.target.value; renderTasks(); return; }
+  if (e.target.id === "fGroup") { groupBy = e.target.value; renderTasks(); return; }
+
+  if (REC_SELECTS[e.target.id]) {
+    recQ[REC_SELECTS[e.target.id]] = e.target.value;
+    renderTeamRecurring();
+    return;
+  }
   const f = e.target.closest("[data-field]");
   if (!f || !openTaskId) return;
   const t = TASKS.find((x) => x.id === openTaskId);

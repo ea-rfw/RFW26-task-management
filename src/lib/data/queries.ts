@@ -8,6 +8,13 @@ export interface TaskRow extends Task {
   blocks: string[];           // task ids waiting on this one
 }
 
+export interface RuleShape {
+  frequency: string;
+  every_n: number;
+  day_of_week: number | null;
+  day_of_month: number | null;
+}
+
 export interface Board {
   users: AppUser[];
   tasks: TaskRow[];
@@ -15,6 +22,8 @@ export interface Board {
   cadence: Record<string, string>;
   /** Template task id -> "Every other Friday", "Monthly on the 28th". */
   schedules: Record<string, string>;
+  /** Template task id -> the rule itself, for screens that let you edit it. */
+  rules: Record<string, RuleShape>;
   stickies: { user_id: string; body: string; tone: string; when_label: string | null }[];
   notepads: { user_id: string; body: string }[];
   focus: { user_id: string; task_id: string }[];
@@ -65,10 +74,17 @@ export async function loadBoard(): Promise<Board> {
 
   const cadence: Record<string, string> = {};
   const schedules: Record<string, string> = {};
+  const ruleOf: Record<string, RuleShape> = {};
   (rules ?? []).forEach((r) => {
     cadence[r.task_template_id] = r.frequency;
     const label = describeRule(r);
     if (label) schedules[r.task_template_id] = label;
+    ruleOf[r.task_template_id] = {
+      frequency: r.frequency,
+      every_n: r.every_n ?? 1,
+      day_of_week: r.day_of_week,
+      day_of_month: r.day_of_month,
+    };
   });
 
   const byTask = new Map<string, string[]>();
@@ -105,6 +121,7 @@ export async function loadBoard(): Promise<Board> {
     tasks: rows,
     cadence,
     schedules,
+    rules: ruleOf,
     stickies: stickies ?? [],
     notepads: notepads ?? [],
     focus: focus ?? [],

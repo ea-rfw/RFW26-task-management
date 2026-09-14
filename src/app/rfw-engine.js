@@ -3,7 +3,7 @@
    design/rfw-task-space-mockup.html so the deployed app matches the
    v3 design the team already learned. */
 
-export const SHELL = "<div class=\"app\">\n  <!-- ===================== RAIL ===================== -->\n  <aside class=\"rail\">\n    <div class=\"rail-me\">\n      <span class=\"av av-lg\" id=\"railAv\">N</span>\n      <div>\n        <div class=\"rail-hi\">Hi,</div>\n        <div class=\"rail-name\" id=\"railName\">Nataly</div>\n        <div class=\"rail-role\" id=\"railRole\">Super Admin</div>\n      </div>\n    </div>\n\n    <nav class=\"rail-nav\">\n      <button class=\"rail-link\" aria-current=\"page\" data-page=\"dashboard\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.6 11.2 12 4l8.4 7.2\"/><path d=\"M6 10.2V19h12v-8.8\"/><path d=\"M10 19v-4.6h4V19\"/></svg></span> Dashboard\n      </button>\n      <button class=\"rail-link\" data-page=\"team\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9.2\" cy=\"8.6\" r=\"3.1\"/><path d=\"M3.6 19c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9\"/><path d=\"M16.2 6.6a3 3 0 0 1 0 5.7\"/><path d=\"M17.6 14.4c1.9.7 2.9 2.3 2.9 4.3\"/></svg></span> Team\n      </button>\n      <button class=\"rail-link\" data-page=\"myspace\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"2.1\"/><circle cx=\"12\" cy=\"7.4\" r=\"2.5\"/><circle cx=\"16.4\" cy=\"10.6\" r=\"2.5\"/><circle cx=\"14.7\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"9.3\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"7.6\" cy=\"10.6\" r=\"2.5\"/></svg></span> My Space\n      </button>\n      <button class=\"rail-link\" data-page=\"archive\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.6\" y=\"4.6\" width=\"16.8\" height=\"4.2\" rx=\"1.6\"/><path d=\"M5.4 8.8V18a1.6 1.6 0 0 0 1.6 1.6h10a1.6 1.6 0 0 0 1.6-1.6V8.8\"/><path d=\"M10 12.4h4\"/></svg></span> Archive\n      </button>\n      <button class=\"rail-link\" data-page=\"kpi\" id=\"navKpi\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.4 19.4h15.2\"/><rect x=\"6\" y=\"11\" width=\"3.2\" height=\"6\" rx=\"1\"/><rect x=\"10.4\" y=\"7.4\" width=\"3.2\" height=\"9.6\" rx=\"1\"/><rect x=\"14.8\" y=\"9.4\" width=\"3.2\" height=\"7.6\" rx=\"1\"/></svg></span> KPI\n      </button>\n    </nav>\n\n    <div class=\"rail-card\">\n      <h4>Current streak</h4>\n      <div class=\"streak-num tnum\" id=\"streakNum\">7</div>\n      <p>days in a row <svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/></svg></p>\n    </div>\n\n    <form class=\"rail-out\" method=\"post\" action=\"/logout\">\n      <button type=\"submit\">Sign out</button>\n    </form>\n  </aside>\n\n  <!-- ===================== CANVAS ===================== -->\n  <main class=\"canvas\">\n    <div class=\"topbar\">\n      <h1 class=\"page-title\" id=\"pageTitle\">Dashboard</h1>\n      <div class=\"topbar-spacer\"></div>\n      <div class=\"search\" id=\"search\">\n        <label class=\"search-box\">\n          <span class=\"search-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.8\" cy=\"10.8\" r=\"6.2\"/><path d=\"m15.4 15.4 4 4\"/></svg></span>\n          <input id=\"searchInput\" type=\"search\" autocomplete=\"off\" spellcheck=\"false\"\n                 placeholder=\"Search tasks\u2026\" aria-label=\"Search tasks\"\n                 aria-expanded=\"false\" aria-controls=\"searchResults\">\n          <kbd class=\"search-kbd\">/</kbd>\n        </label>\n        <div class=\"search-results\" id=\"searchResults\" role=\"listbox\" hidden></div>\n      </div>\n      <div class=\"viewas\" id=\"viewas\" hidden>\n        <span class=\"viewas-label\">View as</span>\n        <div class=\"viewas-faces\" id=\"viewasFaces\"></div>\n      </div>\n    </div>\n\n    <!-- ---------- DASHBOARD ---------- -->\n    <section id=\"page-dashboard\">\n      <div class=\"hero\">\n        <div class=\"hero-body\">\n          <h2 id=\"heroGreet\">Good morning, Nataly!</h2>\n          <p id=\"heroSub\"></p>\n        </div>\n        <div class=\"hero-emoji\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19.2 4.8c0 8-4.6 12.1-9.1 12.1a5.5 5.5 0 0 1-1.6-.2c-1.4-1.2-1.9-3.2-1-5.2 1.8-4.1 6.6-6.3 11.7-6.7Z\"/><path d=\"M5 20c1.6-3.6 3.6-6.1 6.6-8.1\"/></svg></div>\n      </div>\n\n      <div class=\"stats\">\n        <div class=\"stat\" style=\"background: var(--p-purple-bg); color: var(--p-purple)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/></svg></div>\n          <div class=\"stat-label\">Done this week</div>\n          <div class=\"stat-value tnum\" id=\"statDone\">14</div>\n          <div class=\"stat-delta\" id=\"statDoneDelta\">+4 vs last week</div>\n        </div>\n        <div class=\"stat\" style=\"background: var(--pri-p1-bg); color: var(--pri-p1)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/></svg></div>\n          <div class=\"stat-label\">Needs you today</div>\n          <div class=\"stat-value tnum\" id=\"statToday\">3</div>\n          <div class=\"stat-delta\" id=\"statOverdue\">1 overdue</div>\n        </div>\n        <div class=\"stat\" style=\"background: var(--p-yellow-bg); color: var(--p-yellow)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 7.4V12l3 1.9\"/></svg></div>\n          <div class=\"stat-label\">Est. time today</div>\n          <div class=\"stat-value tnum\">1h 45m</div>\n          <div class=\"stat-delta\">across 3 tasks</div>\n        </div>\n        <div class=\"stat\" style=\"background: var(--p-blue-bg); color: var(--p-blue)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z\"/><path d=\"M10.3 21h3.4\"/></svg></div>\n          <div class=\"stat-label\">Low-effort wins</div>\n          <div class=\"stat-value tnum\" id=\"statLow\">5</div>\n          <div class=\"stat-delta\">brain power 1\u20132</div>\n        </div>\n      </div>\n\n      <div class=\"dash-cols\">\n        <div class=\"card\">\n          <div class=\"section-head\">\n            <h2>Today</h2>\n            <span class=\"section-count tnum\" id=\"todayCount\"></span>\n            <div class=\"topbar-spacer\"></div>\n            <button class=\"btn btn-primary\" data-newtask=\"\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> New Task</button>\n          </div>\n          <div id=\"todayList\"></div>\n\n          <!-- lighter-weight sections, stacked under the day's real work -->\n          <div class=\"lite-stack\">\n            <section class=\"lite\">\n              <div class=\"lite-head\">\n                <h3>Recurring today</h3>\n                <span class=\"lite-count\" id=\"recurCount\"></span>\n              </div>\n              <div id=\"recurList\"></div>\n            </section>\n\n            <section class=\"lite\">\n              <div class=\"lite-head\">\n                <h3>Quick wins</h3>\n                <span class=\"lite-count tnum\" id=\"winsCount\"></span>\n                <div class=\"topbar-spacer\"></div>\n                <span class=\"lite-hint\">if you have the capacity</span>\n              </div>\n              <div id=\"winsList\"></div>\n            </section>\n\n            <div class=\"needs-sorting\" id=\"needsSorting\" hidden></div>\n\n            <section class=\"lite\">\n              <div class=\"lite-head\">\n                <h3>Completed today</h3>\n                <span class=\"lite-count tnum\" id=\"doneCount\"></span>\n              </div>\n              <div id=\"doneList\"></div>\n            </section>\n          </div>\n        </div>\n\n        <div style=\"display:flex; flex-direction:column; gap:14px\">\n          <div class=\"card\">\n            <div class=\"section-head\">\n              <h2>Updates</h2>\n              <span class=\"badge-new\" id=\"alertsBadge\">3 new</span>\n              <div class=\"topbar-spacer\"></div>\n            </div>\n            <p style=\"font-size:11.5px; color:var(--ink-soft); margin:-4px 0 4px\">\n              What moved while you were away.\n            </p>\n            <div id=\"alertsList\"></div>\n          </div>\n\n          <div class=\"card\">\n            <div class=\"section-head\"><h2>Waiting on someone</h2></div>\n            <div id=\"blockedList\"></div>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"dashWeek\" style=\"margin-top:14px\"></div>\n\n      <div class=\"card\" style=\"margin-top:14px\">\n        <div class=\"section-head\">\n          <h2>Across the team</h2>\n          <div class=\"topbar-spacer\"></div>\n          <span style=\"font-size:11.5px; color:var(--ink-soft)\">Pick a day to look ahead</span>\n        </div>\n        <div class=\"week\" id=\"weekStrip\"></div>\n        <div class=\"day-panel\">\n          <div class=\"day-panel-head\">\n            <h3 id=\"dayPanelTitle\"></h3>\n            <span class=\"day-panel-sub\" id=\"dayPanelSub\"></span>\n          </div>\n          <div id=\"dayPanelList\"></div>\n        </div>\n      </div>\n    </section>\n\n    <!-- ---------- TEAM ---------- -->\n    <section id=\"page-team\" hidden>\n      <div class=\"ptabs\" role=\"tablist\">\n        <button class=\"ptab\" role=\"tab\" aria-selected=\"true\" data-teamtab=\"overview\">Overview</button>\n        <button class=\"ptab\" role=\"tab\" aria-selected=\"false\" data-teamtab=\"tasks\">Tasks</button>\n      </div>\n\n      <!-- OVERVIEW -->\n      <div id=\"teamtab-overview\">\n        <div class=\"pulse\" id=\"pulse\"></div>\n        <div class=\"stats\">\n          <div class=\"stat\" style=\"background: var(--st-done-bg); color: var(--st-done)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/></svg></div>\n            <div class=\"stat-label\">Done this week</div>\n            <div class=\"stat-value tnum\" id=\"ovDone\">0</div>\n            <div class=\"stat-delta\">across the team</div>\n          </div>\n          <div class=\"stat\" style=\"background: var(--st-progress-bg); color: var(--st-progress)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.4 4.4c2.5.6 4.5 2.6 5.1 5.1l-6.6 6.6-4.1-4.1L14.4 4.4Z\"/><circle cx=\"14.3\" cy=\"9.8\" r=\"1.3\"/><path d=\"M8.8 15.1 7.2 16.7M6.3 12.6 4.7 14.2M11.3 17.6 9.7 19.2\"/></svg></div>\n            <div class=\"stat-label\">In flight</div>\n            <div class=\"stat-value tnum\" id=\"ovProgress\">0</div>\n            <div class=\"stat-delta\">started, not done</div>\n          </div>\n          <div class=\"stat\" style=\"background: var(--st-blocked-bg); color: var(--st-blocked)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M7.9 12h8.2\"/></svg></div>\n            <div class=\"stat-label\">Blocked or stuck</div>\n            <div class=\"stat-value tnum\" id=\"ovBlocked\">0</div>\n            <div class=\"stat-delta\">need a decision</div>\n          </div>\n          <div class=\"stat\" style=\"background: var(--p-none-bg); color: var(--ink-muted)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/></svg></div>\n            <div class=\"stat-label\">Unassigned</div>\n            <div class=\"stat-value tnum\" id=\"ovUnassigned\">0</div>\n            <div class=\"stat-delta\">for the meeting</div>\n          </div>\n        </div>\n\n        <div class=\"card\" style=\"margin-bottom:14px\">\n          <div class=\"section-head\">\n            <h2>Where each lane stands</h2>\n            <div class=\"topbar-spacer\"></div>\n            <span style=\"font-size:11.5px; color:var(--ink-soft)\">% of this week's tasks done</span>\n          </div>\n          <div class=\"lane-progress\" id=\"laneProgress\"></div>\n        </div>\n\n        <div class=\"card\" style=\"margin-bottom:14px\">\n          <div class=\"section-head\">\n            <h2>Task distribution</h2>\n            <span class=\"section-count\" id=\"distRange\">Aug 10 \u2013 16</span>\n            <div class=\"topbar-spacer\"></div>\n            <span style=\"font-size:11.5px; color:var(--ink-soft)\">\n              Dashed arrows = one task waiting on another\n            </span>\n          </div>\n          <div class=\"gantt-wrap\" id=\"ganttWrap\">\n            <div class=\"gantt\">\n              <div class=\"gantt-axis\" id=\"ganttAxis\"></div>\n              <div id=\"ganttRows\"></div>\n            </div>\n            <svg class=\"gantt-links\" id=\"ganttLinks\" aria-hidden=\"true\"></svg>\n          </div>\n        </div>\n\n        <div class=\"section-head\">\n          <h2>Today, lane by lane</h2>\n          <span class=\"section-count\" id=\"minisDate\"></span>\n        </div>\n        <div class=\"minis\" id=\"minis\"></div>\n      </div>\n\n      <!-- TASKS -->\n      <div id=\"teamtab-tasks\" hidden>\n        <div class=\"lanebar\" id=\"laneBar\"></div>\n\n        <div class=\"filterbar\">\n          <span class=\"fb-label\">Who</span>\n          <div style=\"display:flex; gap:3px\" id=\"fbFaces\"></div>\n          <div class=\"fb-div\"></div>\n          <span class=\"fb-label\">Priority</span>\n          <button class=\"btn btn-ghost\" data-pri=\"p1\" aria-pressed=\"false\">P1</button>\n          <button class=\"btn btn-ghost\" data-pri=\"p2\" aria-pressed=\"false\">P2</button>\n          <button class=\"btn btn-ghost\" data-pri=\"p3\" aria-pressed=\"false\">P3</button>\n          <button class=\"btn btn-ghost\" data-pri=\"p4\" aria-pressed=\"false\">P4</button>\n          <div class=\"fb-div\"></div>\n          <button class=\"btn btn-ghost\" data-flag=\"blocked\" aria-pressed=\"false\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M7.9 12h8.2\"/></svg> Blocked</button>\n          <button class=\"btn btn-ghost\" data-flag=\"lowbrain\" aria-pressed=\"false\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z\"/><path d=\"M10.3 21h3.4\"/></svg> Low effort</button>\n          <button class=\"btn btn-ghost\" data-flag=\"hidedone\" aria-pressed=\"true\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12s3.1-5.6 8-5.6c1.2 0 2.3.3 3.3.9\"/><path d=\"M18.2 9.5c1.1 1.3 1.8 2.5 1.8 2.5s-3.1 5.6-8 5.6c-1.5 0-2.9-.5-4-1.2\"/><path d=\"M4.6 4.6 19.4 19.4\"/></svg> Hide done</button>\n          <button class=\"btn btn-ghost\" data-flag=\"license\" aria-pressed=\"false\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.6 14.3 8.3 19.5 9 15.8 12.7 16.7 17.9 12 15.4 7.3 17.9 8.2 12.7 4.5 9 9.7 8.3 12 3.6Z\"/></svg> Needs NP license</button>\n          <div class=\"topbar-spacer\"></div>\n          <div class=\"seg seg-group\">\n            <span class=\"fb-label\">Group by</span>\n            <button data-group=\"priority\" aria-pressed=\"true\">Priority</button>\n            <button data-group=\"lane\" aria-pressed=\"false\">Category</button>\n            <button data-group=\"assignee\" aria-pressed=\"false\">Assignee</button>\n          </div>\n          <div class=\"viewswitch\">\n            <button data-view=\"list\" aria-pressed=\"true\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 7h10.4M9 12h10.4M9 17h10.4\"/><circle cx=\"5\" cy=\"7\" r=\"1.1\"/><circle cx=\"5\" cy=\"12\" r=\"1.1\"/><circle cx=\"5\" cy=\"17\" r=\"1.1\"/></svg> List</button>\n            <button data-view=\"board\" aria-pressed=\"false\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"4.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/></svg> Board</button>\n          </div>\n          <button class=\"btn btn-primary\" data-newtask=\"\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> New Task</button>\n        </div>\n\n        <div class=\"unassigned\">\n          <div class=\"unassigned-head\">\n            <h3><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/></svg> Unassigned</h3>\n            <span class=\"unassigned-pin\">Pinned for triage at the weekly meeting</span>\n            <div class=\"topbar-spacer\"></div>\n            <button class=\"btn btn-ghost\" data-selectmode aria-pressed=\"false\">Select</button>\n          </div>\n          <div class=\"bulkbar\" id=\"bulkBar\" hidden></div>\n          <div class=\"unassigned-row\" id=\"unassignedRow\"></div>\n        </div>\n\n        <div id=\"tasksBody\"></div>\n      </div>\n    </section>\n\n    <!-- ---------- MY SPACE ---------- -->\n    <section id=\"page-myspace\" hidden>\n      <div id=\"msContent\"></div>\n    </section>\n\n    <!-- ---------- ARCHIVE ---------- -->\n    <section id=\"page-archive\" hidden>\n      <div id=\"archiveContent\"></div>\n    </section>\n\n    <!-- ---------- KPI ---------- -->\n    <section id=\"page-kpi\" hidden>\n      <div id=\"kpiContent\"></div>\n    </section>\n  </main>\n</div>\n\n<!-- ===================== TASK DETAIL ===================== -->\n<div class=\"backdrop\" id=\"backdrop\" hidden>\n  <div class=\"modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modalTitle\">\n    <div class=\"modal-head\">\n      <div style=\"flex:1; min-width:0\">\n        <input class=\"modal-title-input\" id=\"modalTitle\" aria-label=\"Task title\">\n        <div class=\"modal-sub\" id=\"modalSub\"></div>\n      </div>\n      <button class=\"modal-del\" id=\"modalDel\" aria-label=\"Delete this task\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.6 7.4h12.8\"/><path d=\"M9.4 7.4V5.8a1.2 1.2 0 0 1 1.2-1.2h2.8a1.2 1.2 0 0 1 1.2 1.2v1.6\"/><path d=\"M7.2 7.4 8 18.6a1.4 1.4 0 0 0 1.4 1.2h5.2a1.4 1.4 0 0 0 1.4-1.2l.8-11.2\"/></svg> Delete</button>\n      <button class=\"modal-close\" id=\"modalClose\" aria-label=\"Close\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/></svg></button>\n    </div>\n\n    <div class=\"modal-2col\">\n      <div class=\"modal-left\">\n        <div class=\"modal-sec\">\n          <h4>Details</h4>\n          <div class=\"fieldgrid\" id=\"modalFields\"></div>\n        </div>\n\n        <div class=\"modal-sec\">\n          <h4>Description</h4>\n          <textarea class=\"modal-desc-edit\" id=\"modalDesc\"\n                    placeholder=\"Add a bit more context\u2026\"></textarea>\n        </div>\n\n        <div class=\"modal-sec\">\n          <h4>Steps <span class=\"h4-note\">one per line \u2014 no separate tracking</span></h4>\n          <textarea class=\"modal-subs-edit\" id=\"modalSubs\"\n                    placeholder=\"create content&#10;draft the copy&#10;schedule it\"></textarea>\n        </div>\n\n        <div class=\"modal-sec\" id=\"modalChainSec\">\n          <h4 id=\"modalChainTitle\">Connected tasks</h4>\n          <div class=\"chain\" id=\"modalChain\"></div>\n          <div id=\"modalBlocked\"></div>\n        </div>\n      </div>\n\n      <div class=\"modal-right\">\n        <div class=\"act-head\">\n          <h4>Activity &amp; comments</h4>\n          <div class=\"topbar-spacer\"></div>\n          <span class=\"section-count tnum\" id=\"actCount\"></span>\n        </div>\n        <div class=\"act-feed\" id=\"modalActivity\"></div>\n        <div class=\"cbox\">\n          <textarea id=\"cboxInput\" rows=\"1\" placeholder=\"Leave a comment\u2026\"\n                    aria-label=\"Leave a comment\"></textarea>\n          <button class=\"cbox-send\" id=\"cboxSend\" aria-label=\"Post comment\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 4 3.6 10.6l6.3 2.5 2.5 6.3L20 4Z\"/><path d=\"m9.9 13.1 3.5-3.5\"/></svg></button>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<!-- ===================== NEW TASK ===================== -->\n<div class=\"backdrop\" id=\"askBackdrop\" hidden>\n  <div class=\"ask\" role=\"alertdialog\" aria-modal=\"true\" aria-labelledby=\"askTitle\" aria-describedby=\"askBody\">\n    <h3 class=\"ask-title\" id=\"askTitle\"></h3>\n    <p class=\"ask-body\" id=\"askBody\"></p>\n    <input class=\"ask-input\" id=\"askInput\" hidden aria-labelledby=\"askTitle\">\n    <div class=\"ask-foot\">\n      <button class=\"btn btn-quiet\" id=\"askCancel\">Cancel</button>\n      <button class=\"btn btn-primary\" id=\"askOk\">Confirm</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"backdrop\" id=\"ntBackdrop\" hidden>\n  <div class=\"modal modal-sm\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ntHeading\">\n    <div class=\"modal-head\">\n      <div style=\"flex:1\">\n        <h2 id=\"ntHeading\">New task</h2>\n        <div class=\"modal-sub\" id=\"ntSub\">Only a title is required \u2014 fill in the rest later.</div>\n      </div>\n      <button class=\"modal-close\" id=\"ntClose\" aria-label=\"Close\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/></svg></button>\n    </div>\n\n    <div class=\"ntbody\">\n      <div class=\"ntgrid\">\n        <div class=\"ntfield full\">\n          <label for=\"ntTitle\">Task name <span class=\"req\">*</span></label>\n          <input class=\"finput\" id=\"ntTitle\" placeholder=\"What needs doing?\">\n        </div>\n\n        <div class=\"ntfield full\">\n          <label for=\"ntDesc\">Quick description</label>\n          <textarea class=\"modal-desc-edit\" id=\"ntDesc\" style=\"min-height:60px\"\n                    placeholder=\"Any context that saves someone a question later\u2026\"></textarea>\n        </div>\n\n        <div class=\"ntfield full\">\n          <label>Where does this go?</label>\n          <div class=\"seg\" id=\"ntScope\">\n            <button data-scope=\"me\" aria-pressed=\"true\">Just for me</button>\n            <button data-scope=\"team\" aria-pressed=\"false\">Team task</button>\n          </div>\n          <p class=\"nthint\" id=\"ntScopeHint\"></p>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntLane\">Category</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntLane\"></select></span>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntPri\">Priority</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntPri\"></select></span>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntStatus\">Status</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntStatus\"></select></span>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntDue\">Due date</label>\n          <input class=\"finput\" id=\"ntDue\" type=\"date\" value=\"2026-08-14\">\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntEst\">Timeline <span class=\"nthint\">est. time</span></label>\n          <input class=\"finput\" id=\"ntEst\" placeholder=\"e.g. 45m, 2h\">\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntRepeatField\">\n          <label for=\"ntRepeat\">Repeats <span class=\"nthint\">a repeating task lives in your checklists, not on the board</span></label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntRepeat\">\n            <option value=\"\">Doesn't repeat</option>\n            <option value=\"daily\">Every day</option>\n            <option value=\"weekly\">Weekly</option>\n            <option value=\"monthly\">Monthly</option>\n          </select></span>\n\n          <div class=\"ntrepeat\" id=\"ntRepeatDetail\" hidden>\n            <label class=\"ntrepeat-part\" id=\"ntEveryPart\">\n              <span>Every</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"ntEvery\"></select></span>\n            </label>\n            <label class=\"ntrepeat-part\" id=\"ntDowPart\" hidden>\n              <span>on</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"ntDow\"></select></span>\n            </label>\n            <label class=\"ntrepeat-part\" id=\"ntDomPart\" hidden>\n              <span>on the</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"ntDom\"></select></span>\n            </label>\n            <p class=\"ntrepeat-say\" id=\"ntRepeatSay\"></p>\n          </div>\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntSpaceField\">\n          <label for=\"ntSpace\">Whose board <span class=\"nthint\">Super Admins can add to someone else's space</span></label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntSpace\"></select></span>\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntOwnersField\">\n          <label>Assigned to <span class=\"nthint\">pick one or more</span></label>\n          <div class=\"owners\" id=\"ntOwners\"></div>\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntBpField\" hidden>\n          <label>Brain power <span class=\"nthint\">how much focus it takes \u2014 Nataly's tasks only</span></label>\n          <div class=\"bp-scale\" id=\"ntBp\"></div>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"ntfoot\">\n      <span style=\"font-size:11.5px; color:var(--ink-soft)\" id=\"ntError\"></span>\n      <div class=\"spacer\"></div>\n      <button class=\"btn btn-quiet\" id=\"ntCancel\">Cancel</button>\n      <button class=\"btn btn-primary\" id=\"ntCreate\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> Create task</button>\n    </div>\n  </div>\n</div>\n";
+export const SHELL = "<div class=\"app\">\n  <!-- ===================== RAIL ===================== -->\n  <aside class=\"rail\">\n    <div class=\"rail-me\">\n      <span class=\"av av-lg\" id=\"railAv\">N</span>\n      <div>\n        <div class=\"rail-hi\">Hi,</div>\n        <div class=\"rail-name\" id=\"railName\">Nataly</div>\n        <div class=\"rail-role\" id=\"railRole\">Super Admin</div>\n      </div>\n    </div>\n\n    <nav class=\"rail-nav\">\n      <button class=\"rail-link\" aria-current=\"page\" data-page=\"dashboard\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.6 11.2 12 4l8.4 7.2\"/><path d=\"M6 10.2V19h12v-8.8\"/><path d=\"M10 19v-4.6h4V19\"/></svg></span> Dashboard\n      </button>\n      <button class=\"rail-link\" data-page=\"team\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9.2\" cy=\"8.6\" r=\"3.1\"/><path d=\"M3.6 19c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9\"/><path d=\"M16.2 6.6a3 3 0 0 1 0 5.7\"/><path d=\"M17.6 14.4c1.9.7 2.9 2.3 2.9 4.3\"/></svg></span> Team\n      </button>\n      <button class=\"rail-link\" data-page=\"myspace\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"2.1\"/><circle cx=\"12\" cy=\"7.4\" r=\"2.5\"/><circle cx=\"16.4\" cy=\"10.6\" r=\"2.5\"/><circle cx=\"14.7\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"9.3\" cy=\"15.8\" r=\"2.5\"/><circle cx=\"7.6\" cy=\"10.6\" r=\"2.5\"/></svg></span> My Space\n      </button>\n      <button class=\"rail-link\" data-page=\"archive\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.6\" y=\"4.6\" width=\"16.8\" height=\"4.2\" rx=\"1.6\"/><path d=\"M5.4 8.8V18a1.6 1.6 0 0 0 1.6 1.6h10a1.6 1.6 0 0 0 1.6-1.6V8.8\"/><path d=\"M10 12.4h4\"/></svg></span> Archive\n      </button>\n      <button class=\"rail-link\" data-page=\"kpi\" id=\"navKpi\">\n        <span class=\"rail-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.4 19.4h15.2\"/><rect x=\"6\" y=\"11\" width=\"3.2\" height=\"6\" rx=\"1\"/><rect x=\"10.4\" y=\"7.4\" width=\"3.2\" height=\"9.6\" rx=\"1\"/><rect x=\"14.8\" y=\"9.4\" width=\"3.2\" height=\"7.6\" rx=\"1\"/></svg></span> KPI\n      </button>\n    </nav>\n\n    <div class=\"rail-card\">\n      <h4>Current streak</h4>\n      <div class=\"streak-num tnum\" id=\"streakNum\">7</div>\n      <p>days in a row <svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/></svg></p>\n    </div>\n\n    <form class=\"rail-out\" method=\"post\" action=\"/logout\">\n      <button type=\"submit\">Sign out</button>\n    </form>\n  </aside>\n\n  <!-- ===================== CANVAS ===================== -->\n  <main class=\"canvas\">\n    <div class=\"topbar\">\n      <h1 class=\"page-title\" id=\"pageTitle\">Dashboard</h1>\n      <div class=\"topbar-spacer\"></div>\n      <div class=\"search\" id=\"search\">\n        <label class=\"search-box\">\n          <span class=\"search-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.8\" cy=\"10.8\" r=\"6.2\"/><path d=\"m15.4 15.4 4 4\"/></svg></span>\n          <input id=\"searchInput\" type=\"search\" autocomplete=\"off\" spellcheck=\"false\"\n                 placeholder=\"Search tasks\u2026\" aria-label=\"Search tasks\"\n                 aria-expanded=\"false\" aria-controls=\"searchResults\">\n          <kbd class=\"search-kbd\">/</kbd>\n        </label>\n        <div class=\"search-results\" id=\"searchResults\" role=\"listbox\" hidden></div>\n      </div>\n      <div class=\"viewas\" id=\"viewas\" hidden>\n        <span class=\"viewas-label\">View as</span>\n        <div class=\"viewas-faces\" id=\"viewasFaces\"></div>\n      </div>\n    </div>\n\n    <!-- ---------- DASHBOARD ---------- -->\n    <section id=\"page-dashboard\">\n      <div class=\"hero\">\n        <div class=\"hero-body\">\n          <h2 id=\"heroGreet\">Good morning, Nataly!</h2>\n          <p id=\"heroSub\"></p>\n        </div>\n        <div class=\"hero-emoji\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19.2 4.8c0 8-4.6 12.1-9.1 12.1a5.5 5.5 0 0 1-1.6-.2c-1.4-1.2-1.9-3.2-1-5.2 1.8-4.1 6.6-6.3 11.7-6.7Z\"/><path d=\"M5 20c1.6-3.6 3.6-6.1 6.6-8.1\"/></svg></div>\n      </div>\n\n      <div class=\"stats\">\n        <div class=\"stat\" style=\"background: var(--p-purple-bg); color: var(--p-purple)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/></svg></div>\n          <div class=\"stat-label\">Done this week</div>\n          <div class=\"stat-value tnum\" id=\"statDone\">14</div>\n          <div class=\"stat-delta\" id=\"statDoneDelta\">+4 vs last week</div>\n        </div>\n        <div class=\"stat\" style=\"background: var(--pri-p1-bg); color: var(--pri-p1)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.8c2.6 2.4 4.6 4.9 4.6 7.7a4.6 4.6 0 1 1-9.2 0C7.4 9.4 9 7.4 12 3.8Z\"/><path d=\"M12 19a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.1-2.2-3.3-1.2 1.2-2.2 2.1-2.2 3.3A2.2 2.2 0 0 0 12 19Z\"/></svg></div>\n          <div class=\"stat-label\">Needs you today</div>\n          <div class=\"stat-value tnum\" id=\"statToday\">3</div>\n          <div class=\"stat-delta\" id=\"statOverdue\">1 overdue</div>\n        </div>\n        <div class=\"stat\" style=\"background: var(--p-yellow-bg); color: var(--p-yellow)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 7.4V12l3 1.9\"/></svg></div>\n          <div class=\"stat-label\">Est. time today</div>\n          <div class=\"stat-value tnum\">1h 45m</div>\n          <div class=\"stat-delta\">across 3 tasks</div>\n        </div>\n        <div class=\"stat\" style=\"background: var(--p-blue-bg); color: var(--p-blue)\">\n          <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.3 16.2a5.2 5.2 0 1 1 5.4 0v1.4a1.2 1.2 0 0 1-1.2 1.2h-3a1.2 1.2 0 0 1-1.2-1.2z\"/><path d=\"M10.3 21h3.4\"/></svg></div>\n          <div class=\"stat-label\">Low-effort wins</div>\n          <div class=\"stat-value tnum\" id=\"statLow\">5</div>\n          <div class=\"stat-delta\">brain power 1\u20132</div>\n        </div>\n      </div>\n\n      <div class=\"dash-cols\">\n        <div class=\"card\">\n          <div class=\"section-head\">\n            <h2>Today</h2>\n            <span class=\"section-count tnum\" id=\"todayCount\"></span>\n            <div class=\"topbar-spacer\"></div>\n            <button class=\"btn btn-primary\" data-newtask=\"\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> New Task</button>\n          </div>\n          <div id=\"todayList\"></div>\n\n          <!-- lighter-weight sections, stacked under the day's real work -->\n          <div class=\"lite-stack\">\n            <section class=\"lite\">\n              <div class=\"lite-head\">\n                <h3>Recurring today</h3>\n                <span class=\"lite-count\" id=\"recurCount\"></span>\n              </div>\n              <div id=\"recurList\"></div>\n            </section>\n\n            <section class=\"lite\">\n              <div class=\"lite-head\">\n                <h3>Quick wins</h3>\n                <span class=\"lite-count tnum\" id=\"winsCount\"></span>\n                <div class=\"topbar-spacer\"></div>\n                <span class=\"lite-hint\">if you have the capacity</span>\n              </div>\n              <div id=\"winsList\"></div>\n            </section>\n\n            <div class=\"needs-sorting\" id=\"needsSorting\" hidden></div>\n\n            <section class=\"lite\">\n              <div class=\"lite-head\">\n                <h3>Completed today</h3>\n                <span class=\"lite-count tnum\" id=\"doneCount\"></span>\n              </div>\n              <div id=\"doneList\"></div>\n            </section>\n          </div>\n        </div>\n\n        <div style=\"display:flex; flex-direction:column; gap:14px\">\n          <div class=\"card\">\n            <div class=\"section-head\">\n              <h2>Updates</h2>\n              <span class=\"badge-new\" id=\"alertsBadge\">3 new</span>\n              <div class=\"topbar-spacer\"></div>\n            </div>\n            <p style=\"font-size:11.5px; color:var(--ink-soft); margin:-4px 0 4px\">\n              What moved while you were away.\n            </p>\n            <div id=\"alertsList\"></div>\n          </div>\n\n          <div class=\"card\">\n            <div class=\"section-head\"><h2>Waiting on someone</h2></div>\n            <div id=\"blockedList\"></div>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"dashWeek\" style=\"margin-top:14px\"></div>\n\n      <div class=\"card\" style=\"margin-top:14px\">\n        <div class=\"section-head\">\n          <h2>Across the team</h2>\n          <div class=\"topbar-spacer\"></div>\n          <span style=\"font-size:11.5px; color:var(--ink-soft)\">Pick a day to look ahead</span>\n        </div>\n        <div class=\"week\" id=\"weekStrip\"></div>\n        <div class=\"day-panel\">\n          <div class=\"day-panel-head\">\n            <h3 id=\"dayPanelTitle\"></h3>\n            <span class=\"day-panel-sub\" id=\"dayPanelSub\"></span>\n          </div>\n          <div id=\"dayPanelList\"></div>\n        </div>\n      </div>\n    </section>\n\n    <!-- ---------- TEAM ---------- -->\n    <section id=\"page-team\" hidden>\n      <div class=\"ptabs\" role=\"tablist\">\n        <button class=\"ptab\" role=\"tab\" aria-selected=\"true\" data-teamtab=\"overview\">Overview</button>\n        <button class=\"ptab\" role=\"tab\" aria-selected=\"false\" data-teamtab=\"tasks\">Tasks</button>\n        <button class=\"ptab\" role=\"tab\" aria-selected=\"false\" data-teamtab=\"recurring\">Recurring</button>\n      </div>\n\n      <!-- OVERVIEW -->\n      <div id=\"teamtab-overview\">\n        <div class=\"pulse\" id=\"pulse\"></div>\n        <div class=\"stats\">\n          <div class=\"stat\" style=\"background: var(--st-done-bg); color: var(--st-done)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M8.4 12.2 10.9 14.7 15.7 9.6\"/></svg></div>\n            <div class=\"stat-label\">Done this week</div>\n            <div class=\"stat-value tnum\" id=\"ovDone\">0</div>\n            <div class=\"stat-delta\">across the team</div>\n          </div>\n          <div class=\"stat\" style=\"background: var(--st-progress-bg); color: var(--st-progress)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.4 4.4c2.5.6 4.5 2.6 5.1 5.1l-6.6 6.6-4.1-4.1L14.4 4.4Z\"/><circle cx=\"14.3\" cy=\"9.8\" r=\"1.3\"/><path d=\"M8.8 15.1 7.2 16.7M6.3 12.6 4.7 14.2M11.3 17.6 9.7 19.2\"/></svg></div>\n            <div class=\"stat-label\">In flight</div>\n            <div class=\"stat-value tnum\" id=\"ovProgress\">0</div>\n            <div class=\"stat-delta\">started, not done</div>\n          </div>\n          <div class=\"stat\" style=\"background: var(--st-blocked-bg); color: var(--st-blocked)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M7.9 12h8.2\"/></svg></div>\n            <div class=\"stat-label\">Blocked or stuck</div>\n            <div class=\"stat-value tnum\" id=\"ovBlocked\">0</div>\n            <div class=\"stat-delta\">need a decision</div>\n          </div>\n          <div class=\"stat\" style=\"background: var(--p-none-bg); color: var(--ink-muted)\">\n            <div class=\"stat-ico\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/></svg></div>\n            <div class=\"stat-label\">Unassigned</div>\n            <div class=\"stat-value tnum\" id=\"ovUnassigned\">0</div>\n            <div class=\"stat-delta\">for the meeting</div>\n          </div>\n        </div>\n\n        <div class=\"card\" style=\"margin-bottom:14px\">\n          <div class=\"section-head\">\n            <h2>Where each lane stands</h2>\n            <div class=\"topbar-spacer\"></div>\n            <span style=\"font-size:11.5px; color:var(--ink-soft)\">% of this week's tasks done</span>\n          </div>\n          <div class=\"lane-progress\" id=\"laneProgress\"></div>\n        </div>\n\n        <div class=\"card\" style=\"margin-bottom:14px\">\n          <div class=\"section-head\">\n            <h2>Task distribution</h2>\n            <span class=\"section-count\" id=\"distRange\">Aug 10 \u2013 16</span>\n            <div class=\"topbar-spacer\"></div>\n            <span style=\"font-size:11.5px; color:var(--ink-soft)\">\n              Dashed arrows = one task waiting on another\n            </span>\n          </div>\n          <div class=\"gantt-wrap\" id=\"ganttWrap\">\n            <div class=\"gantt\">\n              <div class=\"gantt-axis\" id=\"ganttAxis\"></div>\n              <div id=\"ganttRows\"></div>\n            </div>\n            <svg class=\"gantt-links\" id=\"ganttLinks\" aria-hidden=\"true\"></svg>\n          </div>\n        </div>\n\n        <div class=\"section-head\">\n          <h2>Today, lane by lane</h2>\n          <span class=\"section-count\" id=\"minisDate\"></span>\n        </div>\n        <div class=\"minis\" id=\"minis\"></div>\n      </div>\n\n      <!-- TASKS -->\n      <div id=\"teamtab-tasks\" hidden>\n        <div class=\"lanebar\" id=\"laneBar\"></div>\n\n        <div class=\"filterbar\">\n          <span class=\"fb-label\">Who</span>\n          <div style=\"display:flex; gap:3px\" id=\"fbFaces\"></div>\n          <div class=\"fb-div\"></div>\n          <span class=\"fwrap fdrop\" id=\"wPri\"><select class=\"fsel\" id=\"fPri\" aria-label=\"Filter by priority\">\n            <option value=\"\">Any priority</option>\n            <option value=\"p1\">P1 &middot; Urgent</option>\n            <option value=\"p2\">P2 &middot; High</option>\n            <option value=\"p3\">P3 &middot; Medium</option>\n            <option value=\"p4\">P4 &middot; Low</option>\n          </select></span>\n          <span class=\"fwrap fdrop\" id=\"wStatus\"><select class=\"fsel\" id=\"fStatus\" aria-label=\"Filter by status\">\n            <option value=\"open\">Open work</option>\n            <option value=\"all\">Everything</option>\n            <option value=\"todo\">To do</option>\n            <option value=\"progress\">In progress</option>\n            <option value=\"blocked\">Blocked</option>\n            <option value=\"stuck\">Stuck</option>\n            <option value=\"done\">Done</option>\n          </select></span>\n          <span class=\"fwrap fdrop\" id=\"wDue\"><select class=\"fsel\" id=\"fDue\" aria-label=\"Filter by due date\">\n            <option value=\"\">Any due date</option>\n            <option value=\"overdue\">Overdue</option>\n            <option value=\"today\">Due today</option>\n            <option value=\"week\">Due this week</option>\n            <option value=\"month\">Due within 30 days</option>\n            <option value=\"none\">No due date</option>\n          </select></span>\n          <span class=\"fwrap fdrop\" id=\"wAdded\"><select class=\"fsel\" id=\"fAdded\" aria-label=\"Filter by when it was added\">\n            <option value=\"\">Added any time</option>\n            <option value=\"today\">Added today</option>\n            <option value=\"7\">Added this week</option>\n            <option value=\"30\">Added in 30 days</option>\n            <option value=\"older\">Added over 30 days ago</option>\n          </select></span>\n          <span class=\"fwrap fdrop\" id=\"wEffort\"><select class=\"fsel\" id=\"fEffort\" aria-label=\"Filter by effort\">\n            <option value=\"\">Any effort</option>\n            <option value=\"low\">Low effort</option>\n            <option value=\"heavy\">Heavy lift</option>\n          </select></span>\n          <span class=\"fwrap fdrop\" id=\"wTag\"><select class=\"fsel\" id=\"fTag\" aria-label=\"Filter by tag\">\n            <option value=\"\">Any tag</option>\n            <option value=\"license\">Needs NP license</option>\n            <option value=\"blocked\">Has a blocker</option>\n            <option value=\"unsorted\">Needs sorting</option>\n            <option value=\"steps\">Has steps</option>\n          </select></span>\n          <button class=\"btn btn-ghost fb-clear\" id=\"fClear\" hidden>Clear filters</button>\n          <div class=\"topbar-spacer\"></div>\n          <span class=\"fb-label\">Sort</span>\n          <span class=\"fwrap fdrop\" id=\"wSort\"><select class=\"fsel\" id=\"fSort\" aria-label=\"Sort the list\">\n            <option value=\"manual\">Manual order</option>\n            <option value=\"added-desc\">Newest added</option>\n            <option value=\"added-asc\">Oldest added</option>\n            <option value=\"due-asc\">Due soonest</option>\n            <option value=\"due-desc\">Due latest</option>\n            <option value=\"pri\">Priority</option>\n            <option value=\"title\">A to Z</option>\n          </select></span>\n          <span class=\"fb-label\">Group</span>\n          <span class=\"fwrap fdrop\" id=\"wGroup\"><select class=\"fsel\" id=\"fGroup\" aria-label=\"Group the list\">\n            <option value=\"priority\">By priority</option>\n            <option value=\"lane\">By category</option>\n            <option value=\"assignee\">By assignee</option>\n            <option value=\"status\">By status</option>\n            <option value=\"none\">No grouping</option>\n          </select></span>\n          <div class=\"viewswitch\">\n            <button data-view=\"list\" aria-pressed=\"true\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 7h10.4M9 12h10.4M9 17h10.4\"/><circle cx=\"5\" cy=\"7\" r=\"1.1\"/><circle cx=\"5\" cy=\"12\" r=\"1.1\"/><circle cx=\"5\" cy=\"17\" r=\"1.1\"/></svg> List</button>\n            <button data-view=\"board\" aria-pressed=\"false\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"4.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"4.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/><rect x=\"13.2\" y=\"13.2\" width=\"6.6\" height=\"6.6\" rx=\"2.1\"/></svg> Board</button>\n          </div>\n          <button class=\"btn btn-primary\" data-newtask=\"\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> New Task</button>\n        </div>\n\n        <div class=\"unassigned\">\n          <div class=\"unassigned-head\">\n            <h3><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.2 3.8h5.6l-.8 5.4 3 3.6H7l3-3.6-.8-5.4Z\"/><path d=\"M12 12.8V20.2\"/></svg> Unassigned</h3>\n            <span class=\"unassigned-pin\">Pinned for triage at the weekly meeting</span>\n            <div class=\"topbar-spacer\"></div>\n            <button class=\"btn btn-ghost\" data-selectmode aria-pressed=\"false\">Select</button>\n          </div>\n          <div class=\"bulkbar\" id=\"bulkBar\" hidden></div>\n          <div class=\"unassigned-row\" id=\"unassignedRow\"></div>\n        </div>\n\n        <div id=\"tasksBody\"></div>\n      </div>\n\n      <!-- RECURRING -->\n      <div id=\"teamtab-recurring\" hidden>\n        <div class=\"filterbar\">\n          <span class=\"fb-label\">Who</span>\n          <div style=\"display:flex; gap:3px\" id=\"recFaces\"></div>\n          <div class=\"fb-div\"></div>\n          <span class=\"fwrap fdrop\" id=\"wRecFreq\"><select class=\"fsel\" id=\"fRecFreq\" aria-label=\"Filter by cadence\">\n            <option value=\"\">Every cadence</option>\n            <option value=\"daily\">Daily</option>\n            <option value=\"weekly\">Weekly</option>\n            <option value=\"monthly\">Monthly</option>\n          </select></span>\n          <span class=\"fwrap fdrop\" id=\"wRecLane\"><select class=\"fsel\" id=\"fRecLane\" aria-label=\"Filter by category\"></select></span>\n          <span class=\"fwrap fdrop\" id=\"wRecState\"><select class=\"fsel\" id=\"fRecState\" aria-label=\"Filter by whether it is done\">\n            <option value=\"\">Done or not</option>\n            <option value=\"open\">Still to do</option>\n            <option value=\"done\">Done today</option>\n            <option value=\"vague\">No day set</option>\n          </select></span>\n          <div class=\"topbar-spacer\"></div>\n          <button class=\"btn btn-primary\" id=\"recNew\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> New recurring task</button>\n        </div>\n        <p class=\"rec-note\" id=\"recNote\"></p>\n        <div id=\"recBody\"></div>\n      </div>\n    </section>\n\n    <!-- ---------- MY SPACE ---------- -->\n    <section id=\"page-myspace\" hidden>\n      <div id=\"msContent\"></div>\n    </section>\n\n    <!-- ---------- ARCHIVE ---------- -->\n    <section id=\"page-archive\" hidden>\n      <div id=\"archiveContent\"></div>\n    </section>\n\n    <!-- ---------- KPI ---------- -->\n    <section id=\"page-kpi\" hidden>\n      <div id=\"kpiContent\"></div>\n    </section>\n  </main>\n</div>\n\n<!-- ===================== TASK DETAIL ===================== -->\n<div class=\"backdrop\" id=\"backdrop\" hidden>\n  <div class=\"modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modalTitle\">\n    <div class=\"modal-head\">\n      <div style=\"flex:1; min-width:0\">\n        <input class=\"modal-title-input\" id=\"modalTitle\" aria-label=\"Task title\">\n        <div class=\"modal-sub\" id=\"modalSub\"></div>\n      </div>\n      <button class=\"modal-del\" id=\"modalDel\" aria-label=\"Delete this task\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.6 7.4h12.8\"/><path d=\"M9.4 7.4V5.8a1.2 1.2 0 0 1 1.2-1.2h2.8a1.2 1.2 0 0 1 1.2 1.2v1.6\"/><path d=\"M7.2 7.4 8 18.6a1.4 1.4 0 0 0 1.4 1.2h5.2a1.4 1.4 0 0 0 1.4-1.2l.8-11.2\"/></svg> Delete</button>\n      <button class=\"modal-close\" id=\"modalClose\" aria-label=\"Close\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/></svg></button>\n    </div>\n\n    <div class=\"modal-2col\">\n      <div class=\"modal-left\">\n        <div class=\"modal-sec\">\n          <h4>Details</h4>\n          <div class=\"fieldgrid\" id=\"modalFields\"></div>\n        </div>\n\n        <div class=\"modal-sec\">\n          <h4>Description</h4>\n          <textarea class=\"modal-desc-edit\" id=\"modalDesc\"\n                    placeholder=\"Add a bit more context\u2026\"></textarea>\n        </div>\n\n        <div class=\"modal-sec\">\n          <h4>Steps <span class=\"h4-note\">one per line \u2014 no separate tracking</span></h4>\n          <textarea class=\"modal-subs-edit\" id=\"modalSubs\"\n                    placeholder=\"create content&#10;draft the copy&#10;schedule it\"></textarea>\n        </div>\n\n        <div class=\"modal-sec\" id=\"modalChainSec\">\n          <h4 id=\"modalChainTitle\">Connected tasks</h4>\n          <div class=\"chain\" id=\"modalChain\"></div>\n          <div id=\"modalBlocked\"></div>\n        </div>\n      </div>\n\n      <div class=\"modal-right\">\n        <div class=\"act-head\">\n          <h4>Activity &amp; comments</h4>\n          <div class=\"topbar-spacer\"></div>\n          <span class=\"section-count tnum\" id=\"actCount\"></span>\n        </div>\n        <div class=\"act-feed\" id=\"modalActivity\"></div>\n        <div class=\"cbox\">\n          <textarea id=\"cboxInput\" rows=\"1\" placeholder=\"Leave a comment\u2026\"\n                    aria-label=\"Leave a comment\"></textarea>\n          <button class=\"cbox-send\" id=\"cboxSend\" aria-label=\"Post comment\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 4 3.6 10.6l6.3 2.5 2.5 6.3L20 4Z\"/><path d=\"m9.9 13.1 3.5-3.5\"/></svg></button>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<!-- ===================== NEW TASK ===================== -->\n<div class=\"backdrop\" id=\"askBackdrop\" hidden>\n  <div class=\"ask\" role=\"alertdialog\" aria-modal=\"true\" aria-labelledby=\"askTitle\" aria-describedby=\"askBody\">\n    <h3 class=\"ask-title\" id=\"askTitle\"></h3>\n    <p class=\"ask-body\" id=\"askBody\"></p>\n    <input class=\"ask-input\" id=\"askInput\" hidden aria-labelledby=\"askTitle\">\n    <div class=\"ask-foot\">\n      <button class=\"btn btn-quiet\" id=\"askCancel\">Cancel</button>\n      <button class=\"btn btn-primary\" id=\"askOk\">Confirm</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"backdrop\" id=\"ntBackdrop\" hidden>\n  <div class=\"modal modal-sm\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ntHeading\">\n    <div class=\"modal-head\">\n      <div style=\"flex:1\">\n        <h2 id=\"ntHeading\">New task</h2>\n        <div class=\"modal-sub\" id=\"ntSub\">Only a title is required \u2014 fill in the rest later.</div>\n      </div>\n      <button class=\"modal-close\" id=\"ntClose\" aria-label=\"Close\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/></svg></button>\n    </div>\n\n    <div class=\"ntbody\">\n      <div class=\"ntgrid\">\n        <div class=\"ntfield full\">\n          <label for=\"ntTitle\">Task name <span class=\"req\">*</span></label>\n          <input class=\"finput\" id=\"ntTitle\" placeholder=\"What needs doing?\">\n        </div>\n\n        <div class=\"ntfield full\">\n          <label for=\"ntDesc\">Quick description</label>\n          <textarea class=\"modal-desc-edit\" id=\"ntDesc\" style=\"min-height:60px\"\n                    placeholder=\"Any context that saves someone a question later\u2026\"></textarea>\n        </div>\n\n        <div class=\"ntfield full\">\n          <label>Where does this go?</label>\n          <div class=\"seg\" id=\"ntScope\">\n            <button data-scope=\"me\" aria-pressed=\"true\">Just for me</button>\n            <button data-scope=\"team\" aria-pressed=\"false\">Team task</button>\n          </div>\n          <p class=\"nthint\" id=\"ntScopeHint\"></p>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntLane\">Category</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntLane\"></select></span>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntPri\">Priority</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntPri\"></select></span>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntStatus\">Status</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntStatus\"></select></span>\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntDue\">Due date</label>\n          <input class=\"finput\" id=\"ntDue\" type=\"date\" value=\"2026-08-14\">\n        </div>\n\n        <div class=\"ntfield\">\n          <label for=\"ntEst\">Timeline <span class=\"nthint\">est. time</span></label>\n          <input class=\"finput\" id=\"ntEst\" placeholder=\"e.g. 45m, 2h\">\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntRepeatField\">\n          <label for=\"ntRepeat\">Repeats <span class=\"nthint\">a repeating task lives in your checklists, not on the board</span></label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntRepeat\">\n            <option value=\"\">Doesn't repeat</option>\n            <option value=\"daily\">Every day</option>\n            <option value=\"weekly\">Weekly</option>\n            <option value=\"monthly\">Monthly</option>\n          </select></span>\n\n          <div class=\"ntrepeat\" id=\"ntRepeatDetail\" hidden>\n            <label class=\"ntrepeat-part\" id=\"ntEveryPart\">\n              <span>Every</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"ntEvery\"></select></span>\n            </label>\n            <label class=\"ntrepeat-part\" id=\"ntDowPart\" hidden>\n              <span>on</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"ntDow\"></select></span>\n            </label>\n            <label class=\"ntrepeat-part\" id=\"ntDomPart\" hidden>\n              <span>on the</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"ntDom\"></select></span>\n            </label>\n            <p class=\"ntrepeat-say\" id=\"ntRepeatSay\"></p>\n          </div>\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntSpaceField\">\n          <label for=\"ntSpace\">Whose board <span class=\"nthint\">Super Admins can add to someone else's space</span></label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"ntSpace\"></select></span>\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntOwnersField\">\n          <label>Assigned to <span class=\"nthint\">pick one or more</span></label>\n          <div class=\"owners\" id=\"ntOwners\"></div>\n        </div>\n\n        <div class=\"ntfield full\" id=\"ntBpField\" hidden>\n          <label>Brain power <span class=\"nthint\">how much focus it takes \u2014 Nataly's tasks only</span></label>\n          <div class=\"bp-scale\" id=\"ntBp\"></div>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"ntfoot\">\n      <span style=\"font-size:11.5px; color:var(--ink-soft)\" id=\"ntError\"></span>\n      <div class=\"spacer\"></div>\n      <button class=\"btn btn-quiet\" id=\"ntCancel\">Cancel</button>\n      <button class=\"btn btn-primary\" id=\"ntCreate\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5.6v12.8M5.6 12h12.8\"/></svg> Create task</button>\n    </div>\n  </div>\n</div>\n\n<!-- ===================== RECURRING TASK ===================== -->\n<div class=\"backdrop\" id=\"rtBackdrop\" hidden>\n  <div class=\"modal modal-sm\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"rtHeading\">\n    <div class=\"modal-head\">\n      <div style=\"flex:1\">\n        <h2 id=\"rtHeading\">New recurring task</h2>\n        <div class=\"modal-sub\">It lands in whoever owns it \u2014 their dashboard and My Space checklist.</div>\n      </div>\n      <button class=\"modal-close\" id=\"rtClose\" aria-label=\"Close\"><svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2\"/></svg></button>\n    </div>\n\n    <div class=\"ntbody\">\n      <div class=\"ntgrid\">\n        <div class=\"ntfield full\">\n          <label for=\"rtTitle\">What is it <span class=\"req\">*</span></label>\n          <input class=\"finput\" id=\"rtTitle\" placeholder=\"e.g. Reconcile the petty cash\">\n        </div>\n\n        <div class=\"ntfield full\">\n          <label for=\"rtLane\">Category</label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"rtLane\"></select></span>\n        </div>\n\n        <div class=\"ntfield full\">\n          <label>Whose job <span class=\"nthint\">pick one or more</span></label>\n          <div class=\"owners\" id=\"rtOwners\"></div>\n        </div>\n\n        <div class=\"ntfield full\">\n          <label for=\"rtRepeat\">How often <span class=\"req\">*</span></label>\n          <span class=\"fwrap\"><select class=\"fsel\" id=\"rtRepeat\">\n            <option value=\"daily\">Every day</option>\n            <option value=\"weekly\">Weekly</option>\n            <option value=\"monthly\">Monthly</option>\n          </select></span>\n\n          <div class=\"ntrepeat\" id=\"rtRepeatDetail\">\n            <label class=\"ntrepeat-part\">\n              <span>Every</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"rtEvery\"></select></span>\n            </label>\n            <label class=\"ntrepeat-part\" id=\"rtDowPart\" hidden>\n              <span>on</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"rtDow\"></select></span>\n            </label>\n            <label class=\"ntrepeat-part\" id=\"rtDomPart\" hidden>\n              <span>on the</span>\n              <span class=\"fwrap\"><select class=\"fsel\" id=\"rtDom\"></select></span>\n            </label>\n            <p class=\"ntrepeat-say\" id=\"rtSay\"></p>\n          </div>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"ntfoot\">\n      <span style=\"font-size:11.5px; color:var(--ink-soft)\" id=\"rtError\"></span>\n      <div class=\"spacer\"></div>\n      <button class=\"btn btn-quiet\" id=\"rtCancel\">Cancel</button>\n      <button class=\"btn btn-primary\" id=\"rtSave\">Save</button>\n    </div>\n  </div>\n</div>\n";
 
 /* The logic installs document-level listeners, so it must run once. */
 let booted = false;
@@ -314,6 +314,11 @@ const DAY_TYPES = {
                  hint: "Room for the heavy, high-focus items." },
 };
 const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", heather: "regular", arleen: "regular" };
+/* Anyone not named above -- a new hire, a renamed account -- gets a regular
+   day rather than an undefined one. Reading .cap off the missing entry threw,
+   and it threw while rendering their whole My Space, so one unknown name took
+   the page down with it. */
+const dayTypeOf = (who) => DAY_TYPES[dayType[who]] || DAY_TYPES.regular;
 
 /* ============================================================
    RECURRING CHECKLISTS — one per person.
@@ -325,6 +330,21 @@ const dayType = { nataly: "appointment", jean: "regular", eulanne: "regular", he
    are due today by definition. `late` keeps a missed instance
    visible and still checkable instead of silently dropping it.
    ============================================================ */
+/* Every routine in the business as one list, rather than sliced per person.
+   The per-person checklists below are the same rows seen from inside a
+   single space; this is the view that answers "what recurs here, how often,
+   and whose job is it" -- a question no one checklist can answer. */
+let ROUTINES = [
+  { id: "r1", t: "Opening mail", lane: "admin", who: ["nataly"],
+    freq: "daily", every: 1, dow: null, dom: null, when: "", done: true },
+  { id: "r2", t: "Offload shipped in stock", lane: "supplements", who: ["heather"],
+    freq: "weekly", every: 1, dow: 2, dom: null, when: "Every Tuesday", done: true },
+  { id: "r3", t: "Communicating with bank", lane: "financial", who: ["nataly"],
+    freq: "monthly", every: 1, dow: null, dom: 1, when: "On the 1st", done: true },
+  { id: "r4", t: "Change bed sheets", lane: "household", who: ["nataly"],
+    freq: "weekly", every: 2, dow: 6, dom: null, when: "Every other Saturday", done: false },
+];
+
 let CHECKLISTS = {
   heather: [
     { title: "Daily", items: [
@@ -536,6 +556,7 @@ if (live) {
   if (live.PEOPLE !== undefined) PEOPLE = live.PEOPLE;
   if (live.TASKS !== undefined) TASKS = live.TASKS;
   if (live.CHECKLISTS !== undefined) CHECKLISTS = live.CHECKLISTS;
+  if (live.ROUTINES !== undefined) ROUTINES = live.ROUTINES;
   if (live.FOCUS !== undefined) FOCUS = live.FOCUS;
   if (live.STICKIES !== undefined) STICKIES = live.STICKIES;
   if (live.NOTEPADS !== undefined) NOTEPADS = live.NOTEPADS;
@@ -580,9 +601,19 @@ let teamTab = "overview";
 let taskView = "list";
 let laneFilter = "all";
 const whoFilter = new Set();
-const priFilter = new Set();
-const flags = { blocked: false, lowbrain: false, hidedone: true, license: false };
-let groupBy = "priority";         // priority | lane | assignee
+/* Every dropdown's current value in one place, so "is anything filtered?" is
+   a single question rather than six. Empty string means "not filtering on
+   this"; `status` starts at "open" because a board that opens showing every
+   task ever finished is not a board anyone can read. */
+const fq = { pri: "", status: "open", due: "", added: "", effort: "", tag: "" };
+const FQ_DEFAULT = { pri: "", status: "open", due: "", added: "", effort: "", tag: "" };
+let sortBy = "manual";            // manual | added-* | due-* | pri | title
+let groupBy = "priority";         // priority | lane | assignee | status | none
+
+/* Recurring tab. Kept separate from the task filters: they answer different
+   questions and sharing them would mean changing one changes the other. */
+const recWho = new Set();
+const recQ = { freq: "", lane: "", state: "" };
 let selectMode = false;           // bulk actions inside the Unassigned lane
 const selected = new Set();
 let streak = STATS.streak;
@@ -1082,17 +1113,98 @@ function renderLaneBar() {
     </button>`).join("");
 }
 
+/* Date windows, all resolved against the practice's today rather than the
+   browser's — the same rule the rest of the app follows. */
+const shiftISO = (iso, days) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d + days));
+  return `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`;
+};
+
+function matchesDue(t) {
+  if (!fq.due) return true;
+  const iso = dueOf(t);
+  if (fq.due === "none") return !iso;
+  if (!iso) return false;
+  if (fq.due === "overdue") return iso < TODAY_ISO && t.status !== "done";
+  if (fq.due === "today") return iso === TODAY_ISO;
+  if (fq.due === "week") return iso >= TODAY_ISO && iso <= shiftISO(TODAY_ISO, 7);
+  if (fq.due === "month") return iso >= TODAY_ISO && iso <= shiftISO(TODAY_ISO, 30);
+  return true;
+}
+
+function matchesAdded(t) {
+  if (!fq.added) return true;
+  /* The mockup's own sample tasks carry no added date. Rather than drop them
+     all the moment someone picks a window, they are treated as "not known",
+     which only the explicit "over 30 days ago" option claims. */
+  if (!t.added) return fq.added === "older";
+  if (fq.added === "today") return t.added === TODAY_ISO;
+  if (fq.added === "older") return t.added < shiftISO(TODAY_ISO, -30);
+  return t.added >= shiftISO(TODAY_ISO, -Number(fq.added));
+}
+
+function matchesTag(t) {
+  if (!fq.tag) return true;
+  if (fq.tag === "license") return !!t.license;
+  if (fq.tag === "blocked") return !!t.blockedBy;
+  if (fq.tag === "unsorted") return !!t.unsorted;
+  if (fq.tag === "steps") return stepCount(t) > 0;
+  return true;
+}
+
 function filteredTasks() {
   return teamTasks().filter((t) => {
     if (laneFilter !== "all" && t.lane !== laneFilter) return false;
     if (whoFilter.size && !owners(t).some((o) => whoFilter.has(o))) return false;
-    if (priFilter.size && !priFilter.has(t.pri)) return false;
-    if (flags.blocked && !t.blockedBy) return false;
-    if (flags.lowbrain && !(t.bp && t.bp <= 2)) return false;
-    if (flags.license && !t.license) return false;
-    if (flags.hidedone && t.status === "done") return false;
+    if (fq.pri && t.pri !== fq.pri) return false;
+    if (fq.status === "open" && t.status === "done") return false;
+    if (fq.status && fq.status !== "open" && fq.status !== "all" && t.status !== fq.status) return false;
+    if (fq.effort === "low" && !(t.bp && t.bp <= 2)) return false;
+    if (fq.effort === "heavy" && !(t.bp && t.bp >= 4)) return false;
+    if (!matchesDue(t)) return false;
+    if (!matchesAdded(t)) return false;
+    if (!matchesTag(t)) return false;
     return true;
   });
+}
+
+/* How many dropdowns are actually narrowing the list. The Clear button and
+   the lit-up pills both read from this, so they can never disagree. */
+const activeFilters = () =>
+  Object.keys(fq).filter((k) => fq[k] !== FQ_DEFAULT[k]).length + (whoFilter.size ? 1 : 0);
+
+const PRI_ORDER = (t) => Object.keys(PRI).indexOf(t.pri);
+
+/* Sorting is deliberately separate from grouping: you can group by assignee
+   and still ask for newest-first inside each group. "manual" keeps the drag
+   order the team has arranged, which is why it stays the default. */
+function sortTasks(list) {
+  const by = {
+    "added-desc": (a, b) => String(b.added || "").localeCompare(String(a.added || "")),
+    "added-asc":  (a, b) => String(a.added || "9999").localeCompare(String(b.added || "9999")),
+    /* Undated work sorts last either way — it is not "due first". */
+    "due-asc":  (a, b) => (dueOf(a) || "9999-99-99").localeCompare(dueOf(b) || "9999-99-99"),
+    "due-desc": (a, b) => (dueOf(b) || "0000-00-00").localeCompare(dueOf(a) || "0000-00-00"),
+    "pri":   (a, b) => PRI_ORDER(a) - PRI_ORDER(b) || a.rank - b.rank,
+    "title": (a, b) => a.title.localeCompare(b.title),
+  }[sortBy];
+  return by ? [...list].sort(by) : list;
+}
+
+/* Light up the pills that are doing something, and show the escape hatch.
+   A filter you forgot you set is the reason a board looks empty. */
+function syncFilterChrome() {
+  const on = {
+    Pri: fq.pri, Status: fq.status !== "open", Due: fq.due,
+    Added: fq.added, Effort: fq.effort, Tag: fq.tag,
+    Sort: sortBy !== "manual", Group: groupBy !== "priority",
+  };
+  Object.keys(on).forEach((k) => $("#w" + k)?.classList.toggle("is-on", !!on[k]));
+  const n = activeFilters();
+  const clear = $("#fClear");
+  clear.hidden = n === 0;
+  clear.textContent = n === 1 ? "Clear 1 filter" : `Clear ${n} filters`;
 }
 
 function taskCard(t) {
@@ -1150,6 +1262,7 @@ function renderTasks() {
 
   renderBulkBar(un);
 
+  syncFilterChrome();
   const items = filteredTasks().filter((t) => owners(t).length);
   $("#tasksBody").innerHTML = taskView === "list" ? listView(items) : boardView(items);
 }
@@ -1252,16 +1365,39 @@ const GROUPINGS = {
     head: (k) => ({ label: PEOPLE[k].name, v: `--p-${PEOPLE[k].color}` }),
     sortable: false,
   },
+  status: {
+    label: "Status",
+    keys: () => Object.keys(STATUS),
+    of: (t) => t.status,
+    head: (k) => ({ label: STATUS[k].label, v: STATUS[k].v }),
+    sortable: false,
+  },
+  /* One heading over everything, for when the grouping is the thing getting
+     in the way of reading the list. */
+  none: {
+    label: "Everything",
+    keys: () => ["all"],
+    of: () => "all",
+    head: () => ({ label: "All tasks", v: "--lane-admin" }),
+    sortable: false,
+  },
 };
 
 function listView(items) {
   if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
 
   const g = GROUPINGS[groupBy];
+  /* Rows can only be dragged into a new order when the order on screen is
+     the stored one. Dragging a row inside a list sorted by due date would
+     write a rank nothing is reading. */
+  const manual = g.sortable && sortBy === "manual";
   return g.keys().map((p) => {
-    const group = items.filter((t) => g.of(t) === p).sort((a, b) =>
-      g.sortable ? a.rank - b.rank
-                 : Object.keys(PRI).indexOf(a.pri) - Object.keys(PRI).indexOf(b.pri) || a.rank - b.rank);
+    const inGroup = items.filter((t) => g.of(t) === p);
+    const group = sortBy === "manual"
+      ? inGroup.sort((a, b) =>
+          g.sortable ? a.rank - b.rank
+                     : PRI_ORDER(a) - PRI_ORDER(b) || a.rank - b.rank)
+      : sortTasks(inGroup);
     if (!group.length) return "";
 
     const h = g.head(p);
@@ -1281,12 +1417,12 @@ function listView(items) {
 
       const late = t.due && dueOf(t) && dueOf(t) < TODAY_ISO && t.status !== "done";
       out += `
-        <div class="lrow${g.sortable ? " draggable" : ""}" data-id="${t.id}"
-             ${g.sortable ? `draggable="true" data-drag="${p}"` : ""}>
+        <div class="lrow${manual ? " draggable" : ""}" data-id="${t.id}"
+             ${manual ? `draggable="true" data-drag="${p}"` : ""}>
           <div class="lrow-rank tnum">
-            ${g.sortable ? `<span class="draghandle" title="Drag to reorder">${icon("grip",11)}</span>` : ""}
+            ${manual ? `<span class="draghandle" title="Drag to reorder">${icon("grip",11)}</span>` : ""}
             ${i + 1}
-            ${g.sortable ? `<span class="rankbtns">
+            ${manual ? `<span class="rankbtns">
               <button data-rank="up" data-id="${t.id}" aria-label="Move up">${icon("chevUp",10)}</button>
               <button data-rank="down" data-id="${t.id}" aria-label="Move down">${icon("chevDown",10)}</button>
             </span>` : ""}
@@ -1327,7 +1463,8 @@ function listView(items) {
 function boardView(items) {
   if (!items.length) return `<div class="emptystate">No tasks match these filters. ${icon("cloudSun",15)}</div>`;
   return `<div class="board">${Object.keys(STATUS).map((s) => {
-    const group = items.filter((t) => t.status === s).sort((a, b) => a.rank - b.rank);
+    const inCol = items.filter((t) => t.status === s);
+    const group = sortBy === "manual" ? inCol.sort((a, b) => a.rank - b.rank) : sortTasks(inCol);
     return `
       <div class="bcol">
         <div class="bcol-head">
@@ -1340,6 +1477,265 @@ function boardView(items) {
         </div>
       </div>`;
   }).join("")}</div>`;
+}
+
+/* ============================================================
+   TEAM — RECURRING
+   The same rows the personal checklists are built from, seen all at once
+   instead of one space at a time. A routine still belongs to whoever does
+   it — that is what puts it on their dashboard and in their My Space
+   checklist — so ticking it here is the same tick, on the same row.
+   ============================================================ */
+const REC_GROUPS = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+
+/* "Every Tuesday" when someone has said which day, and an honest admission
+   when nobody has. A routine whose cadence is "weekly" and nothing more is
+   the complaint this tab exists to answer, so it is labelled rather than
+   left looking finished. */
+function whenLabel(r) {
+  if (r.when) return r.when;
+  if (r.freq === "daily") return r.every > 1 ? `Every ${r.every} days` : "Every day";
+  return r.freq === "weekly" ? "Day not set" : "Date not set";
+}
+
+/* The checklist row behind a routine. Ticking in either place has to move the
+   same item, or the two views quietly disagree about what has been done. */
+function checklistItemFor(r) {
+  for (const who of r.who || []) {
+    for (const group of CHECKLISTS[who] || []) {
+      const item = (group.items || []).find((i) => (i.dbId && i.dbId === r.id) || i.t === r.t);
+      if (item) return { who, group, item };
+    }
+  }
+  return null;
+}
+
+function filteredRoutines() {
+  return ROUTINES.filter((r) => {
+    if (recWho.size && !(r.who || []).some((o) => recWho.has(o))) return false;
+    if (recQ.freq && r.freq !== recQ.freq) return false;
+    if (recQ.lane && r.lane !== recQ.lane) return false;
+    if (recQ.state === "open" && r.done) return false;
+    if (recQ.state === "done" && !r.done) return false;
+    if (recQ.state === "vague" && (r.when || r.freq === "daily")) return false;
+    return true;
+  });
+}
+
+function renderTeamRecurring() {
+  /* Faces and the category list are built from the data rather than written
+     out, so a new person or a new lane needs no change here. */
+  $("#recFaces").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="fb-face" data-recwho="${k}" aria-pressed="${recWho.has(k)}"
+            style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+      ${avatar(k, "sm")}
+    </button>`).join("");
+
+  const lanes = [...new Set(ROUTINES.map((r) => r.lane))].filter(Boolean)
+    .sort((a, b) => laneLabel(a).localeCompare(laneLabel(b)));
+  $("#fRecLane").innerHTML = `<option value="">Every category</option>` +
+    lanes.map((k) => `<option value="${k}"${recQ.lane === k ? " selected" : ""}>${esc(laneLabel(k))}</option>`).join("");
+
+  [["wRecFreq", recQ.freq], ["wRecLane", recQ.lane], ["wRecState", recQ.state]]
+    .forEach(([id, v]) => $("#" + id).classList.toggle("is-on", !!v));
+  $("#wRecFreq").classList.toggle("is-on", !!recQ.freq);
+
+  const vague = ROUTINES.filter((r) => r.freq !== "daily" && !r.when).length;
+  $("#recNote").innerHTML = vague
+    ? `${icon("pin", 12)} ${vague} ${vague === 1 ? "routine has" : "routines have"} no day set — they repeat, but nobody has said when.`
+    : `${icon("check", 12)} Every routine says when it falls.`;
+
+  const list = filteredRoutines();
+  $("#recBody").innerHTML = list.length
+    ? REC_GROUPS.map(([freq, title]) => {
+        const group = list.filter((r) => r.freq === freq);
+        if (!group.length) return "";
+        const done = group.filter((r) => r.done).length;
+        return `
+          <div class="card rec-group">
+            <div class="rec-head">
+              <span class="rec-bar" style="background: var(--lane-admin)"></span>
+              <h3>${title}</h3>
+              <span class="rec-n tnum">${done} of ${group.length} done</span>
+            </div>
+            ${group.map((r) => `
+              <div class="rrow${r.done ? " is-done" : ""}">
+                <button class="row-check sm${r.done ? " done" : ""}" data-rectoggle="${r.id}"
+                        aria-pressed="${!!r.done}"
+                        aria-label="${r.done ? "Mark not done" : "Mark done"}"
+                >${r.done ? icon("check", 10) : ""}</button>
+                <button class="rrow-title" data-recedit="${r.id}">${esc(r.t)}</button>
+                <span class="rrow-when${r.when || r.freq === "daily" ? "" : " is-vague"}">${esc(whenLabel(r))}</span>
+                <span class="rrow-who">
+                  ${(r.who || []).length
+                    ? avatarStack(r.who, "xs") + `<span>${esc((r.who || []).map((k) => PEOPLE[k] ? PEOPLE[k].name : k).join(", "))}</span>`
+                    : `<span style="color:var(--ink-soft)">Nobody yet</span>`}
+                </span>
+                <span class="rrow-acts">
+                  <button data-recedit="${r.id}" aria-label="Edit ${esc(r.t)}">${icon("pencil", 13)}</button>
+                  <button data-recdel="${r.id}" aria-label="Remove ${esc(r.t)}">${icon("close", 13)}</button>
+                </span>
+              </div>`).join("")}
+          </div>`;
+      }).join("")
+    : `<div class="emptystate">Nothing recurring matches these filters. ${icon("cloudSun", 15)}</div>`;
+}
+
+const laneLabel = (k) => (LANES[k] ? LANES[k].label : k);
+
+/* ---------- the editor ---------- */
+let rtEditing = null;             // routine id, or null for a new one
+let rtOwners = [];
+
+function rtRule() {
+  const freq = $("#rtRepeat").value;
+  return {
+    freq,
+    every: Number($("#rtEvery").value) || 1,
+    dow: freq === "weekly" ? Number($("#rtDow").value) : null,
+    dom: freq === "monthly" ? Number($("#rtDom").value) : null,
+  };
+}
+
+function updateRtRepeat() {
+  const rule = rtRule();
+  $("#rtDowPart").hidden = rule.freq !== "weekly";
+  $("#rtDomPart").hidden = rule.freq !== "monthly";
+  const unit = rule.freq === "daily" ? "day" : rule.freq === "weekly" ? "week" : "month";
+  $("#rtEvery").innerHTML = [1, 2, 3, 4, 6, 12].map((k) =>
+    `<option value="${k}"${k === rule.every ? " selected" : ""}>${k === 1 ? unit : `${k} ${unit}s`}</option>`
+  ).join("");
+  $("#rtSay").textContent = describeRepeat(rule);
+}
+
+function renderRtOwners() {
+  $("#rtOwners").innerHTML = Object.keys(PEOPLE).map((k) => `
+    <button class="owner-pick" data-rtowner="${k}" aria-pressed="${rtOwners.includes(k)}"
+            style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
+      ${avatar(k, "md")}
+    </button>`).join("") +
+    `<span class="owner-hint">${rtOwners.length
+      ? esc(rtOwners.map((o) => PEOPLE[o].name).join(", "))
+      : "Pick at least one — a routine nobody owns never shows up anywhere"}</span>`;
+}
+
+function openRoutine(id) {
+  const r = id ? ROUTINES.find((x) => x.id === id) : null;
+  rtEditing = r ? r.id : null;
+  rtOwners = r ? [...(r.who || [])] : [current];
+
+  $("#rtHeading").textContent = r ? "Edit recurring task" : "New recurring task";
+  $("#rtSave").textContent = r ? "Save changes" : "Create routine";
+  $("#rtTitle").value = r ? r.t : "";
+  $("#rtError").textContent = "";
+
+  /* Business routines pick from the team's lanes; the two private ones are
+     offered too, because a routine can belong to a person rather than the
+     practice and still want to be seen here. */
+  const keys = [...TEAM_LANES, "personal", "household"];
+  $("#rtLane").innerHTML = keys.map((k) =>
+    `<option value="${k}"${(r ? r.lane : "admin") === k ? " selected" : ""}>${esc(laneLabel(k))}</option>`).join("");
+
+  $("#rtRepeat").value = r ? r.freq : "weekly";
+  $("#rtDow").innerHTML = DOW_NAMES.map((d, i) =>
+    `<option value="${i}"${i === (r && r.dow !== null ? r.dow : 1) ? " selected" : ""}>${d}</option>`).join("");
+  $("#rtDom").innerHTML = Array.from({ length: 28 }, (_, i) => i + 1).map((d) =>
+    `<option value="${d}"${d === (r && r.dom ? r.dom : 1) ? " selected" : ""}>${ordinal(d)}</option>`).join("");
+  updateRtRepeat();
+  if (r) { $("#rtEvery").value = String(r.every || 1); updateRtRepeat(); }
+
+  renderRtOwners();
+  $("#rtBackdrop").hidden = false;
+  $("#rtTitle").focus();
+}
+
+const closeRoutine = () => { $("#rtBackdrop").hidden = true; rtEditing = null; };
+
+function saveRoutine() {
+  const title = $("#rtTitle").value.trim();
+  if (!title) { $("#rtError").textContent = "Give it a name first."; return; }
+  if (!rtOwners.length) { $("#rtError").textContent = "Someone has to own it."; return; }
+
+  const rule = rtRule();
+  const lane = $("#rtLane").value;
+  const fields = {
+    t: title, lane, who: [...rtOwners],
+    freq: rule.freq, every: rule.every, dow: rule.dow, dom: rule.dom,
+    when: rule.freq === "daily" ? "" : describeRepeat(rule),
+  };
+
+  const existing = rtEditing ? ROUTINES.find((x) => x.id === rtEditing) : null;
+  if (existing) {
+    /* The checklist row is the same row, found by id — syncing carries the
+       new name, cadence and owners across to it. */
+    Object.assign(existing, fields);
+    syncRoutineChecklists();
+  } else {
+    ROUTINES.push({ id: "rnew:" + Date.now(), done: false, ...fields });
+    syncRoutineChecklists();
+  }
+
+  closeRoutine();
+  renderAll();
+}
+
+/* Put every routine in its owners' checklists and take it out of everyone
+   else's, so My Space and the dashboard agree with this tab without either
+   of them having to know it exists. */
+/* Every checklist row that came from this routine, wherever it sits. */
+function dropRoutineRows(r) {
+  Object.keys(CHECKLISTS).forEach((who) => {
+    (CHECKLISTS[who] || []).forEach((g) => {
+      g.items = (g.items || []).filter((i) =>
+        !((i.dbId && r.id && i.dbId === r.id) || (!i.dbId && i.t === r.t)));
+    });
+  });
+}
+
+function syncRoutineChecklists() {
+  /* Identity is the database id when there is one, and the title only while
+     a routine is still new enough not to have one. Matching on title alone
+     would lose the row the moment someone renamed it. */
+  const isRow = (i, r) => (i.dbId && r.id && i.dbId === r.id) || (!i.dbId && i.t === r.t);
+
+  Object.keys(CHECKLISTS).forEach((who) => {
+    const groups = CHECKLISTS[who] || [];
+    const titleOf = (r) => (r.freq === "daily" ? "Daily" : r.freq === "weekly" ? "Weekly" : "Monthly");
+
+    /* Drop rows whose routine no longer belongs to this person. Only rows
+       that correspond to a routine are touched; anything else in the
+       checklist was put there by hand and is left alone. */
+    groups.forEach((g) => {
+      g.items = (g.items || []).filter((i) => {
+        const r = ROUTINES.find((x) => isRow(i, x));
+        return !r || (r.who || []).includes(who);
+      });
+    });
+
+    ROUTINES.forEach((r) => {
+      if (!(r.who || []).includes(who)) return;
+      const home = groups.find((g) => g.title === titleOf(r));
+      if (!home) return;
+      /* Move it if the cadence changed, add it if it is new. */
+      groups.forEach((g) => {
+        if (g === home) return;
+        g.items = (g.items || []).filter((i) => !isRow(i, r));
+      });
+      const found = (home.items || []).find((i) => isRow(i, r));
+      if (found) {
+        found.t = r.t;
+        found.done = !!r.done;
+        if (r.when) found.when = r.when; else delete found.when;
+        if (!r.id.startsWith("rnew:")) found.dbId = r.id;
+      } else {
+        home.items.push({
+          t: r.t, done: !!r.done,
+          ...(r.id.startsWith("rnew:") ? {} : { dbId: r.id }),
+          ...(r.when ? { when: r.when } : {}),
+        });
+      }
+    });
+  });
 }
 
 /* ============================================================
@@ -1540,7 +1936,7 @@ function todayPanel(who) {
      because the day can't absorb them. Counted the same way the focus board
      splits them, so the two never disagree. */
   const chosen = new Set(FOCUS[who] || []);
-  const ceiling = DAY_TYPES[dayType[who]].maxBp;
+  const ceiling = dayTypeOf(who).maxBp;
   const planned = new Set(items.filter((t) => chosen.has(t.id) && (t.bp || 0) <= ceiling).map((t) => t.id));
   const parked = items.filter((t) => chosen.has(t.id) && !planned.has(t.id)).length;
 
@@ -1709,7 +2105,7 @@ function weekList(who, title) {
 }
 
 function focusBoard(who) {
-  const dt = DAY_TYPES[dayType[who]];
+  const dt = dayTypeOf(who);
   /* Planning the day against a head-space budget is Nataly's; for everyone
      else the day is simply what is due plus what they added, with no ceiling
      to push work past. */
@@ -1787,7 +2183,7 @@ function focusBoard(who) {
       ${plansBrainPower ? `
         <div class="seg">
           ${Object.keys(DAY_TYPES).map((k) => `
-            <button data-daytype="${who}:${k}" aria-pressed="${dayType[who] === k}">${DAY_TYPES[k].label}</button>`).join("")}
+            <button data-daytype="${who}:${k}" aria-pressed="${(dayType[who] || "regular") === k}">${DAY_TYPES[k].label}</button>`).join("")}
         </div>` : ""}
       ${canCurate ? `
         <button class="btn ${curating ? "btn-primary" : "btn-ghost"}" data-curate aria-pressed="${curating}">
@@ -2769,6 +3165,7 @@ function renderAll() {
   renderDashboard();
   renderOverview();
   renderTasks();
+  renderTeamRecurring();
   renderMySpace();
   renderArchive();
   renderKpi();
@@ -2907,7 +3304,9 @@ document.addEventListener("click", async (e) => {
       b.setAttribute("aria-selected", String(b === tt)));
     $("#teamtab-overview").hidden = teamTab !== "overview";
     $("#teamtab-tasks").hidden = teamTab !== "tasks";
+    $("#teamtab-recurring").hidden = teamTab !== "recurring";
     if (teamTab === "overview") requestAnimationFrame(drawGanttLinks);
+    if (teamTab === "recurring") renderTeamRecurring();
     return;
   }
 
@@ -2934,37 +3333,82 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
-  /* priority filter */
-  const pri = e.target.closest("[data-pri]");
-  if (pri) {
-    const k = pri.dataset.pri;
-    priFilter.has(k) ? priFilter.delete(k) : priFilter.add(k);
-    pri.setAttribute("aria-pressed", String(priFilter.has(k)));
-    renderTasks();
+  /* ---- recurring tab ---- */
+  const recWhoBtn = e.target.closest("[data-recwho]");
+  if (recWhoBtn) {
+    const k = recWhoBtn.dataset.recwho;
+    recWho.has(k) ? recWho.delete(k) : recWho.add(k);
+    renderTeamRecurring();
     return;
   }
 
-  /* flag filters */
-  const flag = e.target.closest("[data-flag]");
-  if (flag) {
-    const k = flag.dataset.flag;
-    flags[k] = !flags[k];
-    flag.setAttribute("aria-pressed", String(flags[k]));
+  const recTog = e.target.closest("[data-rectoggle]");
+  if (recTog) {
+    const r = ROUTINES.find((x) => x.id === recTog.dataset.rectoggle);
+    if (r) {
+      r.done = !r.done;
+      /* The checklist row is the record; this tab is a second window onto it,
+         so the tick is written there and everything else re-reads it. */
+      const hit = checklistItemFor(r);
+      if (hit) {
+        hit.item.done = r.done;
+        if (r.done) delete hit.item.late;
+      }
+      if (r.done) {
+        celebrate(recTog);
+        (r.who || []).forEach((who) =>
+          archivePush(who, "routine", r.t, `${r.freq === "daily" ? "Daily" : r.freq === "weekly" ? "Weekly" : "Monthly"} routine`));
+      }
+      renderAll();
+    }
+    return;
+  }
+
+  const recEdit = e.target.closest("[data-recedit]");
+  if (recEdit) { openRoutine(recEdit.dataset.recedit); return; }
+
+  const recDel = e.target.closest("[data-recdel]");
+  if (recDel) {
+    const r = ROUTINES.find((x) => x.id === recDel.dataset.recdel);
+    if (r && await ask({
+      title: `Stop "${r.t}" repeating?`,
+      body: "It comes off everyone's checklist. Anything already ticked stays in the Archive.",
+      ok: "Stop it repeating", danger: true,
+    })) {
+      /* Take its checklist rows out first. Once the routine is gone from
+         ROUTINES there is nothing left to match them against, and the sync
+         would read them as hand-written items and keep them forever. */
+      dropRoutineRows(r);
+      ROUTINES.splice(ROUTINES.indexOf(r), 1);
+      syncRoutineChecklists();
+      renderAll();
+    }
+    return;
+  }
+
+  if (e.target.closest("#recNew")) { openRoutine(null); return; }
+  const rtOwner = e.target.closest("[data-rtowner]");
+  if (rtOwner) {
+    const k = rtOwner.dataset.rtowner;
+    rtOwners.includes(k) ? rtOwners.splice(rtOwners.indexOf(k), 1) : rtOwners.push(k);
+    renderRtOwners();
+    return;
+  }
+  if (e.target.closest("#rtSave")) { saveRoutine(); return; }
+  if (e.target.closest("#rtCancel") || e.target.closest("#rtClose") || e.target.id === "rtBackdrop") {
+    closeRoutine();
+    return;
+  }
+
+  if (e.target.closest("#fClear")) {
+    Object.assign(fq, FQ_DEFAULT);
+    whoFilter.clear();
+    syncFilterInputs();
     renderTasks();
     return;
   }
 
   if (e.target.closest("[data-pulse]")) { pulseOpen = !pulseOpen; renderPulse(); return; }
-
-  /* how the list is grouped */
-  const grp = e.target.closest("[data-group]");
-  if (grp) {
-    groupBy = grp.dataset.group;
-    document.querySelectorAll("[data-group]").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b === grp)));
-    renderTasks();
-    return;
-  }
 
   /* ---- bulk triage on the Unassigned lane ---- */
   if (e.target.closest("[data-selectmode]")) {
@@ -3340,9 +3784,43 @@ document.addEventListener("click", async (e) => {
 });
 
 /* field edits inside the detail modal */
+/* Which dropdown writes which piece of state. One table rather than seven
+   near-identical handlers, so adding a filter is adding a row. */
+const FILTER_SELECTS = {
+  fPri: "pri", fStatus: "status", fDue: "due",
+  fAdded: "added", fEffort: "effort", fTag: "tag",
+};
+const REC_SELECTS = { fRecFreq: "freq", fRecLane: "lane", fRecState: "state" };
+
+/* Push the state back onto the controls. Needed because Clear changes the
+   values without anyone touching the dropdowns. */
+function syncFilterInputs() {
+  Object.keys(FILTER_SELECTS).forEach((id) => {
+    const el = $("#" + id);
+    if (el) el.value = fq[FILTER_SELECTS[id]];
+  });
+  const s = $("#fSort"); if (s) s.value = sortBy;
+  const g = $("#fGroup"); if (g) g.value = groupBy;
+}
+
 document.addEventListener("change", async (e) => {
   if (e.target.id === "ntSpace") { ntDraft.space = e.target.value; updateNtScope(); return; }
   if (["ntRepeat", "ntEvery", "ntDow", "ntDom"].includes(e.target.id)) { updateNtRepeat(); return; }
+  if (["rtRepeat", "rtEvery", "rtDow", "rtDom"].includes(e.target.id)) { updateRtRepeat(); return; }
+
+  if (FILTER_SELECTS[e.target.id]) {
+    fq[FILTER_SELECTS[e.target.id]] = e.target.value;
+    renderTasks();
+    return;
+  }
+  if (e.target.id === "fSort") { sortBy = e.target.value; renderTasks(); return; }
+  if (e.target.id === "fGroup") { groupBy = e.target.value; renderTasks(); return; }
+
+  if (REC_SELECTS[e.target.id]) {
+    recQ[REC_SELECTS[e.target.id]] = e.target.value;
+    renderTeamRecurring();
+    return;
+  }
   const f = e.target.closest("[data-field]");
   if (!f || !openTaskId) return;
   const t = TASKS.find((x) => x.id === openTaskId);
@@ -3545,8 +4023,23 @@ if (persist) {
     return byDb;
   }
 
+  /* Routines are keyed the same way tasks are: by database id once the row
+     exists, and by the temporary id the browser invented until then. */
+  const ROUTINE_FIELDS = ["t", "lane", "who", "freq", "every", "dow", "dom"];
+
+  function snapRoutines() {
+    const out = {};
+    (typeof ROUTINES === "undefined" ? [] : ROUTINES).forEach((r) => {
+      const row = {};
+      ROUTINE_FIELDS.forEach((f) => { row[f] = r[f] === undefined ? null : r[f]; });
+      out[r.id] = row;
+    });
+    return out;
+  }
+
   const snapshot = () => clone({
     tasks: snapTasks(),
+    routines: snapRoutines(),
     comments: snapComments(),
     stickies: STICKIES,
     notepads: NOTEPADS,
@@ -3583,6 +4076,29 @@ if (persist) {
     Object.keys(prev.tasks).forEach((key) => {
       if (!next.tasks[key] && !key.startsWith("new:")) {
         ops.push({ op: "task.delete", id: key });
+      }
+    });
+
+    /* ---- routines ----
+       The tick lives on the checklist row and travels as `checklists.set`;
+       what moves here is the routine itself — its name, its owners and the
+       schedule. Splitting them that way means ticking something off never
+       rewrites its rule. */
+    Object.keys(next.routines).forEach((id) => {
+      const now = next.routines[id];
+      const was = prev.routines[id];
+      const rule = { freq: now.freq, every: now.every, dow: now.dow, dom: now.dom };
+      if (!was) {
+        ops.push({ op: "routine.create", tempKey: id, title: now.t, lane: now.lane, who: now.who, rule });
+        return;
+      }
+      if (!same(now, was)) {
+        ops.push({ op: "routine.update", id, title: now.t, lane: now.lane, who: now.who, rule });
+      }
+    });
+    Object.keys(prev.routines).forEach((id) => {
+      if (!next.routines[id] && !id.startsWith("rnew:")) {
+        ops.push({ op: "routine.delete", id });
       }
     });
 
@@ -3673,9 +4189,25 @@ if (persist) {
          existing rows rather than creating them again. */
       if (result && result.created) {
         Object.keys(result.created).forEach((tempKey) => {
+          const id = result.created[tempKey];
+          /* Routines and tasks both arrive keyed by their temporary id; the
+             prefix is what tells them apart. */
+          if (tempKey.startsWith("rnew:")) {
+            const r = (typeof ROUTINES === "undefined" ? [] : ROUTINES)
+              .find((x) => x.id === tempKey);
+            if (!r) return;
+            r.id = id;
+            /* The checklist row is the one that carries the tick, so it needs
+               the real id too or the first tick would create a second row. */
+            (r.who || []).forEach((who) => {
+              ((typeof CHECKLISTS === "undefined" ? {} : CHECKLISTS)[who] || [])
+                .forEach((g) => (g.items || []).forEach((i) => { if (i.t === r.t) i.dbId = id; }));
+            });
+            return;
+          }
           const engineId = Number(tempKey.slice(4));
           const t = TASKS.find((x) => x.id === engineId);
-          if (t) t.dbId = result.created[tempKey];
+          if (t) t.dbId = id;
         });
       }
       saved = snapshot();

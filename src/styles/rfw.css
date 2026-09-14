@@ -496,6 +496,58 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 .viewswitch button[aria-pressed="true"] { background: var(--surface); color: var(--lane-admin);
                                           box-shadow: 0 1px 3px rgba(63,51,85,.12); }
 
+/* Filters as dropdowns. Seven of them sit on the line that three rows of
+   toggle buttons used to need, and a dropdown still says what it filters on
+   while it is filtering on nothing -- a button that is merely un-pressed
+   does not. The pill outline lights up when a filter is actually narrowing
+   the list, so an accidentally-set filter can't hide half the board. */
+.fdrop { display: inline-block; color: var(--ink-soft); }
+.fdrop .fsel {
+  width: auto; font-size: 12px; font-weight: 700;
+  padding: 6px 25px 6px 11px; border-radius: 999px;
+}
+.fdrop::after { right: 9px; width: 10px; height: 10px; }
+.fdrop.is-on { color: var(--lane-admin); }
+.fdrop.is-on .fsel {
+  border-color: var(--lane-admin); color: var(--lane-admin);
+  background: var(--lane-admin-bg);
+}
+.fb-clear { margin-left: 2px; }
+
+/* ---------- team recurring ---------- */
+.rec-note {
+  font-size: 11.5px; color: var(--ink-soft); margin: -4px 0 14px;
+}
+.rec-group + .rec-group { margin-top: 14px; }
+.rec-head { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
+.rec-head h3 { font-size: 13px; font-weight: 800; }
+.rec-bar { width: 4px; height: 15px; border-radius: 3px; }
+.rec-n {
+  font-size: 10.5px; font-weight: 800; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 2px 8px;
+}
+.rrow {
+  display: grid; grid-template-columns: 20px 1fr auto auto auto;
+  gap: 11px; align-items: center; padding: 9px 4px; font-size: 13px;
+}
+.rrow + .rrow { border-top: 1px solid var(--line); }
+.rrow.is-done .rrow-title { text-decoration: line-through; opacity: .45; }
+.rrow-title { text-align: left; font-weight: 600; }
+.rrow-when {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+  background: var(--lane-admin-bg); color: var(--lane-admin);
+  border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+}
+.rrow-when.is-vague { background: var(--surface-2); color: var(--ink-soft); }
+.rrow-who { display: flex; align-items: center; gap: 6px; }
+.rrow-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.rrow:hover .rrow-acts, .rrow:focus-within .rrow-acts { opacity: 1; }
+.rrow-acts button {
+  width: 24px; height: 24px; border-radius: 8px; color: var(--ink-soft);
+  display: grid; place-items: center;
+}
+.rrow-acts button:hover { background: var(--surface-2); color: var(--ink); }
+
 .unassigned {
   border-radius: 18px; background: var(--p-none-bg);
   border: 1.5px dashed var(--p-none); padding: 12px 13px; margin-bottom: 14px;

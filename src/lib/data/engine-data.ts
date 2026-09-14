@@ -232,6 +232,7 @@ export interface EngineData {
   KPI_NOTES: Record<string, string>;
   PULSE: unknown;
   CHECKLISTS: Record<string, unknown>;
+  ROUTINES: unknown[];
   FOCUS: Record<string, number[]>;
   STICKIES: Record<string, unknown[]>;
   NOTEPADS: Record<string, string>;
@@ -296,6 +297,9 @@ export function buildEngineData(
       lane: t.lane,
       pri: t.priority,
       rank: t.order_index,
+      /* When it landed on the list, which is a different question from when
+         it is due — "what came in this week" has no other way to be asked. */
+      added: (t.created_at ?? "").slice(0, 10) || null,
       who: owners[0] ?? null,
       ...(owners.length > 1 ? { co: owners.slice(1) } : {}),
       status: STATUS_TO_ENGINE[t.status] ?? "todo",
@@ -342,6 +346,31 @@ export function buildEngineData(
         })),
     }));
   });
+
+  /* The same templates again, as one flat list rather than sliced per person.
+     A routine belongs to whoever does it — that is what makes it show up in
+     their My Space checklist — but the business also needs to see all of them
+     at once, which is a view the per-person shape cannot give. Both read the
+     same rows, so ticking it in either place is the same tick. */
+  const ROUTINES = tasks
+    .filter((t) => t.is_template)
+    .map((t) => {
+      const rule = board.rules[t.id];
+      const owners = t.assignees.map((id) => slugs.get(id)).filter(Boolean) as string[];
+      return {
+        id: t.id,
+        t: t.title,
+        lane: t.lane,
+        who: owners,
+        freq: rule?.frequency ?? cadence[t.id] ?? "weekly",
+        every: rule?.every_n ?? 1,
+        dow: rule?.day_of_week ?? null,
+        dom: rule?.day_of_month ?? null,
+        when: board.schedules[t.id] ?? "",
+        done: ticked.has(t.id),
+      };
+    })
+    .sort((a, b) => a.t.localeCompare(b.t));
 
   const perPerson = <T,>(make: () => T) =>
     Object.fromEntries(Object.keys(userIds).map((s) => [s, make()]));
@@ -449,6 +478,7 @@ export function buildEngineData(
     MONTH_LABEL: MONTHS[now.getMonth()],
     MONTH_NUM: now.getMonth() + 1,
     CHECKLISTS,
+    ROUTINES,
     FOCUS,
     STICKIES,
     NOTEPADS,

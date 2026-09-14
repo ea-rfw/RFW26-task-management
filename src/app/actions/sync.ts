@@ -124,6 +124,12 @@ export async function applyOps(ops: Op[]): Promise<{
     return row;
   }
 
+  /** The owners of a routine, however the op happened to spell them. */
+  function ownerIds(op: Op): string[] {
+    const raw = Array.isArray(op.who) ? op.who : [op.who];
+    return [...new Set(raw.map(uid).filter((v): v is string => !!v))];
+  }
+
   /** Rewrite the full assignee set for a task. */
   async function setAssignees(taskId: string, who: unknown, co: unknown) {
     const ids = [uid(who), ...String(co ?? "").split(",").filter(Boolean).map(uid)]
@@ -298,10 +304,19 @@ export async function applyOps(ops: Op[]): Promise<{
         }
 
         case "routine.create": {
-          const owner = uid(op.who);
+          /* Owners arrive as a list from the team tab and as a single slug
+             from a person's own checklist. */
+          const owners = ownerIds(op);
+          const owner = owners[0] ?? null;
           if (!owner) break;
           const rule = (op.rule ?? {}) as Record<string, unknown>;
           const freq = String(rule.freq ?? "weekly");
+
+          /* A business routine belongs to the team board's lanes and has no
+             personal space; a private one is filed in its owner's space and
+             is only ever theirs. Which it is decides both. */
+          const lane = typeof op.lane === "string" && op.lane ? op.lane : "personal";
+          const isTeam = lane !== "personal" && lane !== "household";
 
           /* A routine is a template task plus the rule that schedules it.
              Templates never appear on a board — they are the thing the
@@ -310,20 +325,22 @@ export async function applyOps(ops: Op[]): Promise<{
             .from("tasks")
             .insert({
               title: String(op.title ?? "").trim() || "Untitled routine",
-              lane: "personal",
+              lane,
               priority: "p3",
               status: "todo",
               is_template: true,
               assignee_id: owner,
               owner_id: owner,
-              space: owner,
+              space: isTeam ? null : owner,
               order_index: 0,
             })
             .select("id")
             .single();
           if (error) throw error;
 
-          await supabase.from("task_assignees").insert({ task_id: tmpl.id, user_id: owner });
+          await supabase.from("task_assignees").insert(
+            owners.map((user_id) => ({ task_id: tmpl.id, user_id }))
+          );
           await supabase.from("recurring_rules").insert({
             task_template_id: tmpl.id,
             frequency: freq,
@@ -332,6 +349,63 @@ export async function applyOps(ops: Op[]): Promise<{
             day_of_month: freq === "monthly" ? (rule.dom as number ?? null) : null,
             next_due_date: nextDue(freq, rule),
           });
+          /* Keyed the way the bridge asked, so it can stamp the new id onto
+             the row it is holding instead of creating it again next flush. */
+          if (typeof op.tempKey === "string") created[op.tempKey] = tmpl.id;
+          break;
+        }
+
+        case "routine.update": {
+          const id = String(op.id ?? "");
+          if (!id) break;
+
+          const patch: Record<string, unknown> = {};
+          if ("title" in op) patch.title = String(op.title ?? "").trim() || "Untitled routine";
+          if ("lane" in op && op.lane) {
+            patch.lane = op.lane;
+            const isTeam = op.lane !== "personal" && op.lane !== "household";
+            if (isTeam) patch.space = null;
+          }
+          if (Object.keys(patch).length) {
+            await supabase.from("tasks").update(patch).eq("id", id);
+          }
+
+          if ("who" in op) {
+            const owners = ownerIds(op);
+            await supabase.from("task_assignees").delete().eq("task_id", id);
+            if (owners.length) {
+              await supabase.from("task_assignees")
+                .insert(owners.map((user_id) => ({ task_id: id, user_id })));
+              await supabase.from("tasks")
+                .update({ assignee_id: owners[0], owner_id: owners[0] })
+                .eq("id", id);
+            }
+          }
+
+          if ("rule" in op) {
+            const rule = (op.rule ?? {}) as Record<string, unknown>;
+            const freq = String(rule.freq ?? "weekly");
+            /* The rule row is addressed by its template rather than its own
+               id, which the browser never sees. */
+            await supabase.from("recurring_rules").update({
+              frequency: freq,
+              every_n: Number(rule.every) || 1,
+              day_of_week: freq === "weekly" ? (rule.dow as number ?? null) : null,
+              day_of_month: freq === "monthly" ? (rule.dom as number ?? null) : null,
+              next_due_date: nextDue(freq, rule),
+            }).eq("task_template_id", id);
+          }
+          break;
+        }
+
+        case "routine.delete": {
+          const id = String(op.id ?? "");
+          if (!id) break;
+          /* The rule and the ticks hang off the template, so the template
+             going is the whole deletion. */
+          await supabase.from("recurring_rules").delete().eq("task_template_id", id);
+          await supabase.from("checklist_ticks").delete().eq("template_id", id);
+          await supabase.from("tasks").delete().eq("id", id);
           break;
         }
 

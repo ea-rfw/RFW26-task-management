@@ -55,7 +55,7 @@ def slice_between(text, open_marker, close_marker, what):
 # else in the data block — LANES, PRI, STATUS, DAY_TYPES, ICONS, KPI
 # definitions — is configuration and stays exactly as the design defines it.
 LIVE = [
-    "PEOPLE", "TASKS", "CHECKLISTS", "FOCUS", "STICKIES", "NOTEPADS",
+    "PEOPLE", "TASKS", "CHECKLISTS", "ROUTINES", "FOCUS", "STICKIES", "NOTEPADS",
     "COMMENTS", "DONE_TODAY", "ESCALATION", "ARCHIVE", "CHAINS", "ALERTS",
     "ME", "TODAY", "TODAY_ISO", "TIME_ZONE", "WEEK", "STATS", "MONTH_LABEL", "MONTH_NUM", "KPI_WEEKS", "KPI_ENTRIES", "KPI_NOTES", "PULSE",
 ]
