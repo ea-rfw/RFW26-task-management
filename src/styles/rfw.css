@@ -909,7 +909,7 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
   background: var(--surface-2); transition: background .15s, color .15s;
 }
 .cl-add:hover { background: var(--p-orange); color: #fff; }
-.cl-del { margin-left: auto; background: none; }
+.cl-del { background: none; }
 .cl-del:hover { background: var(--warn-bg); color: var(--warn); }
 
 /* mini calendar */
@@ -1052,7 +1052,17 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
         font-size: 10px; font-weight: 800; flex-shrink: 0; }
 .ring span { background: var(--surface); width: 26px; height: 26px; border-radius: 999px;
              display: grid; place-items: center; }
-.check-row { display: flex; align-items: center; gap: 9px; padding: 7px 2px; font-size: 13px; border-radius: 10px; }
+/* A monthly routine can say "Every 2 months, the 28th", and with the edit
+   controls beside it that ran straight out of the card. The label gives up
+   its width first and wraps inside the row; the badge and the buttons travel
+   together as one block, so if there is still no room they drop to a second
+   line as a group rather than the buttons peeling off on their own. */
+.check-row { display: flex; align-items: center; gap: 9px; padding: 7px 2px;
+             font-size: 13px; border-radius: 10px; flex-wrap: wrap; }
+.check-text { flex: 1 1 60px; min-width: 0; overflow-wrap: anywhere; }
+.check-tail { display: flex; align-items: center; gap: 6px;
+              margin-left: auto; flex-shrink: 0; }
+.check-box { flex-shrink: 0; }
 .check-row + .check-row { border-top: 1px solid var(--line); }
 .check-box { width: 19px; height: 19px; border-radius: 7px; border: 2px solid var(--line-strong);
              flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -1060,8 +1070,8 @@ button .ic, .chip .ic, .row-title .ic { pointer-events: none; }
 /* Ticked boxes take the person's own colour, set on the block as --cl-tone.
    Falls back to green so the rule is never colourless. */
 .check-box.done { background: var(--cl-tone, var(--p-green)); border-color: var(--cl-tone, var(--p-green)); }
-.check-row.done span:not(.check-box) { text-decoration: line-through; opacity: .45; }
-.check-late { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--warn);
+.check-row.done .check-text { text-decoration: line-through; opacity: .45; }
+.check-late { font-size: 10px; font-weight: 700; color: var(--warn);
               background: var(--warn-bg); border-radius: 999px; padding: 1px 7px; }
 
 /* ============================================================

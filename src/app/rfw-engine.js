@@ -1489,6 +1489,7 @@ function boardView(items) {
    checklist — so ticking it here is the same tick, on the same row.
    ============================================================ */
 const REC_GROUPS = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+const FREQ_OF_GROUP = { Daily: "daily", Weekly: "weekly", Monthly: "monthly" };
 
 /* "Every Tuesday" when someone has said which day, and an honest admission
    when nobody has. A routine whose cadence is "weekly" and nothing more is
@@ -1512,19 +1513,15 @@ function checklistItemFor(r) {
   return null;
 }
 
-/* A routine in someone's own space is theirs. It still reaches their
-   dashboard and their My Space checklist -- what changes is that it stops
-   being on a tab the whole practice reads, which is the point: nobody needs
-   to see whose turn it is to change the bed sheets.
+/* Team space is the practice's work, and nothing else. A routine in someone's
+   own space never appears here -- not to a colleague, not to a Super Admin,
+   not to its owner. Whose turn it is to change the bed sheets is nobody's
+   business on a shared tab, and a rule with an exception in it is one people
+   stop trusting.
 
-   Decided by ME rather than by whoever is being viewed, like every other
-   permission here: a Super Admin looking through someone else's eyes must not
-   be able to grant themselves a view by switching into it. */
-function canSeeRoutine(r) {
-  if (!r.space) return true;                                  // the practice's
-  if (r.space === ME) return true;                            // your own
-  return PEOPLE[ME] && PEOPLE[ME].role === "Super Admin";
-}
+   It is not hidden from the person who has to do it: it is on their dashboard
+   and in their My Space checklist, which is where they manage it. */
+const canSeeRoutine = (r) => !r.space;
 
 function filteredRoutines() {
   return ROUTINES.filter(canSeeRoutine).filter((r) => {
@@ -1607,6 +1604,7 @@ const laneLabel = (k) => (LANES[k] ? LANES[k].label : k);
 let rtEditing = null;             // routine id, or null for a new one
 let rtOwners = [];
 let rtSpace = null;               // null for the practice's, else whose it is
+let rtPinned = false;             // opened from inside someone's own space
 
 function rtRule() {
   const freq = $("#rtRepeat").value;
@@ -1633,15 +1631,20 @@ function updateRtRepeat() {
    owner -- a routine cannot be private to a person who does not do it. */
 function renderRtScope() {
   const mine = !!rtSpace;
+  /* Nothing to choose when it was opened from inside a personal space. */
+  $("#rtScope").parentElement.hidden = rtPinned;
+  if (rtPinned) return;
   document.querySelectorAll("[data-rtscope]").forEach((b) =>
     b.setAttribute("aria-pressed", String((b.dataset.rtscope === "me") === mine)));
   const owner = rtSpace && PEOPLE[rtSpace] ? PEOPLE[rtSpace].name : "whoever owns it";
   $("#rtScopeHint").textContent = mine
-    ? `Stays in ${owner}'s space. It still shows on their dashboard and My Space checklist — the Recurring tab just doesn't show it to the rest of the team.`
+    ? `Leaves Team space entirely — nobody sees it here, Super Admins included. It lives on ${owner}'s dashboard and My Space checklist, which is where they change it.`
     : "Everyone sees it on the Recurring tab, and it shows on the checklist of whoever owns it.";
 }
 
 function renderRtOwners() {
+  $("#rtOwners").parentElement.hidden = rtPinned;
+  if (rtPinned) return;
   $("#rtOwners").innerHTML = Object.keys(PEOPLE).map((k) => `
     <button class="owner-pick" data-rtowner="${k}" aria-pressed="${rtOwners.includes(k)}"
             style="color: var(--p-${PEOPLE[k].color})" title="${esc(PEOPLE[k].name)}">
@@ -1652,11 +1655,17 @@ function renderRtOwners() {
       : "Pick at least one — a routine nobody owns never shows up anywhere"}</span>`;
 }
 
-function openRoutine(id) {
+/* `opts.space` opens the editor already private to that person, which is how
+   My Space calls it: a routine added from inside someone's own space is
+   theirs by construction, and offering them a "the team" button there would
+   be offering to publish it. `opts.freq` presets the cadence, so adding under
+   the Weekly heading gives you a weekly routine. */
+function openRoutine(id, opts = {}) {
   const r = id ? ROUTINES.find((x) => x.id === id) : null;
   rtEditing = r ? r.id : null;
-  rtOwners = r ? [...(r.who || [])] : [current];
-  rtSpace = r ? (r.space || null) : null;
+  rtOwners = r ? [...(r.who || [])] : [opts.space || current];
+  rtSpace = r ? (r.space || null) : (opts.space || null);
+  rtPinned = !!opts.space;
 
   $("#rtHeading").textContent = r ? "Edit recurring task" : "New recurring task";
   $("#rtSave").textContent = r ? "Save changes" : "Create routine";
@@ -1670,7 +1679,7 @@ function openRoutine(id) {
   $("#rtLane").innerHTML = keys.map((k) =>
     `<option value="${k}"${(r ? r.lane : "admin") === k ? " selected" : ""}>${esc(laneLabel(k))}</option>`).join("");
 
-  $("#rtRepeat").value = r ? r.freq : "weekly";
+  $("#rtRepeat").value = r ? r.freq : (opts.freq || "weekly");
   $("#rtDow").innerHTML = DOW_NAMES.map((d, i) =>
     `<option value="${i}"${i === (r && r.dow !== null ? r.dow : 1) ? " selected" : ""}>${d}</option>`).join("");
   $("#rtDom").innerHTML = Array.from({ length: 28 }, (_, i) => i + 1).map((d) =>
@@ -2070,13 +2079,16 @@ function checklistBlock(who) {
             <div class="check-row${i.done ? " done" : ""}">
               <button class="check-box${i.done ? " done" : ""}" data-cltoggle="${who}:${ci}:${ii}"
                       aria-label="Toggle ${esc(i.t)}">${i.done ? icon("check", 11) : ""}</button>
-              <span>${esc(i.t)}</span>
-              ${i.when && c.title !== "Daily"
-                ? `<span class="check-when">${esc(i.when)}</span>` : ""}
-              ${i.late ? `<span class="check-late">${i.late}</span>` : ""}
-              ${checklistEdit
-                ? `<button class="cl-del" data-cldel="${who}:${ci}:${ii}" aria-label="Remove ${esc(i.t)}">${icon("close", 11)}</button>`
-                : ""}
+              <span class="check-text">${esc(i.t)}</span>
+              <span class="check-tail">
+                ${i.when && c.title !== "Daily"
+                  ? `<span class="check-when">${esc(i.when)}</span>` : ""}
+                ${i.late ? `<span class="check-late">${i.late}</span>` : ""}
+                ${checklistEdit
+                  ? `<button class="cl-del" data-cledititem="${who}:${ci}:${ii}" aria-label="Change when ${esc(i.t)} repeats">${icon("pencil", 11)}</button>
+                     <button class="cl-del" data-cldel="${who}:${ci}:${ii}" aria-label="Remove ${esc(i.t)}">${icon("close", 11)}</button>`
+                  : ""}
+              </span>
             </div>`).join("")
             : `<p class="ms-empty" style="padding:6px 0">Nothing ${c.title.toLowerCase()} yet.</p>`}
         </div>`;
@@ -3678,25 +3690,45 @@ document.addEventListener("click", async (e) => {
     }
     return;
   }
+  /* Adding here used to push a bare line into the list. It looked right, and
+     it was gone on the next refresh: with no schedule behind it there was no
+     routine to save, so nothing was ever written. It opens the real editor
+     now, already private to whoever's space it was added from. */
   const clAdd = e.target.closest("[data-cladd]");
   if (clAdd) {
     const [who, ci] = clAdd.dataset.cladd.split(":");
     const group = CHECKLISTS[who]?.[Number(ci)];
     if (!group) return;
-    const t = await ask({ title: `New ${group.title.toLowerCase()} item`, ok: "Add", input: "" });
-    if (t && t.trim()) {
-      group.items.push({ t: t.trim(), done: false });
-      renderMySpace();
-      renderRecurring();
-    }
+    openRoutine(null, { space: who, freq: FREQ_OF_GROUP[group.title] || "weekly" });
     return;
   }
+
+  /* Editing one opens the same editor, so the cadence and the day are
+     changeable from the person's own space rather than only from Team. */
+  const clEdit = e.target.closest("[data-cledititem]");
+  if (clEdit) {
+    const [who, ci, ii] = clEdit.dataset.cledititem.split(":");
+    const item = CHECKLISTS[who]?.[Number(ci)]?.items[Number(ii)];
+    const r = item && ROUTINES.find((x) => (item.dbId && x.id === item.dbId) || x.t === item.t);
+    if (r) openRoutine(r.id, { space: who });
+    return;
+  }
+
   const clDel = e.target.closest("[data-cldel]");
   if (clDel) {
     const [who, ci, ii] = clDel.dataset.cldel.split(":");
-    CHECKLISTS[who]?.[Number(ci)]?.items.splice(Number(ii), 1);
-    renderMySpace();
-    renderRecurring();
+    const item = CHECKLISTS[who]?.[Number(ci)]?.items[Number(ii)];
+    /* Take the routine with it, or the row comes back on the next reload
+       looking like the removal never happened. */
+    const r = item && ROUTINES.find((x) => (item.dbId && x.id === item.dbId) || x.t === item.t);
+    if (r) {
+      dropRoutineRows(r);
+      ROUTINES.splice(ROUTINES.indexOf(r), 1);
+      syncRoutineChecklists();
+    } else {
+      CHECKLISTS[who]?.[Number(ci)]?.items.splice(Number(ii), 1);
+    }
+    renderAll();
     return;
   }
 
@@ -4073,7 +4105,7 @@ if (persist) {
 
   /* Routines are keyed the same way tasks are: by database id once the row
      exists, and by the temporary id the browser invented until then. */
-  const ROUTINE_FIELDS = ["t", "lane", "who", "freq", "every", "dow", "dom"];
+  const ROUTINE_FIELDS = ["t", "lane", "space", "who", "freq", "every", "dow", "dom"];
 
   function snapRoutines() {
     const out = {};
@@ -4137,11 +4169,11 @@ if (persist) {
       const was = prev.routines[id];
       const rule = { freq: now.freq, every: now.every, dow: now.dow, dom: now.dom };
       if (!was) {
-        ops.push({ op: "routine.create", tempKey: id, title: now.t, lane: now.lane, who: now.who, rule });
+        ops.push({ op: "routine.create", tempKey: id, title: now.t, lane: now.lane, space: now.space, who: now.who, rule });
         return;
       }
       if (!same(now, was)) {
-        ops.push({ op: "routine.update", id, title: now.t, lane: now.lane, who: now.who, rule });
+        ops.push({ op: "routine.update", id, title: now.t, lane: now.lane, space: now.space, who: now.who, rule });
       }
     });
     Object.keys(prev.routines).forEach((id) => {
