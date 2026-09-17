@@ -716,6 +716,34 @@ const priChip = (p) => chip(`${PRI[p].label} · ${PRI[p].word}`, PRI[p].v);
 const priChipShort = (p) => chip(PRI[p].label, PRI[p].v);
 const statusChip = (s) => chip(STATUS[s].label, STATUS[s].v);
 
+/* What "today" means, in one place. The dashboard and My Space were each
+   working it out for themselves and disagreeing: My Space read the due date
+   while the dashboard took the first three unfinished tasks it happened to
+   find, which is where "3 things need you today" came from.
+
+   Due today, or due earlier and still not finished -- unfinished work does
+   not stop being yours because the date moved -- plus anything picked by
+   hand. Finished work is never here, however it arrived, which is what let
+   old manual picks silt up the list. */
+function todayFor(who) {
+  const mine = TASKS.filter((t) => owners(t).includes(who) && t.status !== "done");
+  const dueNow = mine.filter((t) => {
+    const iso = dueOf(t);
+    return iso !== null && iso <= TODAY_ISO;
+  });
+  const manual = FOCUS[who] || [];
+  const extra = manual
+    .map((id) => mine.find((t) => t.id === id))
+    .filter((t) => t && !dueNow.some((d) => d.id === t.id));
+  return [...dueNow, ...extra];
+}
+
+/** Due before today and still open — shown as late rather than just present. */
+const isLate = (t) => {
+  const iso = dueOf(t);
+  return iso !== null && iso < TODAY_ISO && t.status !== "done";
+};
+
 /* ============================================================
    DASHBOARD
    ============================================================ */
@@ -724,7 +752,7 @@ function renderDashboard() {
   $("#heroGreet").innerHTML = `Good morning, ${esc(p.name)}! <span style="color:var(--pri-p3)">${icon("sun",19)}</span>`;
 
   const mine = TASKS.filter((t) => owners(t).includes(current) && t.status !== "done");
-  const today = mine.slice(0, 3);
+  const today = todayFor(current);
 
   $("#heroSub").textContent = today.length
     ? `${today.length} thing${today.length > 1 ? "s" : ""} need${today.length > 1 ? "" : "s"} you today. Everything else can wait.`
@@ -2173,15 +2201,10 @@ function focusBoard(who) {
      only extra work is. Manual picks that later fall due simply stop being
      counted twice. */
   const manual = FOCUS[who] || [];
-  const due = TASKS.filter((t) =>
-    owners(t).includes(who) && t.status !== "done" && dueOf(t) === TODAY_ISO);
-  /* Only something added by hand can be taken off again — what's due today is
-     due whether or not it suits the day. */
+  /* Only something added by hand can be taken off again — what's due is due
+     whether or not it suits the day. */
   const isManual = (t) => manual.includes(t.id);
-  const extra = manual
-    .map((id) => TASKS.find((t) => t.id === id))
-    .filter((t) => t && !due.some((d) => d.id === t.id));
-  const chosen = [...due, ...extra];
+  const chosen = todayFor(who);
 
   /* Split her picks against the day's head-space ceiling. Anything heavier is
      set aside rather than dropped — she chose it, so it stays visible, just
