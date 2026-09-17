@@ -24,20 +24,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Export every table
+      # A missing credential is "not set up yet", not a failure, and a nightly
+      # schedule turns a failing job into a nightly email. It is reported as a
+      # warning -- visible on the run, and in the Actions list -- and the rest
+      # of the job is skipped. Once the secret exists, a broken export fails
+      # properly again, which is the case actually worth being told about.
+      - name: Check for the credential
+        id: check
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "SUPABASE_DB_URL is not set. Add it under"
-            echo "Settings -> Secrets and variables -> Actions."
-            exit 1
+            echo "::warning title=Backup not configured::No SUPABASE_DB_URL secret, so the database was not backed up. Add it under Settings -> Secrets and variables -> Actions (Supabase -> Project Settings -> Database -> connection string)."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Export every table
+        if: steps.check.outputs.configured == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
           # -A unaligned, -t tuples only, -q quiet: the single returned value
           # and nothing else, which is exactly the file.
           psql "$SUPABASE_DB_URL" -Atq -f scripts/snapshot.sql > /tmp/snapshot.json
 
       - name: Refuse to commit a broken export
+        if: steps.check.outputs.configured == 'true'
         run: |
           # A failed query can still exit 0 and leave an empty or truncated
           # file. Overwriting a good backup with that is worse than not
@@ -60,6 +74,7 @@ jobs:
           PY
 
       - name: Commit it if anything changed
+        if: steps.check.outputs.configured == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
