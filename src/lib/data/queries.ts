@@ -32,7 +32,7 @@ export interface Board {
   ticks: string[];
   kpiEntries: { kpi_key: string; week_start: string; value: number | null }[];
   kpiNotes: { kpi_key: string; note: string }[];
-  comments: { task_id: string; user_id: string | null; body: string; is_system: boolean; created_at: string }[];
+  comments: { task_id: string; client_id: string; user_id: string | null; body: string; is_system: boolean; created_at: string }[];
 }
 
 /* One round trip for the whole board. Every page needs the same shape, and the
@@ -68,7 +68,7 @@ export async function loadBoard(): Promise<Board> {
     supabase.from("checklist_ticks").select("template_id").eq("on_date", today),
     supabase.from("kpi_entries").select("kpi_key, week_start, value").order("week_start"),
     supabase.from("kpi_notes").select("kpi_key, note"),
-    supabase.from("comments").select("task_id, user_id, body, is_system, created_at")
+    supabase.from("comments").select("task_id, client_id, user_id, body, is_system, created_at")
       .order("created_at"),
   ]);
 

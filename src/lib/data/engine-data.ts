@@ -122,6 +122,23 @@ function computeStats(tasks: { status: string; completed_at: string | null }[], 
   return { doneWeek, doneDelta: hasHistory ? doneWeek - prior : null, overdue: 0, streak };
 }
 
+/* An instant, with the time of day, in Los Angeles. The activity log is a
+   paper trail: a day-only stamp cannot tell two edits on the same day apart,
+   and it is what let a wrong date sit there unnoticed. */
+const CLOCK = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit",
+});
+
+function fmtInstant(at: string, now: Date): string {
+  const when = new Date(at);
+  const day = zonedISO(when);
+  const today = zonedISO(now);
+  const clock = CLOCK.format(when);
+  if (day === today) return `Today, ${clock}`;
+  if (day === addDays(today, -1)) return `Yesterday, ${clock}`;
+  return `${MONTHS[Number(day.slice(5, 7)) - 1]} ${dayOfMonth(day)}, ${clock}`;
+}
+
 /** Relative wording for the archive and comment threads, as the design writes
     it: recent entries read as "Today"/"Yesterday", older ones as a date. */
 function fmtWhen(at: string, now: Date): string {
@@ -300,6 +317,11 @@ export function buildEngineData(
       /* When it landed on the list, which is a different question from when
          it is due — "what came in this week" has no other way to be asked. */
       added: (t.created_at ?? "").slice(0, 10) || null,
+      /* And the same instant as the activity log shows it. The design had no
+         real value here and derived a plausible-looking one from the due
+         date, which is why the log claimed tasks were created days after they
+         were. */
+      created: t.created_at ? fmtInstant(t.created_at, now) : null,
       who: owners[0] ?? null,
       ...(owners.length > 1 ? { co: owners.slice(1) } : {}),
       status: STATUS_TO_ENGINE[t.status] ?? "todo",
@@ -455,7 +477,12 @@ export function buildEngineData(
     (COMMENTS[id] ||= []).push({
       ...(c.is_system ? { sys: true } : { who: slugs.get(c.user_id ?? "") }),
       text: c.body,
-      time: fmtWhen(c.created_at, now),
+      /* `cid` is what stops a save from replacing the whole thread, and `at`
+         is the instant it actually happened -- sent back untouched so the
+         stored time is never re-derived from a formatted string. */
+      cid: c.client_id,
+      at: c.created_at,
+      time: fmtInstant(c.created_at, now),
     });
   });
 

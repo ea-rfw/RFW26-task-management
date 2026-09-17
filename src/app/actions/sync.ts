@@ -179,18 +179,52 @@ export async function applyOps(ops: Op[]): Promise<{
         }
 
         case "comments.set": {
+          /* This used to delete the task's comments and insert them again,
+             which meant created_at fell back to now() for all of them: the
+             entire history was re-stamped every time anyone edited anything.
+             Each entry now carries an id the browser keeps, so the ones that
+             already exist are matched rather than replaced, and an existing
+             row's timestamp is never moved. */
           const taskId = String(op.taskId);
           const list = (op.list ?? []) as Record<string, unknown>[];
-          await supabase.from("comments").delete().eq("task_id", taskId);
-          if (list.length) {
-            await supabase.from("comments").insert(
-              list.map((c) => ({
-                task_id: taskId,
-                user_id: uid(c.who),
-                body: String(c.text ?? ""),
-                is_system: !!c.sys,
-              }))
-            );
+
+          const { data: existing } = await supabase
+            .from("comments")
+            .select("client_id, created_at")
+            .eq("task_id", taskId);
+          const stampOf = new Map(
+            (existing ?? []).map((r) => [r.client_id as string, r.created_at as string])
+          );
+
+          const rows = list.map((c, i) => {
+            /* An entry made before ids existed has none to send; it keeps its
+               position so it is not duplicated on the next save. */
+            const cid = typeof c.cid === "string" && c.cid ? c.cid : `legacy:${i}`;
+            return {
+              task_id: taskId,
+              client_id: cid,
+              user_id: uid(c.who),
+              body: String(c.text ?? ""),
+              is_system: !!c.sys,
+              /* Whatever the row already says, then what the browser recorded
+                 at the time, and only as a last resort the clock. */
+              created_at: stampOf.get(cid)
+                ?? (typeof c.at === "string" && c.at ? c.at : new Date().toISOString()),
+            };
+          });
+
+          /* Only what the browser actually dropped gets removed. */
+          const keep = new Set(rows.map((r) => r.client_id));
+          const gone = [...stampOf.keys()].filter((id) => !keep.has(id));
+          if (gone.length) {
+            await supabase.from("comments").delete().eq("task_id", taskId).in("client_id", gone);
+          }
+
+          if (rows.length) {
+            const { error } = await supabase
+              .from("comments")
+              .upsert(rows, { onConflict: "task_id,client_id" });
+            if (error) throw error;
           }
           break;
         }

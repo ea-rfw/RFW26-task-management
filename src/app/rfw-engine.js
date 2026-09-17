@@ -676,7 +676,13 @@ const ownerNames = (t) => owners(t).map((o) => PEOPLE[o].name).join(", ") || "Un
 
 /* Deterministic stand-in creation date, so every task shows a real
    "created on" line without hand-authoring 28 of them. */
-const createdOn = (t) => t.created || `${MONTH_LABEL} ${Math.max(1, (t.s || 10) - 4)}`;
+/* When the task was actually created. The design had no real value for this,
+   so it made one up out of the due date -- due-day minus four -- which is why
+   the activity log cheerfully reported tasks as created days after they were,
+   tracking whatever deadline had been set. An unknown date now says so
+   instead of inventing a plausible one: the point of the log is that it can
+   be trusted. */
+const createdOn = (t) => t.created || null;
 
 /* Tasks held up by this one. Dependencies point backwards by title,
    so being the holdup means reading the chain the other way. */
@@ -2629,9 +2635,22 @@ function stamp() {
   }).replace(",", ",");
 }
 
+/* A comment needs an identity of its own. Without one the browser could only
+   describe a thread as "these, in this order", so saving meant replacing the
+   lot -- and every timestamp was reset to the moment of the save. An id the
+   browser mints and keeps lets each entry be matched instead. */
+const newCid = () =>
+  (crypto.randomUUID ? crypto.randomUUID()
+                     : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
+
+/* The instant, machine-readable, alongside the human string. `time` is for
+   reading; `at` is what gets stored, so the record never depends on parsing a
+   formatted date back into one. */
+const entry = (fields) => ({ ...fields, cid: newCid(), at: new Date().toISOString(), time: stamp(), fresh: true });
+
 /** Every field edit writes itself into the task's own history. */
 function logChange(taskId, text) {
-  (COMMENTS[taskId] ||= []).push({ sys: true, text, time: stamp(), fresh: true });
+  (COMMENTS[taskId] ||= []).push(entry({ sys: true, text }));
 }
 
 const SELECT_FIELDS = [
@@ -2689,7 +2708,7 @@ function renderModalFields(t) {
 
 function renderActivity(t) {
   const entries = [
-    { sys: true, text: `Task created by ${t.who ? PEOPLE[t.who].name : "the team"}.`, time: createdOn(t), isCreate: true },
+    { sys: true, text: `Task created by ${t.who ? PEOPLE[t.who].name : "the team"}.`, time: createdOn(t) || "", isCreate: true },
     ...(COMMENTS[t.id] || []),
   ];
 
@@ -2730,7 +2749,7 @@ function renderModal() {
 
   $("#modalTitle").value = t.title;
   $("#modalSub").innerHTML = `
-    <span>Created ${esc(createdOn(t))}</span>
+    <span>Created ${esc(createdOn(t) || "— not recorded")}</span>
     <span class="sep">·</span>
     <span>TASK-${String(t.id).padStart(3, "0")}</span>
     <span class="sep">·</span>
@@ -3965,7 +3984,7 @@ function postComment() {
   const box = $("#cboxInput");
   const body = box.value.trim();
   if (!body || !openTaskId) return;
-  (COMMENTS[openTaskId] ||= []).push({ who: current, text: body, time: stamp(), fresh: true });
+  (COMMENTS[openTaskId] ||= []).push(entry({ who: current, text: body }));
   box.value = "";
   box.style.height = "auto";
   renderActivity(TASKS.find((x) => x.id === openTaskId));
